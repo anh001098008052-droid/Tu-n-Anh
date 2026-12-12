@@ -90,6 +90,10 @@ body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:
 .ctrl button:focus-visible{outline:2px solid #2bc59a;outline-offset:2px}
 .ctrl .zoom{font-size:20px;font-weight:500}
 #compass svg{transition:transform .15s}
+.legend{position:absolute;left:12px;bottom:44px;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#c9d1df;background:rgba(14,20,34,.78);border:1px solid #2c3648;border-radius:8px;padding:6px 8px;max-width:calc(100% - 90px)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;flex:none}
+.ctrl button[aria-pressed="false"]{opacity:.45}
 .scale{position:absolute;left:12px;bottom:12px;font-size:11px;color:#c9d1df;font-weight:600}
 .scale div{height:5px;border:2px solid #c9d1df;border-top:0;margin-top:2px}
 .attr{position:absolute;right:max(8px, env(safe-area-inset-right, 0px));bottom:6px;font-size:10px;color:#8592a8}
@@ -140,7 +144,7 @@ body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:
       <div class="row"><button class="btn" id="swap">Đảo chiều</button><button class="btn" id="clear">Xoá tuyến</button></div>
       <div id="route-out" class="list" style="gap:6px"></div>
     </div>
-    <div class="foot hide-c">Dữ liệu © OpenStreetMap contributors (ODbL), tải ngày 23/11/2026. Chiều cao nhà phần lớn là ước tính 2–4 tầng vì OSM chưa ghi số tầng. Thời gian đi là ước tính; khi chạy thực tế, bấm “Dẫn đường bằng Google Maps” để có tình trạng giao thông.</div>
+    <div class="foot hide-c">Dữ liệu © OpenStreetMap contributors (ODbL), tải ngày 23/11/2026. Khối nhà màu tối là nhà minh họa do máy tạo dọc các tuyến phố cho dễ hình dung, không phải vị trí hay hình dáng nhà thật (bấm nút hình toà nhà để tắt). Nhà sáng màu là 280 nhà thật trên OSM, chiều cao phần lớn ước tính. Thời gian đi là ước tính; khi chạy thực tế, bấm “Dẫn đường bằng Google Maps” để có tình trạng giao thông.</div>
   </aside>
   <main class="mapwrap" id="wrap">
     <div id="map"></div>
@@ -154,8 +158,10 @@ body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:
       <button id="dim" aria-label="Chuyển 2D / 3D">2D</button>
       <button id="zin" class="zoom" aria-label="Phóng to">+</button>
       <button id="zout" class="zoom" aria-label="Thu nhỏ">−</button>
+      <button id="gen" aria-label="Bật / tắt nhà minh họa" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-3v14zm6 0V5l6-3v19zm7 0V9l5 2v10z" fill="#e8ecf3"/></svg></button>
       <button id="home" aria-label="Về trung tâm Phủ Lý"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="#e8ecf3"/></svg></button>
     </div>
+    <div class="legend" id="legend"><span><i style="background:#7083b0"></i>Nhà thật (OSM)</span><span><i style="background:#3b465e;box-shadow:inset 0 0 0 1px #5d6a86"></i>Nhà minh họa, không phải vị trí thật</span></div>
     <div class="scale" id="scale"><span></span><div></div></div>
     <div class="attr">© OpenStreetMap</div>
     <div class="toast" id="toast" hidden></div>
@@ -213,7 +219,16 @@ const waterGJ = fc(D.water.map(([n,g]) => poly(dec(g).ll)));
 const riverGJ = fc(D.rivers.map(([big,n,g]) => line(dec(g).ll, {big})));
 const railGJ  = fc(D.rail.map(g => line(dec(g).ll)));
 const parkGJ  = fc(D.parks.map(([n,g]) => poly(dec(g).ll)));
-const bldGJ   = fc((D.bld||[]).map(([h,est,g]) => poly(dec(g).ll, {h})));
+const bldFeats = (D.bld||[]).map(([h,est,g]) => poly(dec(g).ll, {h, g:0}));
+// Illustrative blocks (g:1): not real buildings — generated along streets so the 3D view reads like a town.
+const G = D.gen||[];
+for(let i=0;i<G.length;i+=6){
+  const cx=G[i]/10, cy=G[i+1]/10, w=G[i+2]/20, d=G[i+3]/20, a=G[i+4]/100*Math.PI/180, h=G[i+5]/10;
+  const ux=Math.cos(a), uy=Math.sin(a), vx=-uy, vy=ux;
+  const ring=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([s,t])=>{ const x=cx+ux*s+vx*t, y=cy+uy*s+vy*t; return [x/KX+LON0, -y/KY+LAT0]; });
+  bldFeats.push(poly(ring,{h, g:1}));
+}
+const bldGJ = fc(bldFeats);
 
 /* ---------- map ---------- */
 const ZS = [[12,0.12],[15,0.9],[18,7.2]];
@@ -259,7 +274,9 @@ map.on('load', () => {
   map.addLayer({id:'route-glow',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2bc59a','line-opacity':.25,'line-width':['interpolate',['linear'],['zoom'],12,10,18,34],'line-blur':4}});
   map.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#22d3a0','line-width':['interpolate',['linear'],['zoom'],12,4,18,14]}});
   map.addLayer({id:'bld',type:'fill-extrusion',source:'bld',minzoom:13.5,paint:{
-    'fill-extrusion-color':['interpolate',['linear'],['get','h'],3,'#4a5674',12,'#5a6888',30,'#7083a8'],
+    'fill-extrusion-color':['case',['==',['get','g'],1],
+       ['interpolate',['linear'],['get','h'],6,'#323b50',14,'#3b465e',30,'#47546f'],
+       ['interpolate',['linear'],['get','h'],3,'#5a6d98',12,'#6b80ae',30,'#8297c6']],
     'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,
     'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],13.5,0,14.5,.92]}});
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:.35,position:[1.2,210,40]});
@@ -372,6 +389,7 @@ document.fonts && document.fonts.ready.then(()=>map.triggerRepaint());
 /* ---------- controls ---------- */
 $('compass').onclick=()=>map.easeTo({bearing:0});
 $('dim').onclick=()=>{ const flat=map.getPitch()>5; map.easeTo(flat?{pitch:0,bearing:0}:{pitch:58,bearing:-18}); $('dim').textContent=flat?'3D':'2D'; };
+$('gen').onclick=()=>{ const on=$('gen').getAttribute('aria-pressed')!=='true'; $('gen').setAttribute('aria-pressed',on); map.setFilter('bld', on?null:['==',['get','g'],0]); $('legend').querySelectorAll('span')[1].hidden=!on; };
 $('zin').onclick=()=>map.zoomIn(); $('zout').onclick=()=>map.zoomOut();
 $('home').onclick=()=>map.flyTo({center:[105.9135,20.5445],zoom:14.6,pitch:55,bearing:-18});
 

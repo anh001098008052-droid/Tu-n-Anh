@@ -1,4 +1,4 @@
-name: Công việc
+name: Phân công thí nghiệm điện
 description: Ghi kết quả cần đạt để agent lập kế hoạch
 title: "[Việc] "
 body:
@@ -6,20 +6,20 @@ body:
     id: goal
     attributes:
       label: Kết quả cần đạt
-      placeholder: "Ví dụ — Khách hàng có thể tải hóa đơn PDF."
+      placeholder: "Bàn giao báo cáo theo phạm vi đã thống nhất."
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
       label: Tiêu chí nghiệm thu
-      placeholder: "- [ ] Tệp PDF hiển thị đúng tổng tiền và mã đơn."
+      placeholder: "- [ ] Có xác nhận bàn giao báo cáo đã được phê duyệt."
     validations:
       required: true
   - type: input
     id: deadline
     attributes:
-      label: Hạn hoàn thành
+      label: Hạn trả kết quả
       placeholder: "YYYY-MM-DD"
   - type: input
     id: dependencies
@@ -46,3 +46,18 @@ body:
     id: decision
     attributes:
       label: Quyết định cần giám đốc duyệt và thời hạn
+  - type: input
+    id: dossier
+    attributes:
+      label: Mã hồ sơ thí nghiệm
+    validations:
+      required: true
+  - type: textarea
+    id: resources
+    attributes:
+      label: Lịch nhóm, thiết bị và điều kiện cần xác nhận
+      description: Chỉ dùng mã nội bộ được phép chia sẻ. Ghi rõ tình trạng xác minh năng lực, hiệu chuẩn và an toàn.
+  - type: textarea
+    id: review
+    attributes:
+      label: Người rà soát, người ký và tình trạng bàn giao

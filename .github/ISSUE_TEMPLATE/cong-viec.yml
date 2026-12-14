@@ -1,0 +1,32 @@
+name: Công việc
+description: Ghi kết quả cần đạt để agent lập kế hoạch
+title: "[Việc] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Kết quả cần đạt
+      placeholder: "Ví dụ — Khách hàng có thể tải hóa đơn PDF."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Tiêu chí nghiệm thu
+      placeholder: "- [ ] Tệp PDF hiển thị đúng tổng tiền và mã đơn."
+    validations:
+      required: true
+  - type: input
+    id: deadline
+    attributes:
+      label: Hạn hoàn thành
+      placeholder: "YYYY-MM-DD"
+  - type: input
+    id: dependencies
+    attributes:
+      label: Phải hoàn thành trước
+      placeholder: "#12, #15"
+  - type: textarea
+    id: impact
+    attributes:
+      label: Ảnh hưởng nếu trễ và vướng mắc hiện tại

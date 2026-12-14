@@ -1,4 +1,4 @@
-name: Phân công thí nghiệm điện
+name: Phân công kiểm định công tơ và thí nghiệm
 description: Ghi kết quả cần đạt để agent lập kế hoạch
 title: "[Việc] "
 body:
@@ -49,7 +49,7 @@ body:
   - type: input
     id: dossier
     attributes:
-      label: Mã hồ sơ thí nghiệm
+      label: Mã hồ sơ kiểm định hoặc thí nghiệm
     validations:
       required: true
   - type: textarea
@@ -61,3 +61,15 @@ body:
     id: review
     attributes:
       label: Người rà soát, người ký và tình trạng bàn giao
+  - type: dropdown
+    id: team
+    attributes:
+      label: Nhóm chủ trì
+      options:
+        - Kiểm định công tơ
+        - Thí nghiệm
+        - Chờ Giám đốc chọn
+  - type: input
+    id: capacity
+    attributes:
+      label: Ca làm việc, số người cần và số người đã xác nhận có thể tham gia

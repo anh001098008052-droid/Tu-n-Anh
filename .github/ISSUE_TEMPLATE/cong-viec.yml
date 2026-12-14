@@ -30,3 +30,19 @@ body:
     id: impact
     attributes:
       label: Ảnh hưởng nếu trễ và vướng mắc hiện tại
+  - type: input
+    id: owner
+    attributes:
+      label: Người chủ trì chịu trách nhiệm về kết quả
+  - type: input
+    id: support
+    attributes:
+      label: Người hoặc bộ phận phối hợp
+  - type: input
+    id: checkpoint
+    attributes:
+      label: Mốc báo cáo tiến độ
+  - type: textarea
+    id: decision
+    attributes:
+      label: Quyết định cần giám đốc duyệt và thời hạn

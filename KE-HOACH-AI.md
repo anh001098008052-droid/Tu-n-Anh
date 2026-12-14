@@ -1,6 +1,12 @@
 # Quản lý công việc bằng GitHub Copilot
 
-Mô hình dùng GitHub Issues làm sổ công việc. Agent phân tích và đề xuất. Giám đốc hoặc người được ủy quyền duyệt, cập nhật Assignees, nhãn và trạng thái trên GitHub.
+Mô hình dùng GitHub Issues làm sổ công việc. Agent phân tích và đề xuất. Giám đốc giao việc trực tiếp cho các đội trưởng. Đội trưởng chủ trì xác nhận, tổ chức thực hiện và báo cáo trực tiếp cho Giám đốc.
+
+## Mẫu giao việc giữa hai đội
+
+> Giao đội trưởng A chủ trì hồ sơ TN01. Đội trưởng B chuyển số liệu cho A trước 11 giờ thứ Tư. A báo tiến độ lúc 15 giờ cùng ngày và trình dự thảo báo cáo trước 16 giờ thứ Năm. Báo tôi ngay nếu hai đội vướng lịch thiết bị.
+
+A và B là ký hiệu minh họa. Báo cáo tính TN01 một lần cho A, ghi riêng mốc phối hợp của B. Việc trình dự thảo chưa phải là bàn giao kết quả.
 
 ## Bắt đầu
 

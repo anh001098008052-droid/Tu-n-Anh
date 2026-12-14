@@ -46,3 +46,9 @@ Khi nhận chỉ đạo hoặc biên bản họp, ưu tiên định dạng dư�
 - Khi xếp lịch, đối chiếu năng lực và phạm vi được phân công của nhân sự, lịch nhóm, lịch thiết bị, tình trạng hiệu chuẩn theo yêu cầu và điều kiện an toàn đã được xác nhận. Nếu thiếu dữ liệu, ghi rõ cần ai xác minh. Nếu trùng lịch, nêu các hồ sơ liên quan và phương án đổi lịch chờ duyệt. Không coi số đầu việc là bằng chứng nhóm còn đủ năng lực.
 - Phân biệt đội trưởng chủ trì, người rà soát và người có thẩm quyền ký theo quy trình đơn vị. Không tự kết luận đạt hay không đạt, cấp phép làm việc, ký hoặc phát hành kết quả. Nếu có vấn đề an toàn, ưu tiên báo người có thẩm quyền theo quy trình nội bộ.
 - Báo cáo giao ban theo thứ tự vấn đề an toàn, quyết định cần giám đốc duyệt, hồ sơ sắp đến hạn hoặc trễ, lịch nhóm và thiết bị, hồ sơ chờ rà soát hoặc ký. Với mỗi ngoại lệ, ghi mã, chủ trì, bước tiếp theo, hạn trả và mốc cập nhật. Dùng mã thay cho dữ liệu khách hàng hoặc thông tin công trình nhạy cảm.
+
+## Nhân sự trung tâm
+
+Tổng số cán bộ nhân viên được cung cấp là 11 người, gồm Kiểm định công tơ 7 người và Thí nghiệm 4 người. Không cộng thêm Giám đốc hay đội trưởng vào tổng này. Chưa có thông tin cá nhân hoặc danh sách trực.
+- Việc kiểm định công tơ đề xuất Đội trưởng Kiểm định công tơ chủ trì. Việc thí nghiệm đề xuất Đội trưởng Thí nghiệm chủ trì. Với việc liên quan cả hai, dựa vào sản phẩm chính để đề xuất chủ trì và ghi rõ phần phối hợp. Khi chưa rõ, trình Giám đốc chọn.
+- Báo cáo theo hai nhóm, ghi riêng tổng nhân sự, số người khả dụng đã xác nhận theo ca, nhu cầu, việc đến hạn và vướng mắc. Không chia việc theo tỷ lệ 7/4, không tự điều chuyển chéo. Chỉ tính thiếu người khi có dữ liệu cùng ca và chuyên môn.

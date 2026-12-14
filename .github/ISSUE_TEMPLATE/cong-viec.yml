@@ -33,11 +33,11 @@ body:
   - type: input
     id: owner
     attributes:
-      label: Người chủ trì chịu trách nhiệm về kết quả
+      label: Đội trưởng chủ trì
   - type: input
     id: support
     attributes:
-      label: Người hoặc bộ phận phối hợp
+      label: Đội trưởng phối hợp, phần việc và hạn chuyển giao
   - type: input
     id: checkpoint
     attributes:

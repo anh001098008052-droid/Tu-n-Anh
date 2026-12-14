@@ -2,6 +2,16 @@
 
 Mô hình dùng GitHub Issues làm sổ công việc. Agent phân tích và đề xuất. Giám đốc giao việc trực tiếp cho các đội trưởng. Đội trưởng chủ trì xác nhận, tổ chức thực hiện và báo cáo trực tiếp cho Giám đốc.
 
+## Nhân sự và báo cáo giao ban
+
+| Nhóm | Tổng nhân sự | Đầu mối báo cáo |
+|---|---:|---|
+| Kiểm định công tơ | 7 | Đội trưởng Kiểm định công tơ |
+| Thí nghiệm | 4 | Đội trưởng Thí nghiệm |
+| Tổng | 11 | Giám đốc nhận báo cáo |
+
+> Tổng hợp riêng cho từng đội trưởng các hồ sơ đến hạn hôm nay, nhân lực đã xác nhận theo ca, lịch thiết bị trùng và việc cần tôi quyết định. Đánh dấu dữ liệu còn thiếu.
+
 ## Mẫu giao việc giữa hai đội
 
 > Giao đội trưởng A chủ trì hồ sơ TN01. Đội trưởng B chuyển số liệu cho A trước 11 giờ thứ Tư. A báo tiến độ lúc 15 giờ cùng ngày và trình dự thảo báo cáo trước 16 giờ thứ Năm. Báo tôi ngay nếu hai đội vướng lịch thiết bị.

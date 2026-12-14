@@ -18,3 +18,11 @@ Dán đoạn sau vào agent để thử mà không cần tạo issue.
 > Chỉ dùng dữ liệu mẫu sau. Hôm nay là 14/12/2026. An phụ trách cả ba việc. #1 viết hướng dẫn, hạn 20/12. #2 sửa lỗi thanh toán nghiêm trọng, hạn 14/12, phải chờ #3. #3 khôi phục môi trường thử nghiệm, chưa có hạn. Lập kế hoạch với giới hạn một việc mỗi người.
 
 Kết quả mong đợi là An làm #3 trước để gỡ chặn #2. Báo động #2 có nguy cơ trễ hạn, kiểm tra lại ngay sau khi #3 hoàn tất. Để #1 sau.
+
+## Giao việc sau cuộc họp điều hành
+
+> Lan chủ trì đối chiếu công nợ, Minh phụ trách bán hàng phối hợp. Trước 16 giờ thứ Sáu tuần này, tôi cần danh sách khoản quá hạn kèm số tiền, người theo dõi và ngày thu dự kiến. Báo tiến độ lúc 10 giờ thứ Năm. Soạn phiếu giao việc và tin nhắn để tôi duyệt.
+
+Mỗi lần cập nhật, người chủ trì ghi vào bình luận kết quả đã làm, bằng chứng, vướng mắc, ngày dự kiến xong và quyết định cần hỗ trợ. Chỉ đưa dữ liệu nội bộ vào kho có quyền truy cập phù hợp.
+
+> Tổng hợp những việc cần tôi quyết định hôm nay. Với từng việc, nêu người chủ trì, hậu quả nếu trì hoãn và phương án đề xuất.

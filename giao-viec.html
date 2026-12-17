@@ -1,0 +1,27 @@
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Điều hành | Trung tâm Thí nghiệm điện</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fa;color:#142e48;font:15px/1.55 system-ui}main,header{max-width:1080px;margin:auto;padding:22px}nav{background:#102e4b;color:white}header,.flex,article{display:flex;align-items:center;justify-content:space-between;gap:14px}header span{color:#91ebd7}button,select,input{padding:11px 15px;font:inherit;border-radius:9px;background:white;color:inherit;border:1px solid #d7e1eb}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(.94)}.primary{background:#006b60;border:none;color:white}section{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0 24px}section div,article,aside{background:white;border:1px solid #dfe6ed;padding:18px;border-radius:14px}strong{display:block;font-size:30px}article{margin:9px 0}article div:first-child{flex:1;overflow-wrap:anywhere}article div:nth-child(2){width:180px}progress{width:100%;accent-color:#008674;display:block;height:12px}small{display:block;color:#51687c;margin-top:4px}aside{background:#ddf4ef;color:#095b53}h1{font-size:clamp(22px,4vw,32px);margin:12px 0}h2{font-size:19px}dialog{border:0;border-radius:18px;padding:26px;color:inherit;width:min(430px,94vw)}dialog::backdrop{background:#102e4b88}input,form select{display:block;width:100%;margin:5px 0 15px}.late{color:#bb362c}@media(max-width:650px){section{grid-template-columns:1fr 1fr}article,.flex{flex-wrap:wrap}article div:first-child{flex-basis:100%}main{padding:12px}article div:nth-child(2){width:48%}header{font-size:13px}}
+</style>
+<nav><header><b>ϟ　Trung tâm Thí nghiệm điện</b><span>Giám đốc · Demo</span></header></nav>
+<main><div class=flex><h1>Điều hành công việc</h1><button class=primary onclick="edit(-1)">＋ Giao việc</button></div>
+<small>Kiểm định công tơ · 7 người　 /　 Thí nghiệm · 4 người</small>
+<section id=stats></section><aside id=tip></aside>
+<div class=flex><h2>Danh sách công việc</h2><select id=filter aria-label="Lọc đội" onchange="render()"><option value="">Cả hai đội</option><option>Kiểm định công tơ</option><option>Thí nghiệm</option></select></div>
+<div id=list></div><small id=notice>Dữ liệu thử nghiệm lưu trong trình duyệt này. Không gửi thông báo. Gợi ý theo quy tắc, chưa kết nối AI.</small><p><button onclick="if(confirm('Thay toàn bộ dữ liệu thử bằng mẫu ban đầu?')){tasks=seed();save()}">Khôi phục mẫu</button></p></main>
+<dialog id=box><form id=task><h2 id=heading></h2><label>Công việc<input id=job required maxlength=140 pattern=".*\S.*"></label><label>Giao cho<select id=team><option value="Kiểm định công tơ">Đội trưởng Kiểm định công tơ</option><option value="Thí nghiệm">Đội trưởng Thí nghiệm</option></select></label><label>Hạn hoàn thành<input id=due type=date required></label><label>Tiến độ (%)<input type=number required min=0 max=100 id=pct></label><div class=flex><button type=button onclick="box.close()">Hủy</button><button class=primary>Lưu công việc</button></div></form></dialog>
+<script>
+const $=id=>document.getElementById(id),day=n=>{let d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')},key='tn-demo-1';
+function seed(){return ['Kiểm định 500 công tơ','Kiểm định 100 công tơ 3 pha','Thí nghiệm 5 máy biến áp','Hoàn thiện biên bản TN03','Bàn giao hồ sơ KĐ01'].map((j,i)=>({j,t:$('team').options[i==2||i==3?1:0].value,d:day([1,-1,3,0,-2][i]),p:[80,40,60,90,100][i]}))}
+let tasks=seed(),idx;
+try{tasks=JSON.parse(localStorage.getItem(key))||tasks}catch{}
+function edit(i){idx=i;let x=tasks[i]||{j:'',t:$('filter').value||$('team').options[0].value,d:day(1),p:0};$('heading').textContent=i<0?'Giao việc mới':'Cập nhật công việc';$('job').value=x.j;$('team').value=x.t;$('due').value=x.d;$('pct').value=x.p;$('box').showModal()}
+$('task').onsubmit=e=>{e.preventDefault();tasks[idx<0?tasks.length:idx]={j:$('job').value.trim(),t:$('team').value,d:$('due').value,p:+$('pct').value};$('box').close();save()}
+function save(){try{localStorage.setItem(key,JSON.stringify(tasks))}catch{$('notice').textContent='Chỉ lưu trong phiên này.'}$('filter').value='';render()}
+function render(){
+let a=tasks.filter(x=>!$('filter').value||x.t===$('filter').value),late=x=>x.p<100&&x.d<day(0),done=a.filter(x=>x.p===100).length,l=a.filter(late).length;
+$('stats').innerHTML=['Tổng việc','Trong hạn, chưa xong','Quá hạn','Hoàn thành'].map((s,i)=>'<div>'+s+'<strong class="'+(i===2?'late':'')+'">'+[a.length,a.length-done-l,l,done][i]+'</strong></div>').join('');
+let first=a.filter(x=>x.p<100).sort((x,y)=>x.d.localeCompare(y.d))[0];
+$('tip').textContent=first?'Gợi ý giao ban · Đề nghị Đội trưởng '+first.t+' báo tiến độ việc “'+first.j+'”'+(late(first)?' và đề xuất thời điểm hoàn tất vì đã quá hạn.':'.'):'Không còn việc cần xử lý.';
+$('list').replaceChildren();for(let x of a){let el=document.createElement('article');el.innerHTML='<div><b></b><small></small></div><div><span></span><progress max=100></progress></div><button>Cập nhật</button>';let q=s=>el.querySelector(s);q('b').textContent=x.j;q('small').textContent='Đội trưởng '+x.t+' · Hạn '+x.d.split('-').reverse().join('/');q('progress').value=x.p;q('span').textContent=(x.p===100?'Hoàn thành':late(x)?'Quá hạn':x.p?'Đang làm':'Mới giao')+' · '+x.p+'%';if(late(x))q('span').className='late';q('button').onclick=()=>edit(tasks.indexOf(x));$('list').append(el)}}
+render()
+</script></html>

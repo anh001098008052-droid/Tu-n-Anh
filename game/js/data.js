@@ -92,6 +92,7 @@ const THEMES = {
   canyon: { sky: ['#d05a3a', '#f7b060', '#ffeab0'], sun: '#fff4d0', far: ['mesa', '#e08a55'], mid: ['mesa', '#b85a40'], near: ['mesa', '#8a3d35'], gnd: ['#f5b35a', '#a8553c', '#70352e'], deco: ['cactus', 'rock', 'bone', 'rock'], fx: 'dust' },
   lava: { sky: ['#3a1230', '#a02f35', '#ff8a3c'], far: ['volcano', '#8a2f38'], mid: ['volcano', '#5f2030'], near: ['mesa', '#3d1628'], gnd: ['#ff8a3c', '#4d2530', '#2f1622'], deco: ['rock', 'vent', 'bone'], fx: 'ember', dark: 1 },
   forge: { sky: ['#250f28', '#6a2434', '#d8552f'], far: ['pipes', '#6a2836'], mid: ['pipes', '#481c2e'], near: ['cave', '#2a1020'], gnd: ['#ffb52e', '#4a3038', '#2b1b24'], deco: ['vent', 'pipe', 'rock'], fx: 'ember', dark: 1 },
+  arena: { sky: ['#2f86d8', '#a8e0f8', '#fff0c0'], sun: '#fff6d0', far: ['karst', '#8fcbd8'], mid: ['crowd', '#c98a6a'], near: ['crowd', '#d8744a'], gnd: ['#e8cf9a', '#b0713f', '#7d4a2e'], deco: ['grass'], fx: 'leaf' },
   desert: { sky: ['#3f9ad0', '#f2dfa8', '#ffd48a'], sun: '#ffffff', far: ['dunes', '#eabf7a'], mid: ['ruins', '#c99a62'], near: ['dunes', '#b8804a'], gnd: ['#ffdf8a', '#c98f52', '#8f6038'], deco: ['cactus', 'bone', 'gear', 'rock'], fx: 'dust' },
   ruins: { sky: ['#4a5a80', '#b8a8a8', '#ffd0a0'], sun: '#ffe8c8', far: ['city', '#94899a'], mid: ['city', '#6b6480'], near: ['ruins', '#484560'], gnd: ['#b8b0a0', '#6d6474', '#45404f'], deco: ['lamp', 'gear', 'rock', 'pipe'], fx: 'dust' },
   factory: { sky: ['#1b2338', '#44506a', '#d8804a'], far: ['pipes', '#4c5570'], mid: ['pipes', '#353d58'], near: ['city', '#222840'], gnd: ['#ffb52e', '#4d566e', '#2f354a'], deco: ['pipe', 'gear', 'lamp', 'vent'], fx: 'ember', dark: 1 },
@@ -113,15 +114,15 @@ const PLANETS = {
   hu: { n: 'Hư Không', c: '#b060e8', maps: ['hu1', 'hu2', 'hu3'] },
 };
 const MAPS = {
-  lam0: { n: 'Làng Gió Biển', th: 'village_lam', w: 1500, village: 1 },
+  lam0: { n: 'Làng Gió Biển', th: 'village_lam', w: 1720, village: 1 },
   lam1: { n: 'Đồng Cỏ Lam', th: 'meadow', w: 2200, tier: 0, mobs: ['oc', 'tho'], need: 1 },
   lam2: { n: 'Rừng Nấm Già', th: 'shroom', w: 2400, tier: 1, mobs: ['nam', 'tho'], need: 4 },
   lam3: { n: 'Hang Pha Lê', th: 'crystal', w: 2400, tier: 2, mobs: ['doi', 'cua'], boss: 'cuachua', need: 6 },
-  luc0: { n: 'Làng Rễ Cổ', th: 'village_luc', w: 1500, village: 1 },
+  luc0: { n: 'Làng Rễ Cổ', th: 'village_luc', w: 1720, village: 1 },
   luc1: { n: 'Đầm Sen', th: 'swamp', w: 2200, tier: 0, mobs: ['ech', 'oc'], need: 1 },
   luc2: { n: 'Rừng Bào Tử', th: 'spore', w: 2400, tier: 1, mobs: ['bao', 'ruoi'], need: 4 },
   luc3: { n: 'Thung Lũng Dây Leo', th: 'vines', w: 2400, tier: 2, mobs: ['heo', 'reu'], boss: 'namvuong', need: 6 },
-  xich0: { n: 'Làng Tro', th: 'village_xich', w: 1500, village: 1 },
+  xich0: { n: 'Làng Tro', th: 'village_xich', w: 1720, village: 1 },
   xich1: { n: 'Hẻm Đá Đỏ', th: 'canyon', w: 2200, tier: 0, mobs: ['than', 'oc'], need: 1 },
   xich2: { n: 'Bãi Dung Nham', th: 'lava', w: 2400, tier: 1, mobs: ['bo', 'than'], need: 4 },
   xich3: { n: 'Lò Rèn Cổ', th: 'forge', w: 2400, tier: 2, mobs: ['hoheo', 'daH'], boss: 'golem', need: 6 },
@@ -135,9 +136,10 @@ const MAPS = {
   hu2: { n: 'Phế Tích Sao', th: 'voidruin', w: 2800, tier: 10, mobs: ['mat', 'daV'], need: 21 },
   hu3: { n: 'Đền Thất Tinh', th: 'temple', w: 2600, tier: 11, mobs: ['daV', 'hon2'], boss: 'hacdieu', need: 22 },
   thap: { n: 'Tháp Vô Tận', th: 'temple', w: 1300, tower: 1 },
+  vodai: { n: 'Võ Đài', th: 'arena', w: 1040, arena: 1 },
 };
 for (const p in PLANETS) PLANETS[p].maps.forEach((m, i, a) => Object.assign(MAPS[m], { id: m, planet: p, prev: a[i - 1], next: a[i + 1] }));
-MAPS.thap.id = 'thap';
+MAPS.thap.id = 'thap'; MAPS.vodai.id = 'vodai';
 
 /* ---------- Công thức theo bậc ---------- */
 const F = {
@@ -163,6 +165,40 @@ const ITEMS = {
   no: { n: 'Rượu Cuồng Nộ', d: 'Tăng 60% sát thương trong 3 phút.', price: t => Math.round(150 * 2 ** t), dur: 180 },
   tri: { n: 'Trà Khai Trí', d: 'Nhận gấp đôi sức mạnh, tiềm năng trong 5 phút.', price: t => Math.round(220 * 2 ** t), dur: 300 },
 };
+/* Thú cưỡi: bay không tốn KI. sp: tốc độ bay thêm (%) */
+const MOUNTS = {
+  may: { n: 'Mây Ngũ Sắc', d: 'Bay nhanh hơn 15%', sp: 15, gem: 30 },
+  sen: { n: 'Lá Sen Thần', d: 'Bay nhanh hơn 25%', sp: 25, gem: 60 },
+  kiem: { n: 'Phi Kiếm', d: 'Bay nhanh hơn 40%. Quà cho nhà vô địch Võ Đài', sp: 40, gem: 0 },
+};
+/* Võ Đài: 8 đối thủ, mạnh dần */
+const FIGHTERS = [
+  ['Tèo Búa', { skin: '#e8b58a', hair: 'band', hairC: '#3a2418', top: '#8fae5a', pants: '#4a5a3a', belt: '#ffd23f', boot: '#3a2b1a', beard: '#3a2418' }, '#b8e06a'],
+  ['Mai Roi Mây', { skin: '#f6c79a', hair: 'long', hairC: '#22202c', top: '#e0567a', pants: '#fff2dc', belt: '#7a1d3a', boot: '#7a1d3a', cape: '#ffb0c8' }, '#ff8fb8'],
+  ['Lão Say', { skin: '#eab98c', hair: 'bun', hairC: '#e8e4f0', top: '#6b8a9a', pants: '#3a4a55', belt: '#c98a3c', boot: '#3a2b1a', beard: '#e8e4f0' }, '#ffd98a'],
+  ['Gỗ Lim', { skin: '#a9d98a', hair: 'leaf', hairC: '#7a4a2b', top: '#5b3a28', pants: '#e9dfc4', belt: '#a6f06a', boot: '#3a2b1a', cape: '#3f7a4a' }, '#a6f06a'],
+  ['Sấm Con', { skin: '#c98257', hair: 'flame', hairC: '#ffd23f', top: '#2b3a8a', pants: '#1f2856', belt: '#ffd23f', boot: '#ffd23f', horn: '#fff6dc' }, '#ffe95a'],
+  ['Mặt Nạ Sắt', { skin: '#d9a27a', hair: 'helm', hairC: '#6f7a90', top: '#4a5068', pants: '#2b2f40', belt: '#ff4f4f', boot: '#22202c', plate: '#aab6cc' }, '#ff6a6a'],
+  ['Bạch Tuyết Kiếm', { skin: '#f0dcd0', hair: 'crown', hairC: '#f4f6ff', top: '#dbe9f7', pants: '#8fb0e0', belt: '#4a68d8', boot: '#4a68d8', cape: '#ffffff', eye: '#2f6fe0' }, '#a8d8ff'],
+  ['Vô Ảnh', { skin: '#8d86a8', hair: 'nonla', hairC: '#1c1030', top: '#2a1745', pants: '#1c1030', belt: '#d06cff', boot: '#1c1030', cape: '#5a1f6a', mask: '#1c1030', eye: '#ff2f6f' }, '#d06cff'],
+];
+/* Phúc lành ở Tháp Vô Tận: chọn 1 trong 3 sau mỗi 3 tầng, giữ đến khi rời tháp */
+const BLESS = [
+  ['dmg', 25, 'Lửa Chiến', 'Sát thương +25%'], ['hp', 30, 'Thân Đồng', 'HP +30%'], ['crit', 12, 'Mắt Diều', 'Chí mạng +12%'], ['life', 2, 'Hút Linh', 'Hồi máu bằng 2% sát thương gây ra'],
+  ['ki', 40, 'Suối KI', 'KI tối đa +40%'], ['gold', 60, 'Túi Thần Tài', 'Vàng từ quái +60%'], ['exp', 40, 'Ngộ Đạo', 'Tiềm năng nhận +40%'], ['guard', 12, 'Mai Rùa', 'Giảm 12% sát thương phải chịu'],
+];
+/* Thành tựu: [mã, tên, mô tả, giá trị hiện tại, mốc, hồng ngọc] */
+const ACHS = [
+  ['k1', 'Ra tay', 'Hạ 100 quái', p => p.kills, 100, 5], ['k2', 'Thợ săn', 'Hạ 1.000 quái', p => p.kills, 1000, 15], ['k3', 'Khắc tinh', 'Hạ 10.000 quái', p => p.kills, 10000, 60],
+  ['b1', 'Diệt trùm', 'Hạ 5 boss', p => p.bosses, 5, 10], ['b2', 'Vua diệt trùm', 'Hạ 50 boss', p => p.bosses, 50, 40],
+  ['r1', 'Cao thủ', 'Đạt cảnh giới Cao Thủ', p => realm(p.sm), 4, 10], ['r2', 'Bán thần', 'Đạt cảnh giới Bán Thần', p => realm(p.sm), 8, 30], ['r3', 'Đỉnh cao', 'Đạt cảnh giới Thất Tinh Đế', p => realm(p.sm), 11, 80],
+  ['t1', 'Leo tháp', 'Qua tầng 10 Tháp Vô Tận', p => p.tower, 10, 10], ['t2', 'Trên mây', 'Qua tầng 30 Tháp Vô Tận', p => p.tower, 30, 40],
+  ['d1', 'Né như gió', 'Lướt né trúng 30 đòn', p => p.dodges, 30, 10], ['v1', 'Vô địch', 'Vô địch Võ Đài', p => p.champ, 1, 20], ['v2', 'Bất bại', 'Vô địch Võ Đài 10 lần', p => p.champ, 10, 60],
+  ['w1', 'Điều ước', 'Gọi Rồng Mây 1 lần', p => p.wishes, 1, 15], ['s1', 'Chăm chỉ', 'Xong 10 việc vặt', p => p.sides, 10, 15], ['z1', 'Kiếp mới', 'Chuyển sinh 1 lần', p => p.re, 1, 50], ['z2', 'Luân hồi', 'Chuyển sinh 5 lần', p => p.re, 5, 150], ['p1', 'Thầy giỏi', 'Đệ tử đạt Chiến Thần', p => p.pet ? realm(p.pet.sm) : 0, 6, 20],
+];
+/* Sự kiện Giáng Sinh: 15/12 đến 5/1 */
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const XMAS = (() => { const d = new Date(), m = d.getMonth() + 1, n = d.getDate(); return m === 12 && n >= 15 || m === 1 && n <= 5; })();
 const SKINS = {
   nonla: { n: 'Hiệp Khách Nón Lá', gem: 20, b: { dmg: 6 }, look: { hair: 'nonla', top: '#6b4a2b', pants: '#3a2b52', belt: '#ffd23f', scarf: '#2f8f4e', cape: null, plate: null } },
   noel: { n: 'Ông Già Tuyết', gem: 25, b: { gold: 15 }, look: { hair: 'noel', top: '#d8323c', pants: '#d8323c', belt: '#1d1330', scarf: '#ffffff', cape: null, plate: null, beard: '#ffffff' } },
@@ -175,6 +211,7 @@ const SKINS = {
 const NPCS = {
   truong: { n: 'Già Làng', look: { skin: '#eab98c', hair: 'bun', hairC: '#f1eef5', top: '#8a3b5c', pants: '#4a2b45', belt: '#ffd23f', boot: '#4a2b45', beard: '#f1eef5', staff: '#8a5a34' } },
   shop: { n: 'Cô Tạp Hóa', look: { skin: '#f6c79a', hair: 'long', hairC: '#4a2a20', top: '#ff8fa3', pants: '#fff2dc', belt: '#c62f5a', boot: '#8a3b5c', eye: '#5a2f1a' } },
+  tai: { n: 'Trọng Tài', look: { skin: '#e8b58a', hair: 'band', hairC: '#22202c', top: '#fff2dc', pants: '#22202c', belt: '#e0452f', boot: '#22202c', scarf: '#e0452f' } },
   ren: { n: 'Thợ Rèn', look: { skin: '#b87a52', hair: 'band', hairC: '#22202c', top: '#5b4a3a', pants: '#3a3040', belt: '#ffb52e', boot: '#22202c', beard: '#22202c', staff: '#8d9ab0' } },
 };
 
@@ -212,6 +249,10 @@ const HELP = [
   ['Kỹ năng', 'Phím 2, 3, 4, 5.'],
   ['Hạt Linh', 'K để hồi HP và KI.'],
   ['Nói chuyện, qua cổng', 'E, hoặc chạm vào nhân vật.'],
+  ['Lướt né', 'Shift hoặc L. Né đúng lúc sẽ không mất máu.'],
+  ['Liên hoàn', 'Đánh liên tục để tăng chuỗi, tối đa +15% sát thương. Trúng đòn nặng là mất chuỗi.'],
+  ['Chuyển sinh', 'Hạ Hắc Diệu rồi gặp Già Làng. Chơi lại từ đầu, giữ hồng ngọc, trang phục, thú cưỡi; mạnh hơn vĩnh viễn.'],
+  ['Hợp thể', 'G, khi có đệ tử. Cộng sức hai thầy trò trong 45 giây.'],
   ['Đổi mục tiêu', 'Tab, hoặc chạm vào quái.'],
   ['Tự đánh', 'F. Nhân vật tự tìm quái, dùng chiêu và hồi máu.'],
   ['Mở nhanh', 'C nhân vật, B túi đồ, M bản đồ, Esc đóng.'],

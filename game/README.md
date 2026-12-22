@@ -21,3 +21,16 @@ Mở `index.html` là chơi, không cần cài đặt hay máy chủ.
 Tiến trình lưu trong trình duyệt. Dùng Cài đặt, Chép mã để chuyển sang máy khác.
 
 Thư viện: three.js 0.170 (giấy phép MIT), đóng gói sẵn ở `vendor/`. Hình, tên và âm thanh trong game đều tự làm.
+
+## Bản cập nhật 2
+
+| Muốn đổi | Sửa ở đâu |
+|---|---|
+| Thú cưỡi, giá, tốc độ | `js/data.js`, `MOUNTS`; hình dáng ở `itemGeo` trong `js/models.js` |
+| 8 đối thủ Võ Đài | `js/data.js`, `FIGHTERS`; luật đấu ở `upArena` trong `js/game.js` |
+| Phúc lành của tháp | `js/data.js`, `BLESS` |
+| Thành tựu | `js/data.js`, `ACHS` |
+| Ngày diễn ra Giáng Sinh | `js/data.js`, `XMAS` |
+| Lướt né, hợp thể, chuyển sinh | `js/game.js`, `dodge`, `fuse`, `rebirth` |
+
+Phím mới: `Shift` hoặc `L` lướt né, `G` hợp thể với đệ tử.

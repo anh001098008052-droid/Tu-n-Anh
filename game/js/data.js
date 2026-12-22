@@ -181,7 +181,7 @@ MAPS.thap.id = 'thap'; MAPS.vodai.id = 'vodai';
 
 /* ---------- Công thức theo bậc ---------- */
 const F = {
-  mobHp: t => 45 * 2.55 ** t, mobDmg: t => 12 * 2.5 ** t, mobTn: t => 26 * 4.5 ** t, mobGold: t => 14 * 2 ** t,
+  mobHp: t => 45 * 2.55 ** t * (1 + .08 * t), mobDmg: t => 12 * 2.5 ** t * (1 + .09 * t), mobTn: t => 26 * 4.5 ** t, mobGold: t => 14 * 2 ** t,
   stat: { hp: n => 120 * 1.08 ** n, ki: n => 80 * 1.08 ** n, dmg: n => 12 * 1.08 ** n },
   statCost: n => Math.round(15 * (1 + n * .04) * 1.08 ** (2 * n)),
   skillCost: (i, lv) => Math.round([60, 200, 1000, 6000, 150000, 400, 3500, 25000, 60000, 400000, 2e6, 1e7][i] * 3.2 ** lv),

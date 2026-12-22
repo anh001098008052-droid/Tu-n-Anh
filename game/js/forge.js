@@ -122,4 +122,3 @@ $('win').addEventListener('click', e => {
   if (d.fst) { P.evis.st = d.fst === 'a' ? null : +d.fst; P1.m.wp?.set(lookVk(), lookSt()); save(); return re(); } if (d.fvk) { P.evis.vk = d.fvk === 'a' ? null : +d.fvk; P1.m.wp?.set(lookVk(), lookSt()); save(); return re(); }
 });
 
-const start0 = startGame; startGame = function (s) { const r = start0.apply(this, arguments); if (P?.mig) after(2.4, () => toast('Cường hóa nay theo ô trang bị, cấp cũ được giữ. Xem ở lò rèn.', 'good')); return r; };

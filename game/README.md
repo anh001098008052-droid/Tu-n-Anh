@@ -57,3 +57,10 @@ Nguồn ảnh: phông của 10 cảnh, một phần quái, Già Làng, Bác Đe 
 ba tộc nhân, golem, heo rừng, linh hồn, lính thép, Cô Mận, Trọng Tài, Hạ Vũ và hai phông còn lại tạo bằng công cụ ảnh của Canva.
 Làm nét bằng Real-ESRGAN (BSD-3), xóa nhân vật khỏi phông bằng LaMa (Apache-2.0), tách nền bằng IS-Net (Apache-2.0).
 Trước khi phát hành thương mại, chủ dự án cần chắc mình có quyền dùng hai ảnh mẫu và đọc điều khoản ảnh AI của Canva.
+
+## Bản cập nhật 4: 8 chiêu, bản đồ sao
+
+- Mỗi tộc có 8 chiêu (phím J, 2 đến 8). Vào game có ngay 4 chiêu, 4 chiêu còn lại tự học ở 300, 1.500, 8.000 và 60.000 sức mạnh. Sửa mốc ở trường `sm` trong `SKILLS` (`js/data.js`).
+- Kiểu chiêu mới trong `useSkill` (`js/game.js`): `tornado`, `hole`, `quake`, `chain`, `rush`. `demo(i)` diễn thử một chiêu, không tốn KI; chiêu chưa học chỉ gây 1 sát thương.
+- Mục Bản đồ là bản đồ sao: chọn hành tinh, chọn điểm, xem quái và độ khó, bấm Đi tới. Ba hành tinh nhà đi lại tự do từ đầu (`canEnter`); các vùng khác mở theo cốt truyện (`opened`, `MAPS[..].need`).
+- Bản lưu cũ có 5 chiêu tự lên 8 chiêu.

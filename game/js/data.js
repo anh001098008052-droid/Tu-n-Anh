@@ -206,6 +206,7 @@ const BLESS = [
 ];
 /* Thành tựu: [mã, tên, mô tả, giá trị hiện tại, mốc, hồng ngọc] */
 const ACHS = [
+  ['nk', 'Người đọc sao', 'Tìm đủ 13 trang nhật ký người canh sao', p => Object.keys(p.nk || {}).length, 13, 60],
   ['k1', 'Ra tay', 'Hạ 100 quái', p => p.kills, 100, 5], ['k2', 'Thợ săn', 'Hạ 1.000 quái', p => p.kills, 1000, 15], ['k3', 'Khắc tinh', 'Hạ 10.000 quái', p => p.kills, 10000, 60],
   ['b1', 'Diệt trùm', 'Hạ 5 boss', p => p.bosses, 5, 10], ['b2', 'Vua diệt trùm', 'Hạ 50 boss', p => p.bosses, 50, 40],
   ['r1', 'Cao thủ', 'Đạt cảnh giới Cao Thủ', p => realm(p.sm), 4, 10], ['r2', 'Bán thần', 'Đạt cảnh giới Bán Thần', p => realm(p.sm), 8, 30], ['r3', 'Đỉnh cao', 'Đạt cảnh giới Thất Tinh Đế', p => realm(p.sm), 11, 80],

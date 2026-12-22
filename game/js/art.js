@@ -53,7 +53,7 @@ const MOBA = {
   hon2: ['wisp', 1.3, [72, 1.2, .85]], soi2: ['wolf', 1.2, [28, 1.8, .6]], daV: ['golemL', 1.8, [255, 1, 1.1]], mat: ['droneW', 1.1, [60, 2, .75]],
 };
 const BOSSA = { cuachua: ['crabR', 1.25, [205, 1.1, 1.15]], namvuong: ['shroomP', 1.45], golem: ['golemL', 1.75], thosan: ['ninja', 2.05] };
-const NPCA = { truong: 'elder', shop: 'coman', ren: 'ninja', tai: 'karate', vu: 'havu', suong: ['coman', [190, 1, 1.12]], da: ['coman', [285, 1.1, .85]], oc: ['coman', [150, 1.2, 1.05]] };
+const NPCA = { truong: 'elder', shop: 'coman', ren: 'ninja', tai: 'karate', vu: 'havu', suong: ['coman', [190, 1, 1.12]], da: ['coman', [285, 1.1, .85]], oc: ['coman', [150, 1.2, 1.05]], an: ['coman', [335, 1.35, 1.06]] };
 const lookKey = {}; for (const k in NPCA) if (NPCS[k]) NPCS[k].look.art = [].concat(NPCA[k])[0], NPCS[k].look.dye = Array.isArray(NPCA[k]) ? NPCA[k][1] : null; BOSSES.thosan.look.art = 'ninja';
 const mobKey = {}; for (const k in MOBS) mobKey[MOBS[k][1] + MOBS[k][2] + MOBS[k][3]] = MOBA[k]; for (const k in BOSSA) if (BOSSES[k].kind) mobKey[BOSSES[k].kind + BOSSES[k].c1 + BOSSES[k].c2] = BOSSA[k];
 /* từ ngoại hình của nhân vật suy ra tấm tranh */

@@ -38,12 +38,13 @@ Thư viện: three.js 0.170 (giấy phép MIT), đóng gói sẵn ở `vendor/`.
 
 Phím mới: `Shift` hoặc `L` lướt né, `G` hợp thể với đệ tử.
 
-## Bản cập nhật 3: đồ họa vẽ tay, cốt truyện 6 chương
+## Bản cập nhật 3: đồ họa vẽ tay, cốt truyện 7 chương
 
 | Muốn đổi | Sửa ở đâu |
 |---|---|
 | Tên game, tên chủ game, thông báo, tỉ lệ rơi, độ khó | `js/config.js`, hoặc Cài đặt, Quản trị trong game rồi bấm Xuất cấu hình |
-| Cốt truyện, lời thoại, 53 nhiệm vụ chính, phụ tuyến | `js/story.js` |
+| Cốt truyện, lời thoại, 62 nhiệm vụ chính, phụ tuyến | `js/story.js` |
+| Hồ sơ nhân vật, 13 trang nhật ký ẩn | `js/story.js`, bảng `PEOPLE` và `NOTES` |
 | Bảng nhiệm vụ, túi đồ, cảnh thoại, quản trị | `js/panels.js` |
 | Map nào dùng phông, mặt đất, bục nào và ám màu gì | `js/art.js`, bảng `SCENE` |
 | Quái nào dùng hình nào, cao bao nhiêu, đổi màu | `js/art.js`, bảng `MOBA`, `BOSSA`, `NPCA` |

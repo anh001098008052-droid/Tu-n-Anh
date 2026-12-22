@@ -324,3 +324,4 @@ body:not(.touch) #skills .k0{width:66px!important;height:66px!important}
 #boss b{white-space:nowrap}#nutb label{white-space:nowrap}#nutb input{width:min(180px,34vw)}
 @media(max-width:760px){.row:has(.seg,.rg){flex-wrap:wrap}.row:has(.seg,.rg)>div:first-child{flex:1 1 100%}.row .rg{width:100%}}
 @media(max-height:480px) and (min-width:601px){#boss{top:calc(100px + var(--st));width:min(280px,32vw)}#boss b{font-size:15px}#boss .bar{height:15px}#mapb{width:168px}#mapb canvas,#mapb .mpic{height:44px!important}.touch #skills{transform:none;scale:calc(var(--bs,1)*.9)}}
+@media(min-width:761px){#boss{width:min(360px,26vw)}}@media(max-height:480px) and (min-width:601px){#boss{width:min(280px,32vw)}}

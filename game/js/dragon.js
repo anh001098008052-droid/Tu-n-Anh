@@ -78,9 +78,13 @@ const ulti0 = E.ultimate; E.ultimate = function (o, c) { ulti0.call(this, o, c);
 /* ---------- Rồng hộ thể ở +30 ---------- */
 let gua = null; const guOff = () => { gua?.dispose(); gua = null; };
 function guStep(dt) {
-  const c = P1, on = c.m?.wp?.st === 11 && !c.dead && G.q > 0; if (!on) return guOff(); if (!gua) { gua = longMake('kim', { n: 30, L: .13, w: .13, two: 1, noleg: 1, wis: 0 }); gua.gh(.55); gua.gk(.8); gua.t = 0; gua.X = c.x * S; gua.Y = c.y * S; gua.in = 0; scene.add(gua.g); }
-  const g = gua, T = g.t += dt; g.in = Math.min(1, g.in + dt * 1.5); g.X += (c.x * S - g.X) * (1 - Math.exp(-dt * 9)); g.Y += (c.y * S - g.Y) * (1 - Math.exp(-dt * 9)); for (let i = 0; i <= g.n; i++) { const a = T * 1.5 - i * .15; g.P[i] = [g.X + Math.cos(a) * (1.12 + .1 * Math.sin(T + i * .2)), g.Y + 1.0 + Math.sin(T * .6 - i * .07) * .34 - Math.sin(a) * .5, Math.sin(a) * .6]; } g.a(g.in * .85); const h = g.P[0], b = g.P[2]; g.draw(h[0] - b[0] > 0 ? 1 : -1, dt, 0);
+  const c = P1, on = c.m?.wp?.st === 11 && !c.dead && G.q > 0; if (!on) return guOff(); if (!gua) { gua = longMake('kim', { n: 30, L: .135, w: .16, two: 1, noleg: 1, wis: 0 }); gua.gh(.14); gua.gk(.9); gua.t = 0; gua.X = c.x * S; gua.Y = c.y * S; gua.in = 0; scene.add(gua.g); }
+  const g = gua, T = g.t += dt; g.in = Math.min(1, g.in + dt * 1.5); g.X += (c.x * S - g.X) * (1 - Math.exp(-dt * 9)); g.Y += (c.y * S - g.Y) * (1 - Math.exp(-dt * 9)); for (let i = 0; i <= g.n; i++) { const a = T * 1.5 - i * .15; g.P[i] = [g.X + Math.cos(a) * (1.12 + .1 * Math.sin(T + i * .2)), g.Y + 1.0 + Math.sin(T * .6 - i * .07) * .34 - Math.sin(a) * .5, Math.sin(a) * .6]; } g.a(g.in * .96); const h = g.P[0], b = g.P[2]; g.draw(h[0] - b[0] > 0 ? 1 : -1, dt, 0);
 }
 const fxGear0 = fxGear; fxGear = function (c) { const t0 = c.gfx?.t0 ?? uTime.value; fxGear0(c); if (c === P1) guStep(clamp(uTime.value - t0, .001, .05)); };
 /* tiến hóa thú cưỡi */
 const mEvoCost = () => MEVO[mEvo() + 1]?.tinh; function mEvoUp() { const n = mEvoCost(); if (n == null || P.it.tinh < n) return false; P.it.tinh -= n; P.mf.hacl = mEvo() + 1; hacOff(); save(); return true; }
+
+/* từ +19: đòn chạm có sóng xung kích và tia theo màu lưỡi; hạ boss thì giơ kiếm ăn mừng */
+let swT = 0; const hitFoe3 = hitFoe; hitFoe = function (f, d, o = {}) { const w = P1?.m?.wp, h = f.hp; hitFoe3(f, d, o); if (!w || o.pet || w.st < 6 || w.sheath || f.hp >= h || G.time - swT < .13) return; swT = G.time; const V = ENH.st[w.st], y = f.y + f.h * .5; E.wave(f.x, y, V.a, 46 + w.st * 7, .26); spark(f.x, y, V.b, 5 + w.st, 13); if (w.st >= 9) E.crack(f.x, V.a, 40 + w.st * 4, .7); };
+const killFoe1 = killFoe; killFoe = function (f) { const b = f.boss && !f.dead; killFoe1(f); if (b && P1.m?.wp) after(1, () => { const O = P1.m; if (P1.dead || !O?.wp) return; O.win = 1.8; const V = ENH.st[O.wp.st]; after(.25, () => { E.pillar(P1.x, P1.y, V.a, 22 + O.wp.st * 2, .9, 240); if (O.wp.st >= 8) dragonDash(P1, ENH.st[O.wp.st]); }); }); };

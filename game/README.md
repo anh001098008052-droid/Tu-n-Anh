@@ -64,3 +64,20 @@ Trước khi phát hành thương mại, chủ dự án cần chắc mình có q
 - Kiểu chiêu mới trong `useSkill` (`js/game.js`): `tornado`, `hole`, `quake`, `chain`, `rush`. `demo(i)` diễn thử một chiêu, không tốn KI; chiêu chưa học chỉ gây 1 sát thương.
 - Mục Bản đồ là bản đồ sao: chọn hành tinh, chọn điểm, xem quái và độ khó, bấm Đi tới. Ba hành tinh nhà đi lại tự do từ đầu (`canEnter`); các vùng khác mở theo cốt truyện (`opened`, `MAPS[..].need`).
 - Bản lưu cũ có 5 chiêu tự lên 8 chiêu.
+
+## Bản cập nhật 5: khung xương, lò rèn +30, boss 4 giai đoạn
+
+| Tệp | Nội dung |
+|---|---|
+| `js/enhcfg.js` | **Số liệu**: tỉ lệ, giá, bảo hiểm từng cấp +0 đến +30, 10 phẩm chất, 16 ô trang bị, tỉ lệ rơi. Muốn chỉnh cân bằng thì sửa ở đây |
+| `js/enh.js` | Luật cường hóa, chuyển bản lưu cũ, dung hợp, tẩy luyện, phân giải, bộ trang bị |
+| `js/forge.js` | Phòng rèn, thanh xem trước +0 đến +30, diễn hoạt |
+| `js/weapon.js`, `js/gearart.js` | Kiếm 12 hình thái, cánh, biểu tượng 16 ô |
+| `js/dragon.js` | Rồng: thú cưỡi, tuyệt kỹ từ +24, hộ thể ở +30 |
+| `js/boss.js` | Giáp, giai đoạn, điểm yếu, đỡ đòn, khối dung nham |
+| `js/bag.js`, `js/setting.js` | Túi đồ 16 ô; cài đặt đồ họa và nút bấm |
+| `js/rig.js`, `js/feel.js`, `js/env.js` | Khung xương, cảm giác điều khiển, môi trường nhiều lớp |
+
+Cấp cường hóa nằm ở **ô**, không nằm ở món. Bản lưu cũ được chép sang khóa `thattinh.saoluu.<ô lưu>.truoc30` trước khi chuyển. Mỗi ô nhận cấp cao nhất từng có, đá của các món còn lại được trả về. Trường `plus` trên từng món vẫn giữ nguyên.
+
+Boss mẫu: ở Đồng Cỏ Lam, tới Trụ Đá Cổ giữa bản đồ và bấm E. Đòn chớp vàng thì bấm J đúng lúc để đỡ, đòn báo đỏ thì lướt né.

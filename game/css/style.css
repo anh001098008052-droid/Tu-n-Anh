@@ -86,4 +86,3 @@ body:has(#win:not([hidden])) #toasts{left:50%;transform:translateX(-50%);bottom:
 body:has(#dlg:not([hidden])) #toasts{bottom:auto;top:calc(160px + var(--st,0px));z-index:1}
 body:has(#dlg:not([hidden])) #chain{opacity:0}
 @media (max-width:600px){#chain{top:236px;font-size:13px}#chain b{font-size:28px}#chain i{font-size:13px}}
-#dlg{z-index:2}

@@ -138,9 +138,9 @@ function initGfx(cv) {
   composer = new T3.EffectComposer(R3, rt); composer.addPass(new T3.RenderPass(scene, cam));
   bloom = new T3.UnrealBloomPass(new T3.Vector2(256, 256), .34, .5, 1.1); composer.addPass(bloom); composer.addPass(new T3.OutputPass());
   grade = new T3.ShaderPass({
-    uniforms: { tDiffuse: { value: null }, flash: { value: 0 }, hurt: { value: 0 }, ab: { value: 0 }, focus: { value: 0 }, asp: { value: 1 }, sh: { value: [new T3.Vector4(0, 0, 0, 0), new T3.Vector4(0, 0, 0, 0)] } },
+    uniforms: { tDiffuse: { value: null }, flash: { value: 0 }, hurt: { value: 0 }, ab: { value: 0 }, focus: { value: 0 }, asp: { value: 1 }, dw: { value: new T3.Vector4(0, 0, .1, 0) }, sh: { value: [new T3.Vector4(0, 0, 0, 0), new T3.Vector4(0, 0, 0, 0)] } },
     vertexShader: 'varying vec2 u0;void main(){u0=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: `uniform sampler2D tDiffuse;uniform float flash,hurt,ab,focus,asp;uniform vec4 sh[2];varying vec2 u0;float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}void main(){vec2 u=u0;for(int i=0;i<2;i++)if(sh[i].w>.0005){vec2 e=(u0-sh[i].xy)*vec2(asp,1.);float l=length(e)+1e-4,w=(l-sh[i].z)/.045;u-=e/l*exp(-w*w)*sh[i].w;}vec2 d=u-.5;float r=dot(d,d);
+    fragmentShader: `uniform sampler2D tDiffuse;uniform float flash,hurt,ab,focus,asp;uniform vec4 sh[2],dw;varying vec2 u0;float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}void main(){vec2 u=u0;for(int i=0;i<2;i++)if(sh[i].w>.0005){vec2 e=(u0-sh[i].xy)*vec2(asp,1.);float l=length(e)+1e-4,w=(l-sh[i].z)/.045;u-=e/l*exp(-w*w)*sh[i].w;}if(dw.w>.01){vec2 e=(u0-dw.xy)*vec2(asp,1.);float l=length(e),k=max(0.,1.-l/dw.z);k*=k*dw.w;u+=vec2(-e.y,e.x)*k*.55+e*k*.35*sin(l*90.);}vec2 d=u-.5;float r=dot(d,d);
     vec3 q=texture2D(tDiffuse,u).rgb;if(ab>.001){q.r=texture2D(tDiffuse,u-d*ab*r).r;q.b=texture2D(tDiffuse,u+d*ab*r).b;}
     float l=dot(q,vec3(.3,.59,.11));float sa=max(q.r,max(q.g,q.b))-min(q.r,min(q.g,q.b));q=mix(vec3(l),q,1.06-sa*.24);q=mix(q,q*q*(3.-2.*q),.12);q*=1.-r*.32;q=mix(q,vec3(.75,.05,.1),hurt*r*1.5);q=mix(q,mix(vec3(l),q,.7)*(.62-r*.9),focus*smoothstep(.02,.3,r+.06));q=mix(q,vec3(1.),flash);q+=(hh(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(q,1.);}`,
   }); composer.addPass(grade);

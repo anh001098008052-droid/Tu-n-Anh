@@ -9,8 +9,12 @@ const SND = {
   hurt: () => tone(260, .16, { to: 110, v: .16, type: 'triangle' }), jump: () => tone(260, .14, { to: 540, v: .1, type: 'triangle' }), coin: () => { tone(988, .07, { v: .09 }); tone(1319, .16, { v: .09, at: A.ctx.currentTime + .06 }); }, item: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .16, { v: .12, type: 'triangle', at: A.ctx.currentTime + i * .06 })),
   level: () => [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .4, { v: .16, type: 'triangle', at: A.ctx.currentTime + i * .08 })), heal: () => [523, 784, 1047].forEach((f, i) => tone(f, .35, { v: .13, type: 'sine', at: A.ctx.currentTime + i * .07 })), ui: () => tone(660, .06, { v: .06, type: 'triangle' }), no: () => tone(180, .16, { to: 120, v: .14 }), form: () => { tone(80, 1.2, { to: 900, v: .3, type: 'sawtooth' }); noise(1.2, 300, { to: 6000, v: .4 }); },
   up: () => { tone(1200, .1, { v: .16, type: 'triangle' }); tone(1800, .3, { v: .14, type: 'triangle', at: A.ctx.currentTime + .1 }); }, fail: () => { tone(300, .3, { to: 90, v: .2, type: 'sawtooth' }); noise(.3, 900, { v: .3 }); }, roar: () => { tone(90, 1.4, { to: 45, v: .6, type: 'sawtooth', a: .1 }); noise(1.4, 500, { to: 120, v: .7 }); },
+  charge: () => { tone(140, .85, { to: 1250, v: .16, type: 'sawtooth', a: .3 }); noise(.85, 400, { to: 5000, v: .2, type: 'bandpass' }); },
+  par: () => { [1568, 2093, 3136].forEach((f, i) => tone(f, .5 - i * .1, { v: .2, type: 'triangle' })); noise(.12, 7000, { v: .5, type: 'highpass' }); tone(120, .2, { to: 50, v: .5, type: 'sine' }); },
+  brk: () => { noise(.7, 6000, { to: 200, v: .8 }); [2400, 1700, 1180].forEach((f, i) => tone(f, .25, { to: f * .5, v: .16, type: 'triangle', at: A.ctx.currentTime + i * .05 })); tone(90, .6, { to: 30, v: .7, type: 'sine' }); },
+  rare: () => [784, 1175, 1568, 2349].forEach((f, i) => tone(f, .5, { v: .13, type: 'sine', at: A.ctx.currentTime + i * .07 })), myth: () => { [392, 587, 784, 1175, 1568, 2349].forEach((f, i) => tone(f, .9, { v: .14, type: 'triangle', at: A.ctx.currentTime + i * .09 })); tone(98, 1.2, { v: .3, type: 'sine' }); },
 };
-function sfx(n) { if (!A.ctx || !A.sfx) return; const t = A.ctx.currentTime; if (t - (A.last[n] || 0) < .045) return; A.last[n] = t; SND[n](); }
+function sfx(n) { if (!A.ctx || !A.sfx) return; const t = A.ctx.currentTime; if (t - (A.last[n] || 0) < .045) return; A.last[n] = t; SND[n]?.(); }
 /* nhạc nền ngũ cung, tự sinh theo bản đồ */
 function music() {
   if (!A.ctx || !A.mus || A.ctx.state !== 'running') return; const C = A.ctx, fight = P1 && (P1.boss || W.map?.tower), sp = fight ? .15 : .22; if (A.next < C.currentTime - 1) A.next = C.currentTime + .05;

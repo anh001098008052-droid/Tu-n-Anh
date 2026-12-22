@@ -185,21 +185,18 @@ const F = {
   stat: { hp: n => 120 * 1.08 ** n, ki: n => 80 * 1.08 ** n, dmg: n => 12 * 1.08 ** n },
   statCost: n => Math.round(15 * (1 + n * .04) * 1.08 ** (2 * n)),
   skillCost: (i, lv) => Math.round([60, 200, 1000, 6000, 150000, 400, 3500, 25000, 60000, 400000, 2e6, 1e7][i] * 3.2 ** lv),
-  gear: { ao: t => 1.7 * 2.1 ** t, quan: t => 60 * 2.1 ** t, gang: t => 6 * 2.2 ** t, giay: t => 40 * 2.05 ** t, bua: t => 3 + t * 1.2 },
   gearPrice: t => Math.round(120 * 2.3 ** t / 10) * 10,
-  upCost: (t, p) => Math.round(60 * 2 ** t * (1 + p)), upStone: p => 1 + Math.floor(p * 1.3), upRate: p => [1, .9, .8, .65, .5, .4, .3, .22, .16, .12][p],
 };
 const PLUS_MAX = 10;
-const SLOTS = { ao: ['Áo', 'Giáp'], quan: ['Quần', 'HP'], gang: ['Găng', 'Sát thương'], giay: ['Giày', 'KI'], bua: ['Bùa', 'Chí mạng %'] };
 const TIER_N = ['Vải Thô', 'Da Thú', 'Pha Lê', 'Đồng Cát', 'Thép Xanh', 'Hợp Kim', 'Tuyết Tơ', 'Băng Hồn', 'Hàn Ngọc', 'Tử Tinh', 'Tinh Vân', 'Thất Tinh'];
 const TIER_C = ['#c9b08a', '#b8713f', '#4fb8e8', '#d8963c', '#4a7fd0', '#8d9ab0', '#eaf4ff', '#7fd0ff', '#4a68d8', '#a05cff', '#ff7ad0', '#ffd23f'];
-const RARE = [['Thường', '#e6e0f0', 1], ['Tốt', '#7ddc6a', 1.12], ['Hiếm', '#5fb8ff', 1.28], ['Thần', '#ffb52e', 1.5]];
 const OPTS = { hp: 'HP', ki: 'KI', dmg: 'Sát thương', crit: 'Chí mạng', gold: 'Vàng rơi', exp: 'Tiềm năng' };
 
 /* ---------- Vật phẩm dùng ---------- */
 const ITEMS = {
   hat: { n: 'Hạt Linh', d: 'Hồi 60% HP và KI. Phím K.', price: t => Math.round(30 * 2 ** t) },
   da: { n: 'Đá Cường Hóa', d: 'Dùng ở lò rèn Bác Đe để nâng cấp trang bị.', price: t => 150 },
+  tinh: { n: 'Tinh Hoa', d: 'Dùng cho cường hóa từ +11, dung hợp và tẩy luyện. Có từ phân giải đồ Hiếm trở lên, boss và quái Tinh Anh.', price: null },
   no: { n: 'Rượu Cuồng Nộ', d: 'Tăng 60% sát thương trong 3 phút.', price: t => Math.round(150 * 2 ** t), dur: 180 },
   tri: { n: 'Trà Khai Trí', d: 'Nhận gấp đôi sức mạnh, tiềm năng trong 5 phút.', price: t => Math.round(220 * 2 ** t), dur: 300 },
 };

@@ -33,3 +33,6 @@ const upPlayer0 = upPlayer; upPlayer = function (dt) {
 /* trúng đòn quá nặng thì ngã; đang ngã bấm né để bật dậy ngay */
 const hitMe1 = hitMe; hitMe = function (d, dir = 0, o) { const c = P1, h = c.hp; hitMe1(d, dir, o); if (c.dead || h - c.hp < ST.hp * .2 || c.kdC > 0 || c.cast || c.shield > 0) return; c.kd = .85; c.kdC = 9; c.hurt = .85; c.inv = Math.max(c.inv, 1.15); c.vx = (dir || -c.dir) * 300; c.vy = 190; c.on = false; c.dash = null; c.sl = 0; hitStop(.09); shake(.35); };
 const dodge0 = dodge; dodge = function () { const c = P1; if (c.kd > 0) { if (c.kd > .6) return; c.kd = 0; c.hurt = 0; } dodge0(); };
+
+/* hiệu ứng trang bị chạy sau khi nhân vật đã vào tư thế */
+const update1 = update; update = function (dt) { update1(dt); if (P1?.m && !UI.pause) fxGear(P1); };

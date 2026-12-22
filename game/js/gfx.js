@@ -108,9 +108,9 @@ function initGfx(cv) {
     float s=max(0.,dot(n,sd));q+=sc*sun*(pow(s,900.)*6.+pow(s,60.)*.45+pow(s,8.)*.18);
     vec2 p=n.xz/(abs(y)+.22);float m=fbm(p*1.3+vec2(uTime*.012,0.)),e=fbm(p*1.3+vec2(uTime*.012,0.)+sd.xy*.12);
     float cl=smoothstep(.5,.78,m)*smoothstep(-.02,.12,y);
-    if(dark<.5){q=mix(q,mix(b*.8,vec3(1.)+sc*.25,clamp(.6+(m-e)*5.,0.,1.)),cl*.85);}
-    else{float neb=fbm(p*.9-uTime*.01);q+=c*smoothstep(.45,.85,neb)*.45*smoothstep(-.05,.3,y);
-      vec2 g=n.xy/(abs(n.z)+.3)*46.;vec2 i=floor(g);float r=h21(i);vec2 o=fract(g)-.5-(vec2(h21(i+3.),h21(i+7.))-.5)*.6;q+=vec3(1.,.95,1.)*step(.86,r)*smoothstep(.13,0.,length(o))*(1.2+.8*sin(uTime*2.+r*90.))*smoothstep(0.,.25,y);}
+    q=mix(q,mix(b*.8,mix(vec3(1.)+sc*.25,c*1.15,dark),clamp(.6+(m-e)*5.,0.,1.)),cl*.85*(1.-dark*.75));
+    if(dark>.02){float neb=fbm(p*.9-uTime*.01);q+=dark*c*smoothstep(.45,.85,neb)*.45*smoothstep(-.05,.3,y);
+      vec2 g=n.xy/(abs(n.z)+.3)*46.;vec2 i=floor(g);float r=h21(i);vec2 o=fract(g)-.5-(vec2(h21(i+3.),h21(i+7.))-.5)*.6;q+=dark*vec3(1.,.95,1.)*step(.86,r)*smoothstep(.13,0.,length(o))*(1.2+.8*sin(uTime*2.+r*90.))*smoothstep(0.,.25,y);}
     float st=fbm(p*1.6+vec2(uTime*.12,uTime*.05));q=mix(q,mix(vec3(.02,.02,.07),vec3(.2,.12,.34),st),storm*.93);
     q+=storm*vec3(.5,.7,1.)*step(.985,vn(vec2(uTime*3.,1.)))*st*1.4;
     gl_FragColor=vec4(q,1.);

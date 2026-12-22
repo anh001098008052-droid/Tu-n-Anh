@@ -31,6 +31,9 @@ Thư viện: three.js 0.170 (giấy phép MIT), đóng gói sẵn ở `vendor/`.
 | Phúc lành của tháp | `js/data.js`, `BLESS` |
 | Thành tựu | `js/data.js`, `ACHS` |
 | Ngày diễn ra Giáng Sinh | `js/data.js`, `XMAS` |
+| Chu kỳ ngày đêm, màu trời đêm | `js/world.js`, `dayNight` |
+| Tỉ lệ và sức quái Tinh Anh | `js/game.js`, `wild` |
+| Hải Tinh | `js/data.js`, `THEMES.reef`, `THEMES.abyss`, `MAPS.hai1` đến `hai3` |
 | Lướt né, hợp thể, chuyển sinh | `js/game.js`, `dodge`, `fuse`, `rebirth` |
 
 Phím mới: `Shift` hoặc `L` lướt né, `G` hợp thể với đệ tử.

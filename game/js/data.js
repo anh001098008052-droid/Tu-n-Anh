@@ -63,6 +63,7 @@ const MOBS = {
   ech: ['Bọt Đầm', 'slime', '#5cc9a0', '#e2ffd0'], ruoi: ['Bướm Phấn', 'bat', '#d678c8', '#ffe28a', 1], bao: ['Bào Tử', 'shroom', '#8a5cd0', '#e2ffd0'], reu: ['Đá Rêu', 'golem', '#7d9468', '#b8e06a'], heo: ['Heo Rễ', 'boar', '#8a6a45', '#8fd14a'],
   than: ['Than Hồng', 'slime', '#e0452f', '#ffd23f'], bo: ['Bọ Dung Nham', 'crab', '#a83232', '#ffb52e'], hoheo: ['Heo Tro', 'boar', '#6b4a52', '#ff7a3c'], daH: ['Đá Lửa', 'golem', '#7a4a45', '#ff8a3c'],
   bocap: ['Bọ Sa Mạc', 'crab', '#c98a3c', '#ffe28a'], drone: ['Mắt Bay', 'drone', '#8d9ab0', '#ff4f4f', 1], linh: ['Lính Thép', 'bot', '#6f86a8', '#ffb52e', 0, 1], bot2: ['Máy Ủi', 'bot', '#c98a3c', '#ff4f4f', 0, 1],
+  ca: ['Cá Nóc Gai', 'fish', '#ffb84a', '#fff2dc', 1], sua: ['Sứa Hồng', 'jelly', '#ff8fc0', '#fff0fa', 1], cuaB: ['Cua Biển', 'crab', '#e0567a', '#ffe28a'], caD: ['Cá Đèn', 'fish', '#2f5a9a', '#8ffff0', 1, 1], sua2: ['Sứa Điện', 'jelly', '#5a7cff', '#c8fff8', 1],
   soi: ['Sói Tuyết', 'wolf', '#dbe9f7', '#6fa8e0', 0, 1], bong: ['Bông Tuyết', 'puff', '#ffffff', '#6fc8ff'], hon: ['Hồn Băng', 'wisp', '#8fdcff', '#ffffff', 1, 1], daB: ['Đá Băng', 'golem', '#7fb2dc', '#e6fbff'],
   hon2: ['Bóng Hư Không', 'wisp', '#a05cff', '#ffd6ff', 1, 1], soi2: ['Sói Sao', 'wolf', '#4a3a8a', '#ffd23f', 0, 1], daV: ['Thủ Vệ Đền', 'golem', '#5b4a9a', '#ff9af0', 0, 1], mat: ['Mắt Hư Vô', 'drone', '#5a2f7a', '#7dffea', 1, 1],
 };
@@ -75,6 +76,7 @@ const BOSSES = {
   kenken: { n: 'Đại Tá Kền Kền', s: 1.45, col: '#ff5a5a', look: { skin: '#d9a27a', hair: 'cap', hairC: '#3f4a34', top: '#55663f', pants: '#3f4a34', belt: '#1d1330', scarf: '#c62f3a', boot: '#22202c', plate: '#8d9ab0', beard: '#5b4033' } },
   bangde: { n: 'Băng Đế Hàn Nha', s: 1.55, col: '#8fe6ff', look: { skin: '#cfe6f7', hair: 'crown', hairC: '#5a78d0', top: '#28356e', pants: '#1f2856', belt: '#c9f6ff', cape: '#5a78d0', boot: '#c9f6ff', eye: '#2f6fe0' } },
   hacdieu: { n: 'Hắc Diệu', s: 1.7, col: '#d06cff', look: { skin: '#8d86a8', hair: 'long', hairC: '#f0e6ff', top: '#2a1745', pants: '#1c1030', belt: '#ff4fa0', cape: '#5a1f6a', boot: '#1c1030', horn: '#ff4fa0', eye: '#ff2f6f' } },
+  longvuong: { n: 'Long Vương Hải Uyên', s: 1.7, col: '#5fffe0', look: { skin: '#5fb8b0', hair: 'crown', hairC: '#ffd23f', top: '#0f5a7a', pants: '#0b3350', belt: '#ffd23f', cape: '#1fa89a', boot: '#ffd23f', horn: '#ffb0a0', eye: '#ffd23f', beard: '#dffff6', plate: '#ffd23f' } },
   thosan: { n: 'Thợ Săn Ngọc', s: 1.25, col: '#ffd23f', look: { skin: '#e8b58a', hair: 'nonla', hairC: '#2a2030', top: '#444a5e', pants: '#2b2f40', belt: '#ffd23f', cape: '#8a2f3a', boot: '#2b2f40', mask: '#1d1330' } },
 };
 
@@ -93,6 +95,8 @@ const THEMES = {
   lava: { sky: ['#3a1230', '#a02f35', '#ff8a3c'], far: ['volcano', '#8a2f38'], mid: ['volcano', '#5f2030'], near: ['mesa', '#3d1628'], gnd: ['#ff8a3c', '#4d2530', '#2f1622'], deco: ['rock', 'vent', 'bone'], fx: 'ember', dark: 1 },
   forge: { sky: ['#250f28', '#6a2434', '#d8552f'], far: ['pipes', '#6a2836'], mid: ['pipes', '#481c2e'], near: ['cave', '#2a1020'], gnd: ['#ffb52e', '#4a3038', '#2b1b24'], deco: ['vent', 'pipe', 'rock'], fx: 'ember', dark: 1 },
   arena: { sky: ['#2f86d8', '#a8e0f8', '#fff0c0'], sun: '#fff6d0', far: ['karst', '#8fcbd8'], mid: ['crowd', '#c98a6a'], near: ['crowd', '#d8744a'], gnd: ['#e8cf9a', '#b0713f', '#7d4a2e'], deco: ['grass'], fx: 'leaf' },
+  reef: { sky: ['#0b4a86', '#2aa6c4', '#a8f5e0'], sun: '#e8fff4', far: ['corals', '#5cc0cc'], mid: ['corals', '#3a94b4'], near: ['corals', '#c9687e'], gnd: ['#ffe2a8', '#4a8a96', '#2b5a74'], deco: ['coral', 'kelp', 'shell', 'coral', 'kelp'], fx: 'bubble', water: 1 },
+  abyss: { sky: ['#030d28', '#0d3a6c', '#2fc0b8'], far: ['corals', '#1f6a90'], mid: ['corals', '#1a4a78'], near: ['cave', '#0b2348'], gnd: ['#5fe8d0', '#2a4678', '#16294e'], deco: ['coral', 'kelp', 'crystal', 'shell'], fx: 'bubble', dark: 1, water: 1 },
   desert: { sky: ['#3f9ad0', '#f2dfa8', '#ffd48a'], sun: '#ffffff', far: ['dunes', '#eabf7a'], mid: ['ruins', '#c99a62'], near: ['dunes', '#b8804a'], gnd: ['#ffdf8a', '#c98f52', '#8f6038'], deco: ['cactus', 'bone', 'gear', 'rock'], fx: 'dust' },
   ruins: { sky: ['#4a5a80', '#b8a8a8', '#ffd0a0'], sun: '#ffe8c8', far: ['city', '#94899a'], mid: ['city', '#6b6480'], near: ['ruins', '#484560'], gnd: ['#b8b0a0', '#6d6474', '#45404f'], deco: ['lamp', 'gear', 'rock', 'pipe'], fx: 'dust' },
   factory: { sky: ['#1b2338', '#44506a', '#d8804a'], far: ['pipes', '#4c5570'], mid: ['pipes', '#353d58'], near: ['city', '#222840'], gnd: ['#ffb52e', '#4d566e', '#2f354a'], deco: ['pipe', 'gear', 'lamp', 'vent'], fx: 'ember', dark: 1 },
@@ -112,6 +116,7 @@ const PLANETS = {
   thiet: { n: 'Thiết Tinh', c: '#d8a04a', maps: ['thiet1', 'thiet2', 'thiet3'] },
   bang: { n: 'Băng Tinh', c: '#8fd8f8', maps: ['bang1', 'bang2', 'bang3'] },
   hu: { n: 'Hư Không', c: '#b060e8', maps: ['hu1', 'hu2', 'hu3'] },
+  hai: { n: 'Hải Tinh', c: '#22b8b0', maps: ['hai1', 'hai2', 'hai3'] },
 };
 const MAPS = {
   lam0: { n: 'Làng Gió Biển', th: 'village_lam', w: 1720, village: 1 },
@@ -134,6 +139,9 @@ const MAPS = {
   bang3: { n: 'Cung Hàn Nha', th: 'icepal', w: 2600, tier: 8, mobs: ['daB', 'hon'], boss: 'bangde', need: 17 },
   hu1: { n: 'Quần Đảo Trôi', th: 'voidisle', w: 2800, tier: 9, mobs: ['hon2', 'soi2'], need: 19 },
   hu2: { n: 'Phế Tích Sao', th: 'voidruin', w: 2800, tier: 10, mobs: ['mat', 'daV'], need: 21 },
+  hai1: { n: 'Vườn San Hô', th: 'reef', w: 2800, tier: 11.2, mobs: ['ca', 'sua', 'cuaB'], need: 24 },
+  hai2: { n: 'Vực Sáng', th: 'abyss', w: 2800, tier: 11.5, mobs: ['sua2', 'caD', 'cuaB'], need: 25 },
+  hai3: { n: 'Long Cung', th: 'abyss', w: 2600, tier: 11.8, mobs: ['caD', 'sua2'], boss: 'longvuong', need: 26 },
   hu3: { n: 'Đền Thất Tinh', th: 'temple', w: 2600, tier: 11, mobs: ['daV', 'hon2'], boss: 'hacdieu', need: 22 },
   thap: { n: 'Tháp Vô Tận', th: 'temple', w: 1300, tower: 1 },
   vodai: { n: 'Võ Đài', th: 'arena', w: 1040, arena: 1 },
@@ -193,6 +201,7 @@ const ACHS = [
   ['b1', 'Diệt trùm', 'Hạ 5 boss', p => p.bosses, 5, 10], ['b2', 'Vua diệt trùm', 'Hạ 50 boss', p => p.bosses, 50, 40],
   ['r1', 'Cao thủ', 'Đạt cảnh giới Cao Thủ', p => realm(p.sm), 4, 10], ['r2', 'Bán thần', 'Đạt cảnh giới Bán Thần', p => realm(p.sm), 8, 30], ['r3', 'Đỉnh cao', 'Đạt cảnh giới Thất Tinh Đế', p => realm(p.sm), 11, 80],
   ['t1', 'Leo tháp', 'Qua tầng 10 Tháp Vô Tận', p => p.tower, 10, 10], ['t2', 'Trên mây', 'Qua tầng 30 Tháp Vô Tận', p => p.tower, 30, 40],
+  ['e1', 'Săn tinh anh', 'Hạ 20 quái Tinh Anh', p => p.elites, 20, 15], ['e2', 'Khắc tinh của Tinh Anh', 'Hạ 200 quái Tinh Anh', p => p.elites, 200, 50],
   ['d1', 'Né như gió', 'Lướt né trúng 30 đòn', p => p.dodges, 30, 10], ['v1', 'Vô địch', 'Vô địch Võ Đài', p => p.champ, 1, 20], ['v2', 'Bất bại', 'Vô địch Võ Đài 10 lần', p => p.champ, 10, 60],
   ['w1', 'Điều ước', 'Gọi Rồng Mây 1 lần', p => p.wishes, 1, 15], ['s1', 'Chăm chỉ', 'Xong 10 việc vặt', p => p.sides, 10, 15], ['z1', 'Kiếp mới', 'Chuyển sinh 1 lần', p => p.re, 1, 50], ['z2', 'Luân hồi', 'Chuyển sinh 5 lần', p => p.re, 5, 150], ['p1', 'Thầy giỏi', 'Đệ tử đạt Chiến Thần', p => p.pet ? realm(p.pet.sm) : 0, 6, 20],
 ];
@@ -241,6 +250,10 @@ const QUESTS = [
   { n: 'Phế tích cuối cùng', d: 'Hạ quái ở Phế Tích Sao.', t: 'kill', map: 'hu2', c: 65, say: 'Chỉ còn Phế Tích Sao chắn giữa con và Hắc Diệu.', rw: { tn: 9.6e8, gold: 600000, gear: ['gang', 10, 3] } },
   { n: 'Hắc Diệu', d: 'Đánh bại Hắc Diệu.', t: 'boss', boss: 'hacdieu', c: 1, say: 'Đi đi con. Nhớ rằng con không đánh để thắng hắn, con đánh để bầu trời còn sao.', rw: { tn: 4e9, gold: 1500000, star: 1, gem: 50 } },
   { n: 'Bầu trời đủ sao', d: 'Nói chuyện với Già Làng.', t: 'talk', say: 'Bảy vì sao đã về trời. Từ nay làng này có người canh giữ rồi. Tháp vẫn còn cao, thợ săn ngọc vẫn còn lảng vảng, con cứ đi tiếp khi nào muốn.', rw: { tn: 4e9, gold: 2000000, gem: 77 } },
+  { n: 'Tiếng gọi dưới sâu', d: 'Hạ quái ở Vườn San Hô.', t: 'kill', map: 'hai1', c: 60, say: 'Con tưởng xong rồi à? Ta cũng tưởng thế. Đêm qua biển rút ra xa, dưới đáy có ánh sáng lạ. Phi thuyền giờ lặn được đến Hải Tinh rồi.', rw: { tn: 6e9, gold: 2500000, gem: 20 } },
+  { n: 'Vực không đáy', d: 'Hạ quái ở Vực Sáng.', t: 'kill', map: 'hai2', c: 70, say: 'Vực Sáng nằm dưới vườn san hô. Càng xuống sâu càng sáng, nghĩa là có thứ gì đó đang tỉnh dậy.', rw: { tn: 1.2e10, gold: 4000000, gear: ['bua', 11, 3], gem: 20 } },
+  { n: 'Long Vương Hải Uyên', d: 'Đánh bại Long Vương Hải Uyên.', t: 'boss', boss: 'longvuong', c: 1, say: 'Long Vương canh ngọc từ trước khi có làng. Ông ấy tin loài người sẽ lại làm vỡ bầu trời. Con phải thắng thì ông ấy mới chịu nghe.', rw: { tn: 3e10, gold: 8000000, star: 1, gem: 60 } },
+  { n: 'Lời hẹn với biển', d: 'Nói chuyện với Già Làng.', t: 'talk', say: 'Long Vương đã nhận lời canh biển, còn con canh trời. Đời này con đi hết đường rồi. Nếu muốn đi lại từ đầu, cứ đến nói với ta.', rw: { tn: 1e10, gem: 100 } },
 ];
 const HELP = [
   ['Di chuyển', 'A D hoặc ← →. Trên điện thoại: kéo cần bên trái.'],
@@ -250,8 +263,9 @@ const HELP = [
   ['Hạt Linh', 'K để hồi HP và KI.'],
   ['Nói chuyện, qua cổng', 'E, hoặc chạm vào nhân vật.'],
   ['Lướt né', 'Shift hoặc L. Né đúng lúc sẽ không mất máu.'],
+  ['Quái Tinh Anh', 'To hơn, viền vàng, đánh đau hơn. Luôn rơi trang bị, đá và hồng ngọc. Ban đêm xuất hiện nhiều gấp đôi.'],
   ['Liên hoàn', 'Đánh liên tục để tăng chuỗi, tối đa +15% sát thương. Trúng đòn nặng là mất chuỗi.'],
-  ['Chuyển sinh', 'Hạ Hắc Diệu rồi gặp Già Làng. Chơi lại từ đầu, giữ hồng ngọc, trang phục, thú cưỡi; mạnh hơn vĩnh viễn.'],
+  ['Chuyển sinh', 'Xong hết nhiệm vụ chính rồi gặp Già Làng. Chơi lại từ đầu, giữ hồng ngọc, trang phục, thú cưỡi; mạnh hơn vĩnh viễn.'],
   ['Hợp thể', 'G, khi có đệ tử. Cộng sức hai thầy trò trong 45 giây.'],
   ['Đổi mục tiêu', 'Tab, hoặc chạm vào quái.'],
   ['Tự đánh', 'F. Nhân vật tự tìm quái, dùng chiêu và hồi máu.'],

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thất Tinh Truyền Kỳ</title>
+<meta name="claude:search" content="Game nhập vai hành động màn ngang đồ họa 3D bằng tiếng Việt. Người chơi chọn một trong ba tộc, đánh quái, tăng sức mạnh và tiềm năng, cường hóa trang bị, nuôi đệ tử, săn boss và gom bảy viên ngọc để gọi Rồng Mây. Phong cách anime, chơi bằng bàn phím hoặc cảm ứng. Lối chơi gợi nhớ các game online ngọc rồng kinh điển.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Bungee&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<canvas id="ov"></canvas>
+
+<div id="hud" hidden>
+  <div id="me"><button id="face" aria-label="Mở bảng nhân vật"><img id="faceImg" alt=""></button>
+    <div class="bars"><div class="nm"><b id="hName"></b><span id="hRealm"></span></div>
+      <div class="bar hp"><i id="bHp"></i><span id="tHp"></span></div><div class="bar ki"><i id="bKi"></i><span id="tKi"></span></div>
+      <div class="sm"><i id="bSm"></i><span id="tSm"></span></div></div></div>
+  <button id="track"><b id="tqN"></b><span id="tqD"></span></button>
+  <div id="buffs"></div>
+  <div id="top"><div id="cash"><span><img id="icV" alt="Vàng"><b id="tV"></b></span><span><img id="icG" alt="Hồng ngọc"><b id="tG"></b></span></div><nav id="nav"></nav><div id="place"></div></div>
+  <div id="boss" hidden><b id="boN"></b><div class="bar"><i id="boB"></i></div></div>
+  <div id="stick"><i></i></div>
+  <button id="act" hidden></button>
+  <div id="skills"></div>
+</div>
+<div id="banner" aria-live="polite"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="win" hidden></div>
+<div id="dlg" hidden></div>
+<div id="title"></div>
+<div id="fade"></div>
+<div id="load"><div><h1>Thất Tinh<br>Truyền Kỳ</h1><p>Đang dựng thế giới…</p></div></div>
+<noscript>Trò chơi cần JavaScript.</noscript>
+
+<script src="vendor/three.bundle.js"></script>
+<script src="js/data.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/models.js"></script>
+<script src="js/world.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

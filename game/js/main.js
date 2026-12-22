@@ -1,0 +1,58 @@
+/* KHỞI ĐỘNG: vòng lặp vẽ, phím bấm, cảm ứng, cảnh mở đầu. */
+let mode = 'title', titleScene = null, titlePick = null, last = 0, fpsA = 60, fpsN = 0;
+function applyOpt(q) { A.sfx = OPT.sfx; A.mus = OPT.mus; if (q) { const re = P1 && G.q !== OPT.q; setQuality(OPT.q); lineMat.needsUpdate = true; if (re) scene.traverse(o => { if (o.material && !o.material.isShaderMaterial) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } }
+
+/* ---------- Cảnh mở đầu ---------- */
+function showTitle() {
+  mode = 'title'; $('hud').hidden = true; $('win').hidden = $('dlg').hidden = true; $('win').innerHTML = $('dlg').innerHTML = ''; UI.modal = null; $('ov').getContext('2d').clearRect(0, 0, 9999, 9999);
+  if (P1) { epoch++; endFx(); P1 = null; P = null; } titleScene?.off(); buildWorld('hu1', 1); const hs = Object.keys(RACES).map((k, i) => { const h = makeHero(RACES[k].look); scene.add(h.root); return { k, h, i }; }), dr = makeDragon(); dr.root.position.set(30, 6.5, -17); dr.root.scale.setScalar(.95); scene.add(dr.root); dr.root.updateMatrixWorld();
+  titleScene = { hs, dr, t: 0, off() { hs.forEach(x => x.h.dispose()); dr.dispose(); titleScene = null; } }; showSlots();
+}
+function endFx() { foes.forEach(f => { f.fxA?.off(); f.m.dispose(); }); foes = []; shots.forEach(s => scene.remove(s.f.mesh)); shots = []; drops.forEach(d => scene.remove(d.m)); drops = []; timers = []; texts = []; FX.slice().forEach(killFx); FX.length = 0; W.npcs.forEach(n => n.m?.dispose()); W.npcs = []; pet?.m.dispose(); pet = null; if (P1) { P1.auraFx?.off(); P1.m.dispose(); } }
+function titleStep(dt) {
+  const T = titleScene; T.t += dt; G.time += dt; uTime.value = G.time; const as = innerWidth / innerHeight, tall = as < .85, x0 = 1200 * S, half = Math.tan(cam.fov * Math.PI / 360), D = tall ? 13.5 : 11.5;
+  const cx = tall ? x0 : x0 - Math.min(2.6, D * half * as * .4), y = gnd(1200) * S; cam.position.set(cx + Math.sin(T.t * .25) * .35, y + 2.1, D); cam.lookAt(cx + Math.sin(T.t * .25) * .15, y + (tall ? -.6 : 1.9), 0); sky.position.copy(cam.position); T.dr.root.position.set(x0 + (tall ? 0 : 2.6), y + (tall ? .9 : 1.5), tall ? -15 : -13); T.dr.tick(G.time); T.dr.root.updateMatrixWorld();
+  T.hs.forEach(({ k, h, i }) => { const X = 1200 + (i - 1) * (tall ? 46 : 62), on = titlePick === k; h.dir = i === 2 ? -1 : 1; h.root.position.set(X * S, gnd(X) * S, i === 1 ? .6 : -.2); h.pose({ state: 'idle', t: G.time + i, atk: 1, sp: 60, front: 1, cast: on ? 'charge' : null }, dt); if (on && Math.random() < .6) part(X + rnd(-20, 20), gnd(X) + rnd(0, 20), { vy: rnd(2, 5), life: .5, size: .18, c: RACES[k].up.aura, z: rnd(-.3, .8) }); });
+  rtLight.position.set(x0 - 7, y + 14, 14); rtLight.target.position.set(x0, y, 0); pMat.uniforms.h.value = R3.domElement.height / 2 / half; ambient(dt, 1200, gnd(1200)); stepFx(dt); stepParts(dt); const u = grade.uniforms; u.flash.value = u.hurt.value = u.ab.value = 0; scene.fog.near = 22; scene.fog.far = 105;
+}
+function startGame(s) { titleScene?.off(); $('title').innerHTML = ''; titlePick = null; P = s; P1 = null; pet = null; mode = 'play'; UI.modal = null; UI.lastF = ''; $('hud').hidden = false; roamT = 90; enterMap(P.map); P1.hp = ST.hp; P1.ki = ST.ki; UI.hud(1); try { window.claude?.hot?.snapshot(() => ({ slot: mode === 'play' ? P.slot : null })); } catch { } }
+
+/* ---------- Vòng lặp ---------- */
+function frame(now) {
+  requestAnimationFrame(frame); let dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+  if (mode === 'play') { update(dt); dragon?.step(dt); camStep(dt); drawFrame(); UI.overlay(); UI.hud(); music(); autoQ(dt); if ((saveT += dt) > 12) { saveT = 0; save(); } } else if (titleScene) { titleStep(dt); drawFrame(); }
+}
+let saveT = 0, slow = 0; function autoQ(dt) { fpsA += (1 / dt - fpsA) * .02; if (++fpsN < 240 || OPT.q >= 0 && !OPT.auto) return; if (fpsA < 38) slow += dt; else slow = 0; if (slow > 3 && G.q > 0) { slow = 0; fpsN = 0; fpsA = 60; OPT.q = G.q - 1; OPT.auto = 1; saveOpt(); applyOpt(1); toast('Đã giảm đồ họa để chạy mượt hơn'); } }
+
+/* ---------- Bàn phím ---------- */
+const KM = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'atk', Space: 'atk' };
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; if (e.code === 'Escape') { if (UI.modal === 'win' || UI.modal === 'dlg' && !P1?.dead) UI.close(); else if (mode === 'play' && !UI.modal) UI.open('cd'); return; } if (mode !== 'play') return; audioOn(); if (UI.modal) { if (e.code === 'KeyE' && UI.modal === 'dlg' && !e.repeat) { UI.acts[0][1](); e.preventDefault(); } return; }
+  if (KM[e.code]) { keys[KM[e.code]] = 1; e.preventDefault(); return; } if (e.repeat) return; if (/^Digit[1-5]$/.test(e.code)) useSkill(+e.code[5] - 1); const o = { KeyC: 'nv', KeyB: 'tui', KeyM: 'map', KeyQ: 'nvu', KeyN: 'kn' }[e.code]; if (o) UI.open(o); if (e.code === 'KeyE') interact(); if (e.code === 'KeyK') useItem('hat'); if (e.code === 'KeyF') toggleAuto(); if (e.code === 'Tab') { e.preventDefault(); const L = foes.filter(f => !f.dead && Math.abs(f.x - P1.x) < 460).sort((a, b) => Math.abs(a.x - P1.x) - Math.abs(b.x - P1.x)); P1.target = L[(L.indexOf(P1.target) + 1) % L.length] || null; }
+});
+addEventListener('keyup', e => { if (KM[e.code]) keys[KM[e.code]] = 0; }); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; stick.x = stick.y = 0; save(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); A.ctx?.suspend(); } else { last = performance.now(); A.ctx?.resume(); } });
+function toggleAuto() { P.auto = !P.auto; const b = document.querySelector('.auto'); b.classList.toggle('on', P.auto); b.setAttribute('aria-pressed', P.auto); toast(P.auto ? 'Bật tự đánh' : 'Tắt tự đánh'); sfx('ui'); }
+
+/* ---------- Cảm ứng, chuột ---------- */
+const setTouch = () => document.body.classList.add('touch'); if (matchMedia('(pointer:coarse)').matches) setTouch(); addEventListener('touchstart', setTouch, { once: true, passive: true });
+$('skills').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); audioOn(); const d = b.dataset; if (d.sk) { if (d.sk === '0') { keys.atk = 1; b.setPointerCapture(e.pointerId); } else useSkill(+d.sk); } else if ('hat' in d) useItem('hat'); else if ('auto' in d) toggleAuto(); else if ('jump' in d) { keys.up = 1; b.setPointerCapture(e.pointerId); } });
+for (const t of ['pointerup', 'pointercancel']) $('skills').addEventListener(t, e => { const d = e.target.closest('button')?.dataset; if (d?.sk === '0') keys.atk = 0; if (d && 'jump' in d) keys.up = 0; });
+$('skills').addEventListener('keydown', e => { if (e.code === 'Enter') { const d = e.target.dataset; if (d.sk) useSkill(+d.sk); else if ('hat' in d) useItem('hat'); else if ('auto' in d) toggleAuto(); } });
+{ const s = $('stick'), k = s.firstElementChild, mv = e => { const r = s.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = Math.abs(x) > .18 ? clamp(x * 1.5, -1, 1) : 0; stick.y = -y; k.style.transform = `translate(${x * R * .6}px,${y * R * .6}px)`; }; let on = 0; s.addEventListener('pointerdown', e => { on = 1; audioOn(); s.setPointerCapture(e.pointerId); mv(e); }); s.addEventListener('pointermove', e => on && mv(e)); for (const t of ['pointerup', 'pointercancel']) s.addEventListener(t, () => { on = 0; stick.x = stick.y = 0; k.style.transform = ''; }); }
+$('cv').addEventListener('pointerdown', e => {
+  if (mode !== 'play' || UI.modal) return; audioOn(); const v = new V3(), hit = (x, y, r) => { v.set(x * S, y * S, 0).project(cam); return Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY) < r; };
+  for (const f of foes) if (!f.dead && hit(f.x, f.y + f.h / 2, f.boss ? 80 : 42)) { P1.target = f; if (!P.auto) useSkill(0); return; } for (const n of W.npcs) if (hit(n.x, 40, 52)) { if (Math.abs(n.x - P1.x) < 130) UI.npc(n.k); else toast('Lại gần hơn để nói chuyện'); return; } for (const q of W.gates) if (hit(q.x, gnd(q.x) + 50, 56) && Math.abs(q.x - P1.x) < 130) return goGate(q);
+});
+$('act').addEventListener('click', interact); $('track').addEventListener('click', () => UI.open('nvu')); $('face').addEventListener('click', () => UI.open('nv')); $('win').addEventListener('pointerdown', e => { if (e.target.id === 'win') UI.close(); });
+document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
+addEventListener('resize', () => R3 && setQuality(G.q));
+
+/* ---------- Chạy ---------- */
+function boot(d) {
+  try {
+    initGfx($('cv')); if (OPT.q < 0) { OPT.q = matchMedia('(pointer:coarse)').matches ? 1 : 2; OPT.auto = 1; } setQuality(OPT.q); applyOpt(0);
+    $('nav').innerHTML = NAV.filter(n => n[0] !== 'kn' && n[0] !== 'de').map(([k, n]) => `<button data-nav="${k}" aria-label="${n}" title="${n}">${svg(k)}</button>`).join(''); $('icV').src = icon('vang'); $('icG').src = icon('ngoc');
+    const s = d?.slot != null && loadSlot(d.slot); if (s) startGame(s); else showTitle(); requestAnimationFrame(t => { last = t; frame(t); setTimeout(() => $('load').classList.add('off'), 150); });
+  } catch (e) { console.error(e); $('load').querySelector('p').textContent = 'Máy hoặc trình duyệt này không bật được WebGL 2. Hãy thử Chrome, Edge hoặc Safari bản mới.'; }
+}
+setTimeout(() => { const h = window.claude?.hot; h?.ready ? h.ready(boot) : boot(h?.data); }, 30);

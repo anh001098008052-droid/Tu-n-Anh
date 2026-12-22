@@ -206,4 +206,5 @@ function snap(obj, key, w = 128, h = w, camZ = 3, fov = 26, y = 0) {
 }
 const icMat = toonMat('#ffffff');
 function icon(id, tier = 0, rar = 0) { const k = `${id}|${tier}|${rar}`; if (icCache[k]) return icCache[k]; const m = skinMesh(itemGeo(id, tier, rar), icMat); if (MOUNTS[id]) m.rotation.set(.6, -.75, .12); else m.rotation.set(.15, -.45, 0); return snap(m, k, 112); }
-function portrait(L, key, full) { const k = 'p' + key + (full ? 'F' : ''); if (icCache[k]) return icCache[k]; const h = makeHero(L); h.dir = 1; for (let i = 0; i < 30; i++) h.pose({ state: 'idle', t: 1, atk: 1, sp: 0, front: 1 }, .1); h.root.rotation.y = .42; const u = full ? snap(h.root, k, 300, 420, 5.2, 23, .95) : snap(h.root, k, 160, 160, 3.1, 24, 1.27); h.dispose(); return u; }
+let faceHD = 0;
+function portrait(L, key, full) { const hd = faceHD && !full, k = 'p' + key + (full ? 'F' : hd ? 'H' : ''); if (icCache[k]) return icCache[k]; const h = makeHero(L); h.dir = 1; for (let i = 0; i < 30; i++) h.pose({ state: 'idle', t: 1, atk: 1, sp: 0, front: 1 }, .1); h.root.rotation.y = .42; const u = full ? snap(h.root, k, 300, 420, 5.2, 23, .95) : hd ? snap(h.root, k, 420, 420, 3.1, 24, 1.27) : snap(h.root, k, 160, 160, 3.1, 24, 1.27); h.dispose(); return u; }

@@ -145,10 +145,26 @@ function makeMob(kind, a, b) {
 
 /* ---------- Rồng Mây ---------- */
 function makeDragon() {
-  const root = new T3.Group(), mat = toonMat('#fff3c0'), N = 64, seg = [], c1 = '#1fae9a', c2 = '#ffd98a';
+  const root = new T3.Group(), mat = toonMat('#fff3c0'), N = 110, c1 = '#1fae9a', c2 = '#ffd98a';
   mat.u.uRimK.value = 1.1;
-  const gb = new Mold().add(sph(14), c1, [0, 0, 0], [0, 0, 0], [.62, .62, .55]).add(sph(12), c2, [0, -.22, 0], [0, 0, 0], [.46, .46, .5]).add(spike(.24, .75, -.35, 8, .5), '#ff6a3c', [0, .45, 0], [-.4, 0, 0], 1, 1.25).merge();
-  for (let i = 0; i < N; i++) { const m = skinMesh(gb, mat); seg.push(m); root.add(m); }
+  /* thân: một ống liền uốn theo đường bay, vảy và bụng vẽ bằng shader; bờm là dải gai chạy dọc sống lưng */
+  const RN = 16, bp = new Float32Array((N + 1) * (RN + 1) * 3), bn = new Float32Array(bp.length), bu = [], bi = [], mp = new Float32Array(N * 2 * 9), mu = [];
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= RN; j++) { bu.push(i / N, j / RN); if (i && j) { const a = i * (RN + 1) + j; bi.push(a, a - 1, a - RN - 1, a - 1, a - RN - 2, a - RN - 1); } }
+  const bg = new T3.BufferGeometry(); bg.setAttribute('position', new T3.BufferAttribute(bp, 3)); bg.setAttribute('normal', new T3.BufferAttribute(bn, 3)); bg.setAttribute('uv', new T3.Float32BufferAttribute(bu, 2)); bg.setIndex(bi);
+  const bm = new T3.ShaderMaterial({ side: T3.DoubleSide, vertexShader: 'varying vec2 u;varying vec3 n,v;void main(){u=uv;n=normalize(normalMatrix*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=-p.xyz;gl_Position=projectionMatrix*p;}',
+    fragmentShader: `varying vec2 u;varying vec3 n,v;void main(){vec3 N=normalize(n),V=normalize(v);if(dot(N,V)<0.)N=-N;float L=dot(N,normalize(vec3(-.45,.8,.55))),f=dot(N,V);
+    float b=abs(u.y-.75)*2.;b=min(b,abs(u.y+.25)*2.);float belly=smoothstep(.36,.33,b);
+    vec2 g=vec2(u.x*92.,u.y*16.);g.x+=mod(floor(g.y),2.)*.5;vec2 q=fract(g)-vec2(.0,.5);float r=length(q*vec2(1.,1.15));float sc=smoothstep(.62,.7,r)-smoothstep(.7,1.02,r)*.4;
+    vec3 c=mix(vec3(.02,.36,.3),vec3(.05,.62,.46),step(.12,L));c=mix(c,vec3(.32,.88,.62),step(.68,L)*.8);c=mix(c,c*.52,sc*.7);
+    float ln=smoothstep(.8,.95,fract(u.x*60.));vec3 w=mix(vec3(.78,.5,.2),vec3(1.,.84,.5),step(.0,L));w*=1.-ln*.38;c=mix(c,w,belly);c=mix(c,vec3(.85,.55,.12),smoothstep(.035,.015,abs(b-.36)));
+    c+=vec3(.5,1.,.8)*pow(1.-f,2.5)*step(.35,L)*.35;c=mix(c,vec3(.01,.05,.07),smoothstep(.3,.17,f));gl_FragColor=vec4(c*.82,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    }` });
+  const body = new T3.Mesh(bg, bm); body.frustumCulled = false; root.add(body);
+  for (let i = 0; i < N * 2; i++) mu.push(0, 0, .5, 1, 1, 0); const mg = new T3.BufferGeometry(); mg.setAttribute('position', new T3.BufferAttribute(mp, 3)); mg.setAttribute('uv', new T3.Float32BufferAttribute(mu, 2));
+  const mane = new T3.Mesh(mg, new T3.ShaderMaterial({ side: T3.DoubleSide, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;void main(){float e=min(u.x-u.y*.5,1.-u.y*.5-u.x);vec3 c=mix(vec3(.9,.2,.06),vec3(1.,.72,.16),step(.18,u.y));c=mix(c,vec3(1.,.94,.6),step(.62,u.y));c=mix(vec3(.2,.03,.02),c,smoothstep(.03,.07,e));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); mane.frustumCulled = false; root.add(mane);
+  const ctr = Array.from({ length: N + 1 }, () => new V3()), T = new V3(), U = new V3(), B = new V3(), up = new V3(0, 1, 0), rad = i => { const u = i / N; return (i < 8 ? .5 + i * .025 : .7) * Math.max(.05, 1 - u ** 3 * .96); };
   const M = new Mold().add(sph(18), c1, [0, .1, 0], [0, 0, 0], [.75, .62, .8]).add(cap(.4, .7), c1, [0, -.05, .85], [Math.PI / 2, 0, 0], [1.1, 1, .7]).add(sph(12), shade2(c1, .2), [0, .14, 1.5], [0, 0, 0], [.42, .26, .3]).add(cap(.32, .6), c2, [0, -.42, .75], [Math.PI / 2 + .18, 0, 0], [1.05, 1, .5]).add(cap(.24, .5), '#8a1f3a', [0, -.24, .85], [Math.PI / 2, 0, 0], [1.1, 1, .5]);
   [-1, 1].forEach(s => {
     M.add(sph(12), '#ffffff', [s * .42, .4, .5], [0, 0, 0], [.17, .19, .2], 1.2).add(sph(10), '#ff3c3c', [s * .47, .4, .63], [0, 0, 0], [.09, .11, .1], 2.6).add(cap(.07, .3), '#ff6a3c', [s * .4, .62, .52], [1.3, 0, -s * .5]);
@@ -156,17 +172,23 @@ function makeDragon() {
     for (let i = 0; i < 6; i++) M.add(spike(.2, 1.1 - i * .08, -.4, 8, .5), i % 2 ? '#ff6a3c' : '#ffb03c', [s * (.45 + (i % 2) * .1), .4 - i * .2, -.35], [-1.35, 0, -s * (.35 + i * .13)], 1, 1.15);
     M.add(sph(8), c2, [s * .19, .3, 1.68], [0, 0, 0], .12); for (let i = 0; i < 4; i++) M.add(spike(.05, .2), '#fff', [s * .3, -.12, .8 + i * .2], [Math.PI, 0, 0]);
   });
-  const head = skinMesh(M.merge(), mat); root.add(head); head.scale.setScalar(1.35);
+  const head = skinMesh(M.merge(), mat); root.add(head); head.scale.setScalar(1.6);
   const wh = [-1, 1].map(s => { const pts = Array.from({ length: 12 }, () => new V3()), l = new T3.Mesh(new T3.BufferGeometry(), new T3.MeshBasicMaterial({ color: col('#ffe9a0', 1.6) })); root.add(l); return { l, s, pts }; });
   const path = (u, t) => { const a = u * 7.5 - t * .55, r = 7.5 + Math.sin(u * 5 + t * .3) * 1.8; return new V3(Math.cos(a) * r, 5.5 - u * 9 + Math.sin(a * 1.7) * .9 + Math.sin(t * .8 - u * 6) * .5, Math.sin(a) * r * .55); };
   const hp = new V3(), hl = new V3();
   return {
     root, mat, tick(t) {
       const h = new V3(Math.sin(t * .5) * 1.2, 3.8 + Math.sin(t * .8) * .35, 4.2);
-      for (let i = 0; i < N; i++) { const u = i / N, p = path(u, t); if (i < 12) { const k = 1 - i / 12, e = k * k * (3 - 2 * k); p.lerp(h, e); if (i) p.y -= Math.sin(i / 12 * Math.PI) * .8; } seg[i].position.copy(p); const s = (i < 6 ? .8 + i * .05 : 1.1) * (1 - u ** 3 * .85); seg[i].scale.setScalar(s); if (i) seg[i].lookAt(root.localToWorld(hl.copy(seg[i - 1].position))); }
+      for (let i = 0; i <= N; i++) { const u = i / N, p = ctr[i].copy(path(u, t)), hk = N * .19; if (i < hk) { const k = 1 - i / hk, e = k * k * (3 - 2 * k); p.lerp(h, e); if (i) p.y -= Math.sin(i / hk * Math.PI) * .8; } }
+      for (let i = 0; i <= N; i++) {
+        T.copy(ctr[Math.max(0, i - 1)]).sub(ctr[Math.min(N, i + 1)]).normalize(); B.crossVectors(T, up).normalize(); U.crossVectors(B, T).normalize(); const r = rad(i), c = ctr[i];
+        for (let j = 0; j <= RN; j++) { const a = j / RN * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), k = (i * (RN + 1) + j) * 3; for (let d = 0; d < 3; d++) { const q = d === 0 ? 'x' : d === 1 ? 'y' : 'z', n = B[q] * x + U[q] * y; bn[k + d] = n; bp[k + d] = c[q] + n * r; } }
+        if (i < N) for (let m = 0; m < 2; m++) { const k = (i * 2 + m) * 9, n = ctr[i + 1], f = m * .5, hgt = r * (.95 + .22 * Math.sin(t * 5 - i * .6)) * (m ? .8 : 1), bx = c.x + (n.x - c.x) * f, by = c.y + (n.y - c.y) * f, bz = c.z + (n.z - c.z) * f, w = .34 * Math.min(1, r * 1.4), o = r * .9; mp.set([bx + U.x * o + T.x * w, by + U.y * o + T.y * w, bz + U.z * o + T.z * w, bx + U.x * (o + hgt) - T.x * hgt * 1.1, by + U.y * (o + hgt) - T.y * hgt * 1.1, bz + U.z * (o + hgt) - T.z * hgt * 1.1, bx + U.x * o - T.x * w, by + U.y * o - T.y * w, bz + U.z * o - T.z * w], k); }
+      }
+      bg.attributes.position.needsUpdate = bg.attributes.normal.needsUpdate = mg.attributes.position.needsUpdate = true;
       head.position.copy(h).add(hp.set(0, .15, .5)); head.rotation.set(.12 + Math.sin(t) * .05, Math.sin(t * .5) * .25, Math.sin(t * .7) * .05);
       for (const w of wh) { w.pts.forEach((p, i) => { const v = i / 11; p.set(h.x + w.s * (.5 + v * 2.6), h.y + .1 - v * v * 1.6 + Math.sin(t * 2.4 - v * 5) * .4 * v, h.z + 2.3 - v * 1.2); }); w.l.geometry.dispose(); w.l.geometry = new T3.TubeGeometry(new T3.CatmullRomCurve3(w.pts), 22, .05, 5); }
-    }, dispose() { root.parent?.remove(root); },
+    }, dispose() { bg.dispose(); bm.dispose(); mg.dispose(); mane.material.dispose(); root.parent?.remove(root); },
   };
 }
 

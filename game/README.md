@@ -1,6 +1,6 @@
 # Thất Tinh Truyền Kỳ
 
-Game nhập vai hành động màn ngang, đồ họa 3D, chạy trên trình duyệt (máy tính và điện thoại).
+Game nhập vai hành động màn ngang, đồ họa vẽ tay kiểu anime, chạy trên trình duyệt (máy tính và điện thoại).
 Mở `index.html` là chơi, không cần cài đặt hay máy chủ.
 
 ## Sửa ở đâu
@@ -20,7 +20,7 @@ Mở `index.html` là chơi, không cần cài đặt hay máy chủ.
 
 Tiến trình lưu trong trình duyệt. Dùng Cài đặt, Chép mã để chuyển sang máy khác.
 
-Thư viện: three.js 0.170 (giấy phép MIT), đóng gói sẵn ở `vendor/`. Hình, tên và âm thanh trong game đều tự làm.
+Thư viện: three.js 0.170 (giấy phép MIT), đóng gói sẵn ở `vendor/`. Tên gọi, cốt truyện và âm thanh trong game đều tự làm. Nguồn ảnh: xem mục Bản cập nhật 3.
 
 ## Bản cập nhật 2
 
@@ -37,3 +37,22 @@ Thư viện: three.js 0.170 (giấy phép MIT), đóng gói sẵn ở `vendor/`.
 | Lướt né, hợp thể, chuyển sinh | `js/game.js`, `dodge`, `fuse`, `rebirth` |
 
 Phím mới: `Shift` hoặc `L` lướt né, `G` hợp thể với đệ tử.
+
+## Bản cập nhật 3: đồ họa vẽ tay, cốt truyện 6 chương
+
+| Muốn đổi | Sửa ở đâu |
+|---|---|
+| Tên game, tên chủ game, thông báo, tỉ lệ rơi, độ khó | `js/config.js`, hoặc Cài đặt, Quản trị trong game rồi bấm Xuất cấu hình |
+| Cốt truyện, lời thoại, 53 nhiệm vụ chính, phụ tuyến | `js/story.js` |
+| Bảng nhiệm vụ, túi đồ, cảnh thoại, quản trị | `js/panels.js` |
+| Map nào dùng phông, mặt đất, bục nào và ám màu gì | `js/art.js`, bảng `SCENE` |
+| Quái nào dùng hình nào, cao bao nhiêu, đổi màu | `js/art.js`, bảng `MOBA`, `BOSSA`, `NPCA` |
+| Ảnh | `art/core.js` (nhân vật, quái, mặt đất, chiêu) và `art/b_*.js` (phông từng map) |
+| Tắt tranh vẽ, về đồ họa 3D cũ | `js/art.js`, đổi `ART = { on: 1` thành `on: 0` |
+
+Ảnh nằm trong tệp .js dạng base64 để mở `index.html` trực tiếp vẫn chạy, không cần máy chủ.
+
+Nguồn ảnh: phông của 10 cảnh, một phần quái, Già Làng, Bác Đe và biểu tượng chiêu cắt từ hai ảnh mẫu do chủ dự án cung cấp;
+ba tộc nhân, golem, heo rừng, linh hồn, lính thép, Cô Mận, Trọng Tài, Hạ Vũ và hai phông còn lại tạo bằng công cụ ảnh của Canva.
+Làm nét bằng Real-ESRGAN (BSD-3), xóa nhân vật khỏi phông bằng LaMa (Apache-2.0), tách nền bằng IS-Net (Apache-2.0).
+Trước khi phát hành thương mại, chủ dự án cần chắc mình có quyền dùng hai ảnh mẫu và đọc điều khoản ảnh AI của Canva.

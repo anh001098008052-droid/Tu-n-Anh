@@ -150,7 +150,7 @@ function initGfx(cv) {
 let RS = 1; const basePR = () => Math.min(devicePixelRatio || 1, [1, 1.4, 2][G.q]), maxRS = () => G.q > 1 ? clamp(1.5 / basePR(), 1, 1.5) : 1, minRS = () => Math.max(.6, .7 / basePR());
 function setScale(s) { RS = clamp(s, minRS(), maxRS()); const w = innerWidth, h = innerHeight, pr = basePR() * RS; R3.setPixelRatio(pr); R3.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); grade.uniforms.asp.value = w / h; }
 function setQuality(q) {
-  G.q = q; const w = innerWidth, h = innerHeight; setScale(RS); rtLight.castShadow = q > 0; const ms = q > 1 ? 2048 : 1024;
+  G.q = q; const w = innerWidth, h = innerHeight; setScale(RS); rtLight.castShadow = q > 0 && !ART.on; const ms = q > 1 ? 2048 : 1024;
   if (rtLight.shadow.mapSize.x !== ms) { rtLight.shadow.mapSize.set(ms, ms); rtLight.shadow.map?.dispose(); rtLight.shadow.map = null; }
   cam.aspect = w / h; cam.updateProjectionMatrix();
 }
@@ -164,7 +164,7 @@ function setSky(th) {
 /* giữ sẵn chương trình shader của hiệu ứng để không phải biên dịch giữa trận */
 let keepers = null, keepN = 0;
 function warm() { if (!keepers) { keepers = new T3.Group(); const g = new T3.PlaneGeometry(.001, .001), add = m => { const o = new T3.Mesh(g, m); o.frustumCulled = false; keepers.add(o); return o; }; add(energyMat('#000000', 7, 0)); add(energyMat('#000000', 0, 0)); add(new T3.MeshBasicMaterial({ color: '#000' })); add(envMat); add(toonMat('#ffffff')); add(lineMat); } scene.add(keepers); keepN = 3; }
-function drawFrame() { if (keepN > 0) { keepers.position.copy(cam.position).add(new V3(0, 0, -8)); if (--keepN === 0) scene.remove(keepers); } if (G.q === 0) R3.render(scene, cam); else composer.render(); }
+function drawFrame() { if (keepN > 0) { keepers.position.copy(cam.position).add(new V3(0, 0, -8)); if (--keepN === 0) scene.remove(keepers); } if (ART.on) stepBack(); if (G.q === 0) R3.render(scene, cam); else composer.render(); }
 
 /* ---------- Hạt sáng ---------- */
 const PN = 1400, PT = { i: 0, d: new Array(PN) };

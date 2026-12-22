@@ -5,7 +5,7 @@ function applyOpt(q) { A.sfx = OPT.sfx; A.mus = OPT.mus; if (q) { const re = P1 
 /* ---------- Cảnh mở đầu ---------- */
 function showTitle() {
   mode = 'title'; UI.sc = null; $('scene').hidden = $('card').hidden = true; document.body.classList.remove('cine'); $('hud').hidden = true; $('win').hidden = $('dlg').hidden = true; $('win').innerHTML = $('dlg').innerHTML = ''; UI.modal = null; $('ov').getContext('2d').clearRect(0, 0, 9999, 9999);
-  if (P1) { epoch++; endFx(); P1 = null; P = null; } titleScene?.off(); buildWorld('hu1', 1); const hs = Object.keys(RACES).map((k, i) => { const h = makeHero(RACES[k].look); scene.add(h.root); return { k, h, i }; }), dr = makeDragon(); dr.root.position.set(30, 6.5, -17); dr.root.scale.setScalar(.95); scene.add(dr.root); dr.root.updateMatrixWorld();
+  if (P1) { epoch++; endFx(); P1 = null; P = null; } titleScene?.off(); buildWorld(ART.on ? 'lam1' : 'hu1', 1); const hs = Object.keys(RACES).map((k, i) => { const h = makeHero(RACES[k].look); scene.add(h.root); return { k, h, i }; }), dr = makeDragon(); dr.root.position.set(30, 6.5, -17); dr.root.scale.setScalar(.95); scene.add(dr.root); dr.root.updateMatrixWorld();
   titleScene = { hs, dr, t: 0, off() { hs.forEach(x => x.h.dispose()); dr.dispose(); titleScene = null; } }; showSlots();
 }
 function endFx() { foes.forEach(f => { f.fxA?.off(); f.m.dispose(); }); foes = []; shots.forEach(s => scene.remove(s.f.mesh)); shots = []; drops.forEach(d => scene.remove(d.m)); drops = []; timers = []; texts = []; FX.slice().forEach(killFx); FX.length = 0; W.npcs.forEach(n => n.m?.dispose()); W.npcs = []; pet?.m.dispose(); pet = null; if (P1) { P1.auraFx?.off(); P1.m.dispose(); } if (mountM) { scene.remove(mountM); mountM = null; } }
@@ -66,4 +66,4 @@ function boot(d) {
     const s = d?.slot != null && loadSlot(d.slot); if (s) startGame(s); else showTitle(); requestAnimationFrame(t => { last = t; frame(t); setTimeout(() => $('load').classList.add('off'), 150); });
   } catch (e) { console.error(e); $('load').querySelector('p').textContent = 'Máy hoặc trình duyệt này không bật được WebGL 2. Hãy thử Chrome, Edge hoặc Safari bản mới.'; }
 }
-setTimeout(() => { const h = window.claude?.hot; h?.ready ? h.ready(boot) : boot(h?.data); }, 30);
+setTimeout(async () => { await Promise.race([artReady(), new Promise(r => setTimeout(r, 9000))]); if (!ART.img.h_lam?.naturalWidth) ART.on = 0; const h = window.claude?.hot; h?.ready ? h.ready(boot) : boot(h?.data); }, 30);

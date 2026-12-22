@@ -21,7 +21,7 @@ const goMap = q => q.map ? H(q.map) : q.boss ? Object.values(MAPS).find(m => m.b
 Object.assign(UI, {
   /* ---------- Cảnh thoại ---------- */
   scene(L, done, rw, replay) {
-    if (!L?.length) return done?.(); for (const k in keys) keys[k] = 0; $('dlg').hidden = true; this.modal = 'scene'; document.body.classList.add('cine'); this.sc = { L: [...L], i: -1, done, rw, replay }; this.scNext();
+    if (!L?.length) return done?.(); for (const k in keys) keys[k] = 0; $('dlg').hidden = $('paper').hidden = true; this.modal = 'scene'; document.body.classList.add('cine'); this.sc = { L: [...L], i: -1, done, rw, replay }; this.scNext();
   },
   scNext() {
     const s = this.sc; if (!s) return; if (s.typing) { s.typing = 0; return; } if (s.ask) return;
@@ -45,7 +45,7 @@ Object.assign(UI, {
   /* ---------- Nhiệm vụ chính ---------- */
   turnIn() { const q = curQ(); if (!q || this.modal && this.modal !== 'dlg') return; this.close(); const meet = q.t === 'talk' || q.t === 'find'; this.scene(meet ? q.say : q.end || (q.auto ? [['ni', 'Xong rồi, sư phụ!']] : [[q.at || 'truong', 'Làm tốt lắm, {TEN}. Đây là phần của con.']]), () => this.advance(q), q.rw); },
   advance(q) {
-    P.q++; P.qp = 0; this.give(q.rw); sfx('level'); const n = curQ(); placeQ(1); ev('x'); save(); const go = () => { if (n && n.t !== 'talk' && n.t !== 'find') this.scene(n.say, () => this.quest()); this.quest(); };
+    P.q++; P.qp = 0; this.give(q.rw); sfx('level'); const n = curQ(); placeQ(1); if (n?.t === 'boss' && W.map.boss && goMap(n) === W.map.id && !foes.some(f => f.id === W.map.boss && !f.dead)) { spawnBoss(W.map.boss, W.map.w - 330, W.map.tier); shake(.5); sfx('roar'); } ev('x'); save(); const go = () => { if (n && n.t !== 'talk' && n.t !== 'find') this.scene(n.say, () => this.quest()); this.quest(); };
     if (!n) return this.scene([['ni', 'Hết chuyện rồi, nhưng đường vẫn còn dài. Đi đâu nữa không sư phụ?']], () => this.banner('Hoàn thành cốt truyện', '#ffd23f')); n.ch !== q.ch ? this.chapter(n.ch, go) : go();
   },
   autoT(n) { const q = curQ(); if (!q?.auto || !qDone() || this.modal || P1.dead || tower || arena) { this.at = 0; return; } this.at = this.at || n; if (n - this.at > (q.t === 'boss' ? 2600 : 1300)) { this.at = 0; this.turnIn(); } },
@@ -77,6 +77,8 @@ Object.assign(UI, {
   q_side() {
     const s = P.side; return Object.entries(SIDES).map(([k, S]) => { const st = sideS(k), x = sideQ(k), op = sideOpen(k), d = x && goMap(x); return `<div class="sq" style="--c:${S.c}"><img src="${face(k)}" alt=""><div><h4>${S.n}</h4><i>${S.q.map((_, i) => `<b class="${i < st.i ? 'on' : i === st.i ? 'now' : ''}"></b>`).join('')}</i>${!x ? '<p>Đã trọn vẹn câu chuyện này.</p>' : !op ? `<p>Mở khi tới chương ${QUESTS[QI[x.need]].ch + 1}, bước ${QUESTS[QI[x.need]].k + 1}.</p>` : `<p><strong>${x.n}</strong>: ${st.on ? qText(x.d) + ` <em>${sideP(k)}/${x.c}</em>` : `gặp ${NPCS[k].n} trong làng để nhận.`}</p>`}</div>${!x || !op ? '' : !st.on || sideReady(k) ? '<button class="bt" data-home>Về làng</button>' : d ? `<button class="bt s" data-go="${d}">Tới đó</button>` : ''}</div>`; }).join('') + `<h3>Việc vặt, làm bao nhiêu cũng được</h3>${s ? `<div class="row"><div><b>Dọn quái ở ${MAPS[s.map].n}</b><p>Thưởng ${fmt(this.sideRw(s).g)} vàng, ${fmt(this.sideRw(s).t)} tiềm năng, 2 hồng ngọc <em>${Math.min(s.p, s.c)}/${s.c}</em></p></div>${s.p >= s.c ? '<button class="bt" data-sidew>Nhận thưởng</button>' : `<button class="bt s" data-go="${s.map}">Tới đó</button><button class="bt s" data-sidex>Bỏ</button>`}</div>` : `<div class="row"><div><b>Nhận việc mới</b><p>Đã xong ${P.sides} việc.</p></div><button class="bt" data-siden ${P.q < 2 ? 'disabled' : ''}>Nhận</button></div>`}`;
   },
+  /* tờ nhật ký vừa nhặt: hiện phía trên, không dừng trận, chạm để tắt */
+  paper(i) { const e = $('paper'), t = NOTES[i][2]; e.innerHTML = `<b>Nhật ký người canh sao, trang ${i + 1}</b><p>${t}</p><small>Đọc lại ở Nhiệm vụ, Hồ sơ</small>`; e.hidden = false; e.onclick = () => { e.hidden = true; }; clearTimeout(this.pt); this.pt = setTimeout(() => { e.hidden = true; }, 5000 + t.length * 45); },
   /* hồ sơ: nhân vật, dấu ấn lựa chọn, trang nhật ký */
   q_ky() {
     const has = id => !id || P.q > QI[id], pick1 = []; CHAPTERS.forEach(c => c.q.forEach(q => { if (P.q > QI[q.id]) [...q.say, ...(q.end || [])].forEach(l => { if (Array.isArray(l) && l[0] === '?' && P.ch[l[1]] !== undefined) pick1.push([q.n, l[2][P.ch[l[1]]][0]]); }); }));

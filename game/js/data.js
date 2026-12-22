@@ -150,8 +150,8 @@ const MAPS = {
   hai3: { n: 'Long Cung', th: 'abyss', w: 2600, tier: 11.8, mobs: ['caD', 'sua2'], boss: 'longvuong' },
   troi1: { n: 'Biển Mây', th: 'cloud', w: 2800, tier: 12, mobs: ['maytho', 'sao2'] },
   troi2: { n: 'Vườn Sao', th: 'garden', w: 2800, tier: 12.3, mobs: ['sao2', 'bongV'] },
-  troi3: { n: 'Vết Nứt', th: 'rift', w: 2600, tier: 12.5, mobs: ['bongV', 'mat'], boss: 'voanh' },
-  hu3: { n: 'Đền Thất Tinh', th: 'temple', w: 2600, tier: 11, mobs: ['daV', 'hon2'], boss: 'hacdieu' },
+  troi3: { n: 'Vết Nứt', th: 'rift', w: 2600, tier: 12.1, mobs: ['bongV', 'mat'], boss: 'voanh' },
+  hu3: { n: 'Đền Thất Tinh', th: 'temple', w: 2600, tier: 10.4, mobs: ['daV', 'hon2'], boss: 'hacdieu' },
   thap: { n: 'Tháp Vô Tận', th: 'temple', w: 1300, tower: 1 },
   vodai: { n: 'Võ Đài', th: 'arena', w: 1040, arena: 1 },
 };

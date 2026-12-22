@@ -200,7 +200,7 @@ const starPts = n => n === 1 ? [[0, 0]] : n === 2 ? [[-.1, .08], [.1, -.08]] : A
 let RI; const icCache = {};
 function snap(obj, key, w = 128, h = w, camZ = 3, fov = 26, y = 0) {
   if (key && icCache[key]) return icCache[key];
-  if (!RI) { RI = new T3.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); RI.toneMapping = T3.ACESFilmicToneMapping; RI.toneMappingExposure = 1.15; }
+  if (!RI) { RI = new T3.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); RI.toneMapping = T3.NeutralToneMapping; RI.toneMappingExposure = 1.0; }
   RI.setSize(w, h, false); const sc = new T3.Scene(), c = new T3.PerspectiveCamera(fov, w / h, .1, 50), l = new T3.DirectionalLight('#fff', 2.1); l.position.set(-2, 3, 4); sc.add(l, new T3.HemisphereLight('#dfe8ff', '#7a5a90', 1.35), obj); c.position.set(0, y + .12, camZ); c.lookAt(0, y, 0);
   const lw = lineMat.uniforms.w.value; lineMat.uniforms.w.value = .02; RI.render(sc, c); lineMat.uniforms.w.value = lw; const u = RI.domElement.toDataURL(); if (key) icCache[key] = u; return u;
 }

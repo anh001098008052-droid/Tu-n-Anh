@@ -1,6 +1,6 @@
 /* KHỞI ĐỘNG: vòng lặp vẽ, phím bấm, cảm ứng, cảnh mở đầu. */
 let mode = 'title', titleScene = null, titlePick = null, last = 0, fpsA = 60, fpsN = 0;
-function applyOpt(q) { A.sfx = OPT.sfx; A.mus = OPT.mus; if (q) { const re = P1 && G.q !== OPT.q; setQuality(OPT.q); lineMat.needsUpdate = true; if (re) scene.traverse(o => { if (o.material && !o.material.isShaderMaterial) [].concat(o.material).forEach(m => m.needsUpdate = true); }); } }
+function applyOpt(q) { A.sfx = OPT.sfx; A.mus = OPT.mus; if (q) { const re = P1 && G.q !== OPT.q; setQuality(OPT.q); lineMat.needsUpdate = true; if (re) scene.traverse(o => { if (o.material && !o.material.isShaderMaterial) [].concat(o.material).forEach(m => m.needsUpdate = true); }); warm(); } $('fps').hidden = !OPT.fps; }
 
 /* ---------- Cảnh mở đầu ---------- */
 function showTitle() {
@@ -18,11 +18,22 @@ function titleStep(dt) {
 function startGame(s) { titleScene?.off(); $('title').innerHTML = ''; titlePick = null; P = s; P1 = null; pet = null; mode = 'play'; UI.modal = null; UI.lastF = ''; $('hud').hidden = false; roamT = 90; enterMap(P.map); P1.hp = ST.hp; P1.ki = ST.ki; UI.hud(1); setTimeout(() => P && UI.daily(), 1200); try { window.claude?.hot?.snapshot(() => ({ slot: mode === 'play' ? P.slot : null })); } catch { } }
 
 /* ---------- Vòng lặp ---------- */
+let sdt = .0167, debt = 0;
 function frame(now) {
-  requestAnimationFrame(frame); let dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+  requestAnimationFrame(frame); const raw = Math.min(.1, (now - last) / 1000 || .016); last = now; if (mode === 'play' && raw < .1) dynRes(raw * 1000);
+  /* làm phẳng nhịp thời gian: chênh lệch nhỏ giữa các khung không làm chuyển động giật, phần lệch được trả dần */
+  sdt += (raw - sdt) * (Math.abs(raw - sdt) > .012 ? .6 : .15); debt += raw - sdt; const fix = clamp(debt * .1, -.002, .002); debt = clamp(debt - fix, -.05, .05); const dt = clamp(sdt + fix, .001, .05);
   if (mode === 'play') { update(dt); dragon?.step(dt); camStep(dt); drawFrame(); UI.overlay(); UI.hud(); music(); autoQ(dt); if ((saveT += dt) > 12) { saveT = 0; save(); } } else if (titleScene) { titleStep(dt); drawFrame(); }
 }
-let saveT = 0, slow = 0; function autoQ(dt) { fpsA += (1 / dt - fpsA) * .02; if (++fpsN < 240 || OPT.q >= 0 && !OPT.auto) return; if (fpsA < 38) slow += dt; else slow = 0; if (slow > 3 && G.q > 0) { slow = 0; fpsN = 0; fpsA = 60; OPT.q = G.q - 1; OPT.auto = 1; saveOpt(); applyOpt(1); toast('Đã giảm đồ họa để chạy mượt hơn'); } }
+/* tự chỉnh độ nét: xem 45 khung hình gần nhất, tụt dưới ~54 hình/giây thì vẽ thưa bớt, dư sức thì vẽ nét lên */
+const FT = []; let rsT = 0, rsUp = 9, rsTry = 0, rsBase = 0, fpsT = 0;
+function dynRes(ms) {
+  FT.push(ms); if (FT.length > 45) FT.shift(); rsT += ms / 1000; fpsT += ms; if (OPT.fps && fpsT > 400) { fpsT = 0; $('fps').textContent = Math.round(1000 * FT.length / FT.reduce((a, b) => a + b, 0)) + ' hình/giây'; }
+  if (OPT.dr === 0 || FT.length < 45 || rsT < 1.2 || UI.modal) return; const L = [...FT].sort((a, b) => a - b), avg = L.slice(4, 41).reduce((a, b) => a + b, 0) / 37, lock = avg > 30 && L[38] - L[6] < 4;
+  if (avg > 18.6) { if (rsTry && rsBase / avg < 1.05 && rsTry >= 3) { if (lock) { rsTry = 0; rsUp = 1e9; setScale(1); FT.length = 0; rsT = -60; return; } } if (RS > minRS() + .01) { if (!rsTry) rsBase = avg; rsTry++; setScale(RS * (avg > 28 ? .8 : .9)); rsUp = Math.max(rsUp, 9) * 1.6; } FT.length = 0; rsT = 0; }
+  else if (avg < 17.4 && L[40] < 21 && rsT > rsUp && RS < maxRS() - .01) { rsTry = 0; setScale(RS * 1.12); FT.length = 0; rsT = 0; }
+}
+let saveT = 0, slow = 0; function autoQ(dt) { fpsA += (1 / dt - fpsA) * .02; if (++fpsN < 240 || OPT.q >= 0 && !OPT.auto) return; if (fpsA < 38 && RS <= minRS() + .02) slow += dt; else slow = 0; if (slow > 3 && G.q > 0) { slow = 0; fpsN = 0; fpsA = 60; OPT.q = G.q - 1; OPT.auto = 1; saveOpt(); applyOpt(1); toast('Đã giảm đồ họa để chạy mượt hơn'); } }
 
 /* ---------- Bàn phím ---------- */
 const KM = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'atk', Space: 'atk' };
@@ -50,7 +61,7 @@ addEventListener('resize', () => R3 && setQuality(G.q));
 /* ---------- Chạy ---------- */
 function boot(d) {
   try {
-    initGfx($('cv')); if (OPT.q < 0) { OPT.q = matchMedia('(pointer:coarse)').matches ? 1 : 2; OPT.auto = 1; } setQuality(OPT.q); applyOpt(0);
+    initGfx($('cv')); if (OPT.q < 0) { OPT.q = matchMedia('(pointer:coarse)').matches ? 1 : 2; OPT.auto = 1; } setQuality(OPT.q); applyOpt(0); warm();
     $('nav').innerHTML = NAV.filter(n => n[0] !== 'kn' && n[0] !== 'de').map(([k, n]) => `<button data-nav="${k}" aria-label="${n}" title="${n}">${svg(k)}</button>`).join(''); $('icV').src = icon('vang'); $('icG').src = icon('ngoc');
     const s = d?.slot != null && loadSlot(d.slot); if (s) startGame(s); else showTitle(); requestAnimationFrame(t => { last = t; frame(t); setTimeout(() => $('load').classList.add('off'), 150); });
   } catch (e) { console.error(e); $('load').querySelector('p').textContent = 'Máy hoặc trình duyệt này không bật được WebGL 2. Hãy thử Chrome, Edge hoặc Safari bản mới.'; }

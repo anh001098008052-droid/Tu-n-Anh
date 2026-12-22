@@ -1,0 +1,68 @@
+/* BẢN ĐỒ: khung bản đồ nhỏ trên màn hình, bản đồ khu vực (chạm để tự chạy tới) và mục Tinh linh. Nạp sau ui.js. */
+const mapSt = {}, mImg = {};
+const mobIm = k => { if (mImg[k] !== undefined) return mImg[k]; const s = /src="([^"]+)"/.exec(mobPic(k)); if (!s) return mImg[k] = null; const i = new Image(); i.src = s[1]; return mImg[k] = i; };
+/* phần đứng yên: tranh nền, đất, bệ. Vẽ một lần cho mỗi bản đồ */
+function mapBase(w, h, big) {
+  const m = W.map, sc = ART.on && SCENE[m.th], im = sc && (ART.img['b_' + sc[0]]?.naturalWidth ? ART.img['b_' + sc[0]] : ART.img['t_' + sc[0]]), key = [m.id, w, h, im?.src.length, tower?.f].join(); const o = mapSt[big ? 1 : 0]; if (o?.key === key) return o;
+  const c = cvOf(w, h), x = c.getContext('2d'), k = w / m.w, r = h / (big ? 200 : 74), ky = Math.min(k * 1.5, h * .62 / 330), b = h - (big ? 30 : 11) * r, X = a => a * k, Y = a => Math.max(8 * r, b - a * ky);
+  x.fillStyle = '#17306a'; x.fillRect(0, 0, w, h); if (im?.naturalWidth) { const z = Math.max(w / im.naturalWidth, h / im.naturalHeight), t = sc[4]; if (t && 'filter' in x) x.filter = `hue-rotate(${t[0]}deg) saturate(${t[1]}) brightness(${Math.max(.8, t[2])})`; x.drawImage(im, (w - im.naturalWidth * z) / 2, (h - im.naturalHeight * z) * .6, im.naturalWidth * z, im.naturalHeight * z); x.filter = 'none'; }
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0a143066'); g.addColorStop(1, '#0a143099'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  const grass = { co: '#8fdc4a', dam: '#6fbf4a', nam: '#b98af0', tim: '#a88af8', da: '#f0a060', lat: '#e8d8a8', be: '#c8b8a0', cat: '#f5dc98', tuyet: '#f2fbff', bang: '#c8f0ff' }[sc?.[1]] || '#a8d870';
+  const p = new Path2D(); p.moveTo(0, h); for (let i = 0; i <= 80; i++) p.lineTo(w * i / 80, Y(gnd(m.w * i / 80))); p.lineTo(w, h); x.fillStyle = '#2c1b16'; x.fill(p); x.lineWidth = 4 * r; x.strokeStyle = '#120a14'; const q = new Path2D(); for (let i = 0; i <= 80; i++) q[i ? 'lineTo' : 'moveTo'](w * i / 80, Y(gnd(m.w * i / 80))); x.stroke(q); x.lineWidth = 2.4 * r; x.strokeStyle = grass; x.stroke(q);
+  x.lineCap = 'round'; for (const [lw, cl] of [[5.5 * r, '#120a14'], [3 * r, grass]]) { x.lineWidth = lw; x.strokeStyle = cl; x.beginPath(); for (const e of W.plats) { x.moveTo(X(e.x - e.w / 2), Y(e.y)); x.lineTo(X(e.x + e.w / 2), Y(e.y)); } x.stroke(); }
+  return mapSt[big ? 1 : 0] = { key, c, X, Y, r, k };
+}
+/* phần chuyển động: cổng, người, quái, đồ rơi, khung nhìn */
+function mapDraw(v, big) {
+  if (!P1 || !W.map) return; const d = Math.min(2, devicePixelRatio || 1), w = Math.round(v.clientWidth * d), h = Math.round(v.clientHeight * d); if (!w || !h) return; if (v.width !== w || v.height !== h) { v.width = w; v.height = h; }
+  const o = mapBase(w, h, big), x = v.getContext('2d'), { X, Y, r } = o, dot = (a, b, R, c) => { x.beginPath(); x.arc(X(a), b, R, 0, TAU); x.fillStyle = '#120a14'; x.fill(); x.beginPath(); x.arc(X(a), b, R - 1.3 * r, 0, TAU); x.fillStyle = c; x.fill(); }; x.drawImage(o.c, 0, 0);
+  const T = G.time, pul = 1 + Math.sin(T * 5) * .14, tgt = curQ() && goMap(curQ()), dir = tgt && tgt !== W.map.id && MAPS[tgt].planet === W.map.planet ? Math.sign(PLANETS[W.map.planet].maps.indexOf(tgt) - PLANETS[W.map.planet].maps.indexOf(W.map.id)) : 0;
+  /* cổng dịch chuyển, mũi tên vàng nếu nhiệm vụ ở phía đó */
+  for (const g of W.gates) { const a = X(g.x), b = Y(gnd(g.x)), H = (big ? 34 : 17) * r, z = H * .36, on = canEnter(g.to), q = g.side === dir; x.beginPath(); x.ellipse(a, b - H / 2, z, H / 2, 0, 0, TAU); x.fillStyle = on ? '#8f6bff' : '#5a6480'; x.fill(); x.lineWidth = 1.8 * r; x.strokeStyle = q ? '#ffd23f' : on ? '#e8dcff' : '#a8b2cc'; x.stroke(); if (q) { const u = b - H - (5 + Math.sin(T * 5) * 2) * r, s = 5 * r; x.fillStyle = '#ffd23f'; x.strokeStyle = '#120a14'; x.lineWidth = 2 * r; x.beginPath(); x.moveTo(a - s, u - s); x.lineTo(a + s, u - s); x.lineTo(a, u + s * .5); x.closePath(); x.stroke(); x.fill(); } }
+  if (!big) for (const n of W.npcs) dot(n.x, Y(gnd(n.x)) - 4 * r, (n.npc ? 3.9 : 3.2) * r, n.q || n.k === 'truong' ? '#ffd23f' : n.npc ? '#8df0a8' : '#d8e4ff');
+  for (const q of drops) if (q.k !== 'vang') dot(q.x, Y(q.y), 3 * r, '#8df07a'); if (W.note) dot(W.note.x, Y(W.note.y), 3.6 * r * pul, '#fff3b0');
+  for (const f of foes) { if (f.dead) continue; const R = (f.boss ? 6.5 : f.elite ? 4.4 : 3.2) * r, i = big && !f.hum && mobIm(f.boss ? BOSSES[f.id]?.kind + BOSSES[f.id]?.c1 + BOSSES[f.id]?.c2 : MOBS[f.id] ? MOBS[f.id][1] + MOBS[f.id][2] + MOBS[f.id][3] : ''); if (i?.complete && i.naturalWidth) { const s = (f.boss ? 42 : 24) * r; x.drawImage(i, X(f.x) - s / 2, Y(f.y) - s * .94, s, s); } else dot(f.x, Y(f.y) - R, f.boss ? R * pul : R, f.boss ? '#ff8a2a' : f.elite ? '#ffd23f' : '#ff4d5e'); }
+  if (W.wild) { const a = X(W.wild.x), b = Y(W.wild.y); x.save(); x.translate(a, b); x.scale(pul, pul); x.fillStyle = '#8ff0ff'; x.strokeStyle = '#120a14'; x.lineWidth = 2 * r; x.beginPath(); for (let i = 0; i < 8; i++) { const R = (i % 2 ? 2 : 6) * r, t = i * Math.PI / 4; x.lineTo(Math.cos(t) * R, Math.sin(t) * R); } x.closePath(); x.stroke(); x.fill(); x.restore(); }
+  if (pet && !pet.dead) dot(pet.x, Y(pet.y) - 4 * r, 3.8 * r, '#8fe6ff');
+  /* bạn: chân dung có mũi tên */
+  const a = clamp(X(P1.x), 9 * r, w - 9 * r), R = (big ? 13 : 8.5) * r, b = Math.max(R + 2 * r, Y(P1.y) - R - 5 * r), im = $('faceImg'); x.fillStyle = '#ffd23f'; x.strokeStyle = '#120a14'; x.lineWidth = 2 * r; x.beginPath(); x.moveTo(a - 4 * r, b + R - 1 * r); x.lineTo(a + 4 * r, b + R - 1 * r); x.lineTo(a, b + R + 5 * r); x.closePath(); x.stroke(); x.fill(); x.save(); x.beginPath(); x.arc(a, b, R, 0, TAU); x.fillStyle = '#1a2c5e'; x.fill(); x.clip(); if (im.complete && im.naturalWidth) { const s = R * 2 / Math.min(im.naturalWidth, im.naturalHeight); x.drawImage(im, a - im.naturalWidth * s / 2, b - R, im.naturalWidth * s, im.naturalHeight * s); } x.restore(); x.beginPath(); x.arc(a, b, R, 0, TAU); x.lineWidth = 2.2 * r; x.strokeStyle = '#ffd23f'; x.stroke();
+  if (P1.go) { x.strokeStyle = '#ffd23f'; x.lineWidth = 2 * r; x.setLineDash([4 * r, 5 * r]); x.beginPath(); x.moveTo(a, Y(gnd(P1.x))); x.lineTo(X(P1.go.x), Y(gnd(P1.go.x))); x.stroke(); x.setLineDash([]); }
+}
+UI.mini = function () { mapDraw($('mini')); const b = this.modal === 'win' && this.tab === 'map' && $('amap'); if (b) mapDraw(b, 1); };
+
+/* ---------- Bản đồ khu vực ---------- */
+const NPC_NOTE = { ship: 'Bay tới hành tinh khác', hat: 'Hái Hạt Linh', truong: 'Nhiệm vụ', shop: 'Mua bán', ren: 'Cường hóa', thap: 'Leo tháp', rong: 'Ước điều ước', tai: 'Thi đấu', noel: 'Quà Giáng Sinh' };
+UI.p_khu = function () {
+  const m = W.map, pc = a => (a / m.w * 100).toFixed(2) + '%', q = curQ(), tgt = q && goMap(q), L = W.npcs.filter(n => n.n || NPCS[n.k]).slice().sort((a, b) => a.x - b.x), mb = m.mobs || [];
+  const lab = L.map((n, i) => `<button data-walk="${n.x}" data-k="${n.k}" class="${n.k === 'truong' || n.q ? 'q' : ''}" style="left:${pc(n.x)};top:${[11, 34][i % 2]}%"><b>${n.n || NPCS[n.k].n}</b><small>${NPC_NOTE[n.k] || 'Trò chuyện'}</small></button>`).join('');
+  const gt = W.gates.map((g, i) => `<button data-walk="${g.x}" data-gate="${i}" class="gt ${g.side < 0 ? 'l' : 'r'} ${canEnter(g.to) ? '' : 'lock'}" style="top:${L.length ? 57 : 30}%">${g.side < 0 ? '◀ ' : ''}<b>${MAPS[g.to].n}</b>${g.side > 0 ? ' ▶' : ''}</button>`).join('');
+  return `<div class="amw"><div class="ama"><canvas id="amap" data-amap></canvas>${lab}${gt}${W.wild ? `<button data-walk="${Math.round(W.wild.x)}" class="wl" style="left:${pc(W.wild.x)};top:14%"><b>${SPIRITS[W.wild.id].e[0]}</b><small>Tinh linh hoang</small></button>` : ''}</div></div>
+  <div class="mdt"><div><h3>${m.n}<em>${PLANETS[m.planet] ? PLANETS[m.planet].n : 'Khu đặc biệt'}</em></h3><p>Chạm vào bất kỳ chỗ nào trên bản đồ, nhân vật sẽ tự chạy tới đó.${tgt === m.id ? ' <b>Nhiệm vụ đang ở đây.</b>' : tgt ? ` Nhiệm vụ ở <b>${MAPS[tgt].n}</b>.` : ''}</p>${mb.length ? `<div class="mbs">${mb.map(k => `<span>${mobPic(MOBS[k][1] + MOBS[k][2] + MOBS[k][3])}${MOBS[k][0]}</span>`).join('')}</div>` : ''}<div class="lgd"><span style="--c:#ffd23f">Bạn, người giao việc</span><span style="--c:#ff4d5e">Quái</span><span style="--c:#ff8a2a">Boss</span><span style="--c:#8f6bff">Cổng</span><span style="--c:#8df07a">Đồ rơi</span></div></div>${tgt && tgt !== m.id && canEnter(tgt) ? `<button class="bt g" data-go="${tgt}">Tới chỗ nhiệm vụ</button>` : ''}</div>`;
+};
+UI.p_sao = UI.p_map; UI.p_map = function () { const k = this.mapT === 'sao'; return `<div class="seg mts"><button data-mapt="khu" class="${k ? '' : 'on'}">Khu vực này</button><button data-mapt="sao" class="${k ? 'on' : ''}">Các hành tinh</button></div>${k ? this.p_sao() : this.p_khu()}`; };
+const uiOpen = UI.open; UI.open = function (t, sub) { this.mapT = sub || 'khu'; uiOpen.call(this, t); };
+/* tự chạy tới chỗ đã chọn; bấm phím hoặc kéo cần là dừng */
+function walkTo(x, k, gate) { UI.close(); if (P1.dead) return; P1.go = { x: clamp(x, 40, W.map.w - 40), k, gate, t: 14 }; }
+function goStep(ix, dt) { const g = P1.go; if (!g) return ix; if (ix || P1.dead || UI.modal || (g.t -= dt) < 0) { P1.go = null; return ix; } const d = g.x - P1.x; if (Math.abs(d) > 12) return Math.sign(d); P1.go = null; if (g.gate) goGate(g.gate); else if (g.k && P1.on) { const n = W.npcs.find(n => n.k === g.k); if (n) { P1.near = n; interact(); } } return 0; }
+
+/* ---------- Mục Tinh linh ---------- */
+SVG.tl = '<path d="M12 21c-4.5 0-7-2.6-7-6.2C5 10.5 9.500 9 9.500 3c3 1.500 4 4 3.800 6.500 1-.4 1.700-1.300 2-2.500C17.800 9 19 11.700 19 14.800 19 18.400 16.500 21 12 21z"/><path d="M9.500 15h.01M14.500 15h.01"/>';
+UI.tlBtn = function () { const b = document.querySelector('#nav [data-nav="tl"]'); if (!b || !P) return; const q = tlOn(), k = q ? P.tl.on + q.s : ''; if (b.dataset.k !== k) { b.dataset.k = k; b.firstChild.outerHTML = q ? `<img src="${spPic(P.tl.on, q.s)}" alt="">` : svg('tl'); } b.classList.toggle('dot', Object.values(P.tl.own).some(q => tlCanEvo(q) && P.it.da >= tlEvoCost(q.s).da && P.gem >= tlEvoCost(q.s).gem)); };
+const tlFeed = q => Math.round(F.mobGold(q.l / 5) * 14);
+UI.p_tl = function () {
+  const ids = Object.keys(SPIRITS), id = this.tlS = SPIRITS[this.tlS] ? this.tlS : P.tl.on || Object.keys(P.tl.own)[0], R = SPIRITS[id], q = P.tl.own[id], on = P.tl.on === id, v = q || { l: 1, x: 0, s: 1 }, ec = q && q.s < 3 && tlEvoCost(q.s), fc = q && tlFeed(q);
+  const bt = !q ? `<button class="bt g" data-tlfind="${R.at}">Tìm ở ${MAPS[R.at].n}</button><p>Tinh linh hoang bay lượn giữa bản đồ này. Chạm vào để kết bạn.</p>` : `${on ? '<button class="bt s" data-tlon="">Cho nghỉ</button>' : `<button class="bt g" data-tlon="${id}">Cho đi theo</button>`}${q.l < TL_MAX ? `<button class="bt" data-tlfeed="${id}" ${P.gold < fc ? 'disabled' : ''}>Cho ăn: ${fmt(fc)} vàng</button>` : ''}${ec ? `<button class="bt" data-tlevo="${id}" ${tlCanEvo(q) && P.it.da >= ec.da && P.gem >= ec.gem ? '' : 'disabled'}>Tiến hóa</button><p>${tlCanEvo(q) ? '' : `Cần cấp ${TL_EVO[q.s]}. `}Tốn ${ec.da} Đá Cường Hóa (có ${fmt(P.it.da)}) và ${ec.gem} hồng ngọc (có ${fmt(P.gem)}).</p>` : ''}`;
+  return `<div class="tlg">${ids.map(k => { const o = P.tl.own[k]; return `<button data-tls="${k}" class="${k === id ? 'on' : ''} ${o ? '' : 'lock'}" style="--c:${SPIRITS[k].c[1]}"><img src="${spPic(k, o ? o.s : 1, !o)}" alt=""><b>${o ? tlName(k, o.s) : 'Chưa gặp'}</b><small>${o ? (P.tl.on === k ? 'Đang đi theo' : 'Cấp ' + o.l) : MAPS[SPIRITS[k].at].n}</small></button>`; }).join('')}</div>
+  <div class="tld" style="--c:${R.c[1]}"><div class="tle">${[1, 2, 3].map(s => `${s > 1 ? `<i>▶<small>Cấp ${TL_EVO[s - 1]}</small></i>` : ''}<figure class="${s === v.s && q ? 'on' : ''}"><img src="${spPic(id, s, !q || s > v.s)}" alt=""><figcaption>${R.e[s - 1]}</figcaption></figure>`).join('')}</div>
+  <h3>${tlName(id, v.s)}<em>${q ? `Cấp ${q.l}/${TL_MAX}` : 'Chưa kết bạn'}</em></h3>${q && q.l < TL_MAX ? `<div class="bar xp"><i style="transform:scaleX(${Math.min(1, q.x / tlNeed(q.l))})"></i><span>${fmt(Math.floor(q.x))} / ${fmt(tlNeed(q.l))} kinh nghiệm</span></div>` : ''}
+  <dl><div><dt>Tăng cho bạn</dt><dd>${OPTS[R.ps]} +${tlPas(R.ps, v)}%</dd></div><div><dt>Sức đánh</dt><dd>${Math.round(tlHit(v) * 100)}% của bạn</dd></div><div><dt>Tuyệt kỹ, ${R.cd} giây</dt><dd>${R.sk}</dd></div></dl><p>${R.d}</p><div class="bts">${bt}</div></div>`;
+};
+$('win').addEventListener('click', e => {
+  const c = e.target.closest('[data-amap]'); if (c) { const r = c.getBoundingClientRect(); return walkTo((e.clientX - r.left) / r.width * W.map.w); }
+  const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.mapt) { UI.mapT = d.mapt; sfx('ui'); UI.draw(); } else if (d.walk) walkTo(+d.walk, d.k, d.gate !== undefined ? W.gates[+d.gate] : null);
+  else if (d.tls) { UI.tlS = d.tls; sfx('ui'); UI.draw(1); } else if (d.tlfind) { UI.tab = 'map'; UI.mapT = 'sao'; UI.mapS = d.tlfind; sfx('ui'); UI.draw(); }
+  else if (d.tlon !== undefined) { P.tl.on = d.tlon; recalc(); sfx('up'); if (!P.tl.on && spr) { spr.b.off(); spr = null; } UI.tlBtn(); UI.draw(1); save(); }
+  else if (d.tlfeed) { const q = P.tl.own[d.tlfeed], c = tlFeed(q); if (P.gold < c) return; P.gold -= c; const k = P.tl.on; P.tl.on = d.tlfeed; tlExp(Math.ceil(tlNeed(q.l) * .34)); P.tl.on = k; recalc(); if (spr) spr.joy = 1; sfx('item'); UI.top(); UI.draw(1); save(); } else if (d.tlevo) tlEvolve(d.tlevo);
+});
+const uiDraw = UI.draw; UI.draw = function (k) { const s = document.querySelector('.amw')?.scrollLeft; uiDraw.call(this, k); const a = document.querySelector('.amw'); if (a && P1) a.scrollLeft = k && s != null ? s : a.scrollWidth * P1.x / W.map.w - a.clientWidth / 2; if (a) this.mini(); };

@@ -37,6 +37,10 @@ const SKILLS = {
     { n: 'Khiên Sao', t: 'shield', mul: .65, ki: .13, cd: 20, sm: 0, dur: 6, range: 0, c: '#8fc8ff', d: 'Dựng khiên sao, giảm 65% sát thương nhận vào.' },
     { n: 'Phong Long', t: 'tornado', mul: 3.4, ki: .15, cd: 9, sm: 1500, range: 380, c: '#8df07a', d: 'Thả lốc xoáy chạy dọc mặt đất, cuốn quái đi theo.' },
     { n: 'Hố Đen', t: 'hole', mul: 5.2, ki: .24, cd: 18, sm: 8000, range: 360, c: '#c07aff', d: 'Mở hố đen hút quái vào giữa rồi nổ tung.' },
+    { n: 'Vạn Kiếm', t: 'swords', mul: 5.6, ki: .2, cd: 12, sm: 25000, range: 430, c: '#8fd8ff', d: 'Gọi 9 thanh kiếm sáng, tự phóng vào từng quái.' },
+    { n: 'Ảo Ảnh Trảm', t: 'ghost', mul: 6.4, ki: .24, cd: 17, sm: 180000, range: 330, c: '#a8b8ff', d: 'Thoắt hiện sau lưng từng quái, chém 6 nhát. Bất tử khi đang chém.' },
+    { n: 'Sóng Thần', t: 'tide', mul: 5.8, ki: .28, cd: 22, sm: 800000, range: 460, c: '#3fa8f0', d: 'Ngọn sóng cao quét cả màn, đẩy quái dạt về trước.' },
+    { n: 'Ngân Hà Giáng Thế', t: 'meteor', mul: 11, ki: .4, cd: 38, sm: 4e6, range: 420, c: '#7fb0ff', d: 'Năm sao băng mở đường, rồi một ngôi sao lớn rơi xuống.' },
   ],
   luc: [
     { n: 'Roi Dây Leo', t: 'melee', mul: .95, ki: .01, cd: .46, sm: 0, range: 92, c: '#a6f06a', d: 'Quất roi tầm trung, xa hơn đòn đấm.' },
@@ -47,6 +51,10 @@ const SKILLS = {
     { n: 'Địa Chấn', t: 'quake', mul: 2.2, ki: .14, cd: 11, sm: 0, range: 190, stun: 1.6, c: '#e0a85a', d: 'Dậm đất dựng đá nhọn, làm choáng quái xung quanh.' },
     { n: 'Mầm Nổ', t: 'multi', mul: .75, ki: .12, cd: 7, sm: 1500, range: 340, shots: 6, c: '#a6f06a', d: 'Bắn 6 hạt mầm tự tìm mục tiêu rồi phát nổ.' },
     { n: 'Thủy Long', t: 'tornado', mul: 5, ki: .24, cd: 16, sm: 8000, range: 420, c: '#5fc8ff', d: 'Gọi vòi rồng nước cuốn phăng quái trên đường đi.' },
+    { n: 'Rễ Trói', t: 'bind', mul: 4.6, ki: .18, cd: 13, sm: 25000, range: 300, c: '#9fe05a', d: 'Rễ gai mọc dưới chân quái, giữ chặt và rút máu 2,6 giây.' },
+    { n: 'Bão Lá', t: 'orbit', mul: 7.5, ki: .22, cd: 18, sm: 180000, dur: 6, range: 110, c: '#7fd84a', d: 'Tám chiếc lá sắc xoay quanh người trong 6 giây.' },
+    { n: 'Hút Sinh Khí', t: 'drain', mul: 5, ki: .24, cd: 20, sm: 800000, range: 320, c: '#b8ff7a', d: 'Rút sinh khí của 5 quái, hồi tới 35% máu cho bạn.' },
+    { n: 'Thần Mộc Chưởng', t: 'palm', mul: 10.5, ki: .4, cd: 36, sm: 4e6, range: 420, c: '#c8e85a', d: 'Bàn tay khổng lồ giáng từ trời, làm choáng cả vùng.' },
   ],
   xich: [
     { n: 'Quyền Hỏa', t: 'melee', mul: 1.08, ki: .012, cd: .48, sm: 0, range: 58, c: '#ff9a3c', d: 'Cú đấm bọc lửa, nặng và chắc.' },
@@ -57,6 +65,10 @@ const SKILLS = {
     { n: 'Lôi Liên Kích', t: 'chain', mul: 2.6, ki: .12, cd: 8, sm: 0, range: 320, jumps: 6, c: '#c07aff', d: 'Sét tím đánh mục tiêu rồi lan sang quái gần đó.' },
     { n: 'Băng Trụ', t: 'quake', mul: 3, ki: .16, cd: 13, sm: 1500, range: 220, stun: 2.2, c: '#7fd8ff', d: 'Trụ băng trồi lên quanh người, đóng băng quái.' },
     { n: 'Hỏa Long Kích', t: 'rush', mul: 4.8, ki: .22, cd: 15, sm: 8000, range: 340, c: '#ff8a3c', d: 'Hóa rồng lửa lao xuyên qua cả hàng quái.' },
+    { n: 'Liệt Hỏa Trảm', t: 'crescent', mul: 5.4, ki: .19, cd: 11, sm: 25000, range: 360, c: '#ff6a2c', d: 'Ba lưỡi liềm lửa bay thẳng, xuyên quái và gây bỏng.' },
+    { n: 'Vòng Hỏa Ngục', t: 'orbit', mul: 7.8, ki: .23, cd: 18, sm: 180000, dur: 6, range: 110, c: '#ff8a2c', d: 'Năm quả cầu lửa xoay quanh người trong 6 giây.' },
+    { n: 'Lôi Vực', t: 'field', mul: 7.4, ki: .28, cd: 22, sm: 800000, dur: 4.4, range: 380, c: '#b07aff', d: 'Dựng vùng sét, đánh liên tục trong hơn 4 giây.' },
+    { n: 'Thiên Thạch', t: 'meteor', mul: 11.5, ki: .42, cd: 38, sm: 4e6, range: 420, c: '#ff7a2c', d: 'Mưa đá lửa rồi một khối thiên thạch rơi xuống.' },
   ],
 };
 const SKILL_MAX = 7;
@@ -172,7 +184,7 @@ const F = {
   mobHp: t => 45 * 2.55 ** t, mobDmg: t => 12 * 2.5 ** t, mobTn: t => 26 * 4.5 ** t, mobGold: t => 14 * 2 ** t,
   stat: { hp: n => 120 * 1.08 ** n, ki: n => 80 * 1.08 ** n, dmg: n => 12 * 1.08 ** n },
   statCost: n => Math.round(15 * (1 + n * .04) * 1.08 ** (2 * n)),
-  skillCost: (i, lv) => Math.round([60, 200, 1000, 6000, 150000, 400, 3500, 25000][i] * 3.2 ** lv),
+  skillCost: (i, lv) => Math.round([60, 200, 1000, 6000, 150000, 400, 3500, 25000, 60000, 400000, 2e6, 1e7][i] * 3.2 ** lv),
   gear: { ao: t => 1.7 * 2.1 ** t, quan: t => 60 * 2.1 ** t, gang: t => 6 * 2.2 ** t, giay: t => 40 * 2.05 ** t, bua: t => 3 + t * 1.2 },
   gearPrice: t => Math.round(120 * 2.3 ** t / 10) * 10,
   upCost: (t, p) => Math.round(60 * 2 ** t * (1 + p)), upStone: p => 1 + Math.floor(p * 1.3), upRate: p => [1, .9, .8, .65, .5, .4, .3, .22, .16, .12][p],
@@ -247,7 +259,7 @@ const HELP = [
   ['Di chuyển', 'A D hoặc ← →. Trên điện thoại: kéo cần bên trái.'],
   ['Nhảy, bay', 'W hoặc ↑ để nhảy, giữ thêm trên không để bay (tốn KI).'],
   ['Đánh thường', 'J hoặc phím cách, giữ để đánh liên tục.'],
-  ['Kỹ năng', 'Phím 2, 3, 4, 5.'],
+  ['Kỹ năng', 'Phím 1 đến 5 dùng chiêu của bộ đang chọn, Q đổi bộ, R Thăng Hoa. Xếp lại chiêu trong mục Kỹ năng.'],
   ['Hạt Linh', 'K để hồi HP và KI.'],
   ['Nói chuyện, qua cổng', 'E, hoặc chạm vào nhân vật.'],
   ['Lướt né', 'Shift hoặc L. Né đúng lúc sẽ không mất máu.'],
@@ -255,9 +267,11 @@ const HELP = [
   ['Liên hoàn', 'Đánh liên tục để tăng chuỗi, tối đa +15% sát thương. Trúng đòn nặng là mất chuỗi.'],
   ['Chuyển sinh', 'Xong hết nhiệm vụ chính rồi gặp Già Làng. Chơi lại từ đầu, giữ hồng ngọc, trang phục, thú cưỡi; mạnh hơn vĩnh viễn.'],
   ['Hợp thể', 'G, khi có đệ tử. Cộng sức hai thầy trò trong 45 giây.'],
+  ['Bản đồ', 'Khung nhỏ góc phải. Bấm vào (hoặc phím M) để mở bản đồ lớn, chạm chỗ nào nhân vật tự chạy tới đó.'],
+  ['Tinh linh', 'Bay theo bạn, tự đánh quái và tung tuyệt kỹ. Kết bạn với tinh linh hoang ở 6 bản đồ, đủ cấp 15 và 35 thì tiến hóa.'],
   ['Đổi mục tiêu', 'Tab, hoặc chạm vào quái.'],
   ['Tự đánh', 'F. Nhân vật tự tìm quái, dùng chiêu và hồi máu.'],
-  ['Mở nhanh', 'C nhân vật, B túi đồ, M bản đồ, Esc đóng.'],
+  ['Mở nhanh', 'C nhân vật, B túi đồ, N kỹ năng, T tinh linh, V nhiệm vụ, M bản đồ, Esc đóng.'],
 ];
 
 /* ---------- Tiện ích ---------- */

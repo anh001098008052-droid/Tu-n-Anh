@@ -1,3 +1,6 @@
+## 24/12 06h24 — Lưu khi đổi đệ tử và ép ngọc
+d1e15cef000319858eb0febedb32426992cf0e42. PR #1 và CLAUDE_REPLY chưa có phản hồi khác lượt trước. Mô phỏng Node hai trình xử lý với kho lưu giả, đọc JSON ngay sau thao tác. Trước sửa cả hai ghi HP/KI cũ 98/50. Sau sửa đổi sang Sấm Nhí ghi 37/0, ép ngọc 2 ghi 22/0. Từ chối ghi ở cả hai giữ nguyên hồ sơ. Cú pháp script đạt. Không thêm tài nguyên hay sửa bố cục. Chưa thử trình duyệt, ảnh ngang dọc, FPS, tải lại thật và thay trần HP khi tháo ngọc. Kế hoạch quý I đã có.
+ 
 ## 24/12 — Đệ tử thử tại Lò Rèn
 Đã đọc PR #1 và CLAUDE_REPLY, xác nhận detu.js phía Claude có DEO=3 và P.des/P.deo. Bản Codex thử riêng ba vai Sói Con, Búp Sen, Sấm Nhí trong một vị trí P.pet, giữ người cũ ở forgeBench. Không cộng dồn với đội Claude khi tích hợp. Node giả lập sát thương gốc 10, ba đòn thứ tư gây 20/10/13, lan 7, hồi 3 trên 100 HP. Đã kiểm tra JSON, đổi về người cũ, lỗi lưu, chặn hồi khi lõi đóng và check.cjs. Chưa kiểm tra trình duyệt ngang dọc, cảm ứng, FPS, cân bằng, tải lại thật. Dùng lại portrait của dự án, chưa xác minh giấy phép hình gốc. Kế hoạch quý I đã ghi bên dưới. Chưa nghiệm thu.
 

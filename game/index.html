@@ -249,7 +249,9 @@ boot=function(){
  s.slot=slot;s.thu=1;s.map='xich3';if(!existing){s.sm=27440;s.tn=0;s.st={hp:26,ki:26,dmg:26}};s.cn.p0=1
  stage=s.forgeBeatV1||0
  s.mounts=[...new Set([...(s.mounts||[]),'rideLan','rideDiep','rideLoc','rideTho'])]
+ const savedVitals=s.forgeVitals
  run(s)
+ if(existing){restoreVitals(savedVitals);UI.hud(1)}
  if(!existing){
   for(let i=0;i<QI.a10;i++)if(QUESTS[i].rw.gear)UI.give({gear:QUESTS[i].rw.gear})
   for(const g of [...P.bag])if(!P.eq[g.slot]){
@@ -293,11 +295,23 @@ upGiant=function(f,dt){
  f.m.pose({t:f.t,moving:false,atk:f.atk,hurt:f.hurt*.3,stun:f.open},dt)
  f.m.root.position.set(f.x*S,f.y*S,-.2)
 }
+function snapshotVitals(){
+ if(P?.slot!==slot||!P1||!Number.isFinite(P1.hp)||!Number.isFinite(P1.ki))return
+ P.forgeVitals={hp:P1.dead?1:Math.max(1,P1.hp),ki:Math.max(0,P1.ki)}
+}
+function restoreVitals(v){
+ if(!v||!Number.isFinite(v.hp)||!Number.isFinite(v.ki)||v.hp<1||v.ki<0)return
+ P1.hp=Math.min(ST.hp,v.hp)
+ P1.ki=Math.min(ST.ki,v.ki)
+}
 function persist(){
+ snapshotVitals()
  pending=!store.set(SKEY+slot,JSON.stringify(P));retry=2
 }
 function flushForge(){
- if(pending&&P?.slot===slot)persist()
+ if(P?.slot!==slot)return
+ const v=P.forgeVitals
+ if(pending||(P1&&mode==='play'&&(!v||v.hp!==(P1.dead?1:Math.max(1,P1.hp))||v.ki!==Math.max(0,P1.ki))))persist()
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushForge()})
 window.addEventListener('pagehide',flushForge)

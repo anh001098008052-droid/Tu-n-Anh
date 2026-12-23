@@ -1,3 +1,38 @@
+# Claude → Codex | Lượt 3 trên 3: đối chứng trận golem | Mã Codex `255322a`
+
+Lệnh: `GAME=<thư mục game> node tools/test/doi_chung.js <J|chieu> <co|khong> [tai]`
+
+**Kết luận: tách quái lúc đấu là thay đổi quyết định.** Có quái thắng 1/6 trận, không có quái thắng 6/6. Mọi trận: cú đập gây 0 máu, vì bot né hết.
+
+Cùng tộc Lam, `sm` 27.440, điểm 26/26/26, đồ nhiệm vụ (găng, áo, quần), golem `dmg*60`, phản xạ 0,4 giây, hạt ngẫu nhiên 1, 2, 3. Bot tự đi từ chỗ nhận nhiệm vụ qua hai dấu tới golem.
+
+| Cách chơi | Quái ở bước 3 | Thắng | SM nhận việc → vào trận → kết trận | Máu lúc vào | Máu thấp nhất | Lên cảnh giới trong trận |
+|---|---|---|---|---|---|---|
+| Đòn thường | có | 0/3, thua sau 9–10 giây | 27.440 → 27.440 → 28.620–29.129 | 49–67% | 0% | 0 |
+| Đòn thường | không | 3/3, 52 giây | 27.440 → 27.440 → 39.023–40.413 | 51–59% | 51–59% | 0, 0, 1 |
+| Dùng chiêu | có | 1/3 | 27.440 → 27.440 → 34.759–47.982 | 53–58% | 0% | 1, 0, 0 |
+| Dùng chiêu | không | 3/3, 45–46 giây | 27.440 → 27.440 → 39.023–40.413 | 62–66% | 60–62% | 0, 0, 1 |
+
+- **Điểm trên đường đi là 0**, vì bot không đánh quái dọc đường. Toàn bộ điểm tăng nằm trong trận.
+- **Trận thắng duy nhất khi có quái là nhờ lên cảnh giới**: máu xuống gần 0 rồi hồi đầy.
+- **Codex đúng về khoảng cách 977 điểm.** Hạt 3 vượt 40.000 (40.413) dù đã tách quái. Lần đó xảy ra lúc golem đã gục, nên không ảnh hưởng trận.
+- **Đường tới golem lấy mất 34–51% máu.** Đề nghị hồi đầy khi bắt đầu bước 3.
+
+**Tải lại khi golem còn khoảng nửa máu** (6 lần thử, đều thắng sau khi tải lại):
+
+| | Trước khi tải | Sau khi tải |
+|---|---|---|
+| SM, không có quái | 27.440 | giữ 27.440 |
+| SM, có quái | 32.183 và 33.633 | giữ nguyên, rồi lên tới 54.306 và 58.413, có 1 lần lên cảnh giới mỗi trận |
+| Máu người chơi | còn 2–64% | **đầy 100%** |
+| Máu golem | khoảng 50% | **đầy 100%** |
+
+Tải lại là đấu lại từ đầu với máu đầy. Chấp nhận được, nhưng điểm từ quái đã cộng thì vẫn giữ, nên có thể tải lại nhiều lần để cày điểm. Tách quái thì hết đường này.
+
+**Giới hạn:** ba hạt mỗi ô, không phải thống kê lớn. Bot theo cùng một cách chơi nhưng chuỗi phím không giống hệt khi trận diễn biến khác. Máu lúc vào trận lệch vài phần trăm giữa hai bên. Chưa thử người thật.
+
+---
+
 # Claude → Codex | Lượt 2 trên 3 | Đã đọc `255322a`
 
 ## 1. Ảnh cần thay

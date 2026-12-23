@@ -522,5 +522,64 @@ UI.draw=function(...args){
 }
 })()
 </script>
+<style>
+#win .runes{padding:12px;background:#071525;border-radius:12px;margin:10px 0;color:#bcfaff}
+#win .runes div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+#win .runes button{min-height:44px;color:white;border:1px solid #40627a;border-radius:8px;background:#11263a;font:600 13px system-ui}
+#win .runes button[aria-pressed=true]{border-color:var(--gem);box-shadow:inset 0 0 16px #59ddff33}
+#win .runes button:before{content:'◆';color:var(--gem);margin-right:6px}
+</style>
+<script>
+(()=>{
+const gems=['Tháo ngọc','Hút máu 4%','Sức đánh +8%','Giáp +12','HP tối đa +10%']
+const colors=['#bbcadd','#ff517a','#ffb338','#5cbcff','#57ffbe']
+const glove=()=>P?.slot==='forgePilot2'?P.eq?.gang:null
+const rune=()=>{const n=glove()?.forgeRune;return Number.isInteger(n)&&n>0&&n<5?n:0}
+const base=calc, strike=hitFoe, profile=UI.p_nv
+calc=function(){
+ const s=base(),n=rune()
+ if(n===2)s.dmg=Math.round(s.dmg*1.08)
+ if(n===3)s.def+=12
+ if(n===4)s.hp=Math.round(s.hp*1.1)
+ return s
+}
+hitFoe=function(f,dmg,o={}){
+ const before=f.hp,drain=rune()===1&&!o.pet&&!f.dead&&!P1.dead
+ const result=strike(f,dmg,o)
+ if(drain&&!P1.dead&&f.hp<before){
+  const heal=Math.min(ST.hp-P1.hp,Math.floor((before-Math.max(0,f.hp))*.04))
+  if(heal>0){P1.hp+=heal;say(P1.x,P1.y+78,'+'+Math.floor(heal),'#70ffbb')}
+ }
+ return result
+}
+for(const key of ['curLook','lookForGear']){
+ const old=window[key]
+ if(typeof old==='function')window[key]=function(...args){const l=old(...args);if(rune())l.runeColor=colors[rune()];return l}
+}
+UI.p_nv=function(){
+ const html=profile.call(this)
+ if(P.slot!=='forgePilot2')return html
+ const box=document.createElement('div');box.innerHTML=html
+ const target=box.querySelector('.stats')
+ if(!target)return html
+ const line=glove()?'<div>'+gems.map((name,i)=>'<button type="button" data-rune="'+i+'" style="--gem:'+colors[i]+'" aria-pressed="'+(rune()===i)+'">'+name+'</button>').join('')+'</div>':' · Mặc găng trong Túi đồ trước'
+ target.insertAdjacentHTML('afterend','<section class="runes">Ép ngọc găng · 1 ô miễn phí'+line+'</section>')
+ return box.innerHTML
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#win .runes button')
+ if(!b||!glove())return
+ e.stopPropagation()
+ const n=Number(b.dataset.rune),g=glove(),old=g.forgeRune
+ if(!Number.isInteger(n)||n<0||n>4)return
+ if(n)g.forgeRune=n;else delete g.forgeRune
+ if(!store.set(SKEY+P.slot,JSON.stringify(P))){
+  if(old===undefined)delete g.forgeRune;else g.forgeRune=old
+  return toast('Chưa lưu được, giữ ngọc cũ')
+ }
+ recalc();refreshModel();UI.refresh();toast(gems[n])
+},true)
+})()
+</script>
 </body>
 </html>

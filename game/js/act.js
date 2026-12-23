@@ -47,7 +47,7 @@ let onA = true, vyA = 0, lowT = 0; const updateA = update; update = function (dt
   const still = c.on && Math.abs(c.vx) < 5 && c.atk >= 1 && !c.cast && !UI.modal && !c.dead && !fight && !P.auto && !(P.mount && !c.on); c.stT = still ? (c.stT || 0) + dt : 0; if (still && !m.emo) { if (c.stT > 34) emote('ngoi'); else if (c.stT > 9 && !(c.stN > c.stT)) { c.stN = c.stT + rnd(8, 12); emote({ lam: ['mua', 'vay'], luc: ['mua', 'cuoi'], xich: ['khoe', 'cuoi'] }[P.race][Math.random() * 2 | 0], 1); bark('ranh', 16, .7); } } if (!still) c.stN = 0;
   barkPos();
 };
-const gainExpA = gainExp; gainExp = function (n) { const r = realm(P.sm); gainExpA(n); if (realm(P.sm) > r) after(.6, () => { bkT = 0; bark('len', 14); cry('vui', P.race, 1); emote('thang'); }); };
+const gainExpA = gainExp; gainExp = function (n) { const r = realm(P.sm), got = gainExpA(n); if (realm(P.sm) > r) after(.6, () => { bkT = 0; bark('len', 14); cry('vui', P.race, 1); emote('thang'); }); return got; };
 
 /* ---------- Vòng biểu cảm ---------- phím Z, hoặc chạm vào nhân vật */
 function emote(k, soft) { const c = P1; if (!c?.m?.rig || c.dead || c.cast || !c.on || Math.abs(c.vx) > 30) return false; c.m.emo = { k, t: 0 }; if (!soft || k !== 'mua') { if (k === 'cuoi') cry('cuoi', P.race, 1); else if (k === 'vay' || k === 'nhay' || k === 'thang' && !soft) cry('vui', P.race, 1); else if (k === 'khoe') cry('big', P.race, 1); } if (k === 'mua') sfx('swing'); return true; }

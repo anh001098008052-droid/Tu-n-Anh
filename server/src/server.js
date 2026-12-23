@@ -34,6 +34,8 @@ export function createApp(cfg, db = openDb(cfg.db)) {
     'POST /api/cuong-hoa': [1, c => { limit('ch' + c.a.id, 120, 6e4); return eco.enhance(db, c.a.id, c.b.slot, c.b.idem); }],
     'GET /api/ban-luu': [1, c => eco.getSaves(db, c.a.id)],
     'POST /api/ban-luu': [1, c => { limit('bl' + c.a.id, 30, 6e4); return eco.putSave(db, c.a.id, c.b.slot, c.b.rev, c.b.data); }],
+    'GET /api/ban-luu/lich-su': [1, c => eco.saveHistory(db, c.a.id, Number(c.q.get('slot')))],
+    'POST /api/ban-luu/khoi-phuc': [1, c => { limit('bl' + c.a.id, 30, 6e4); return eco.restoreSave(db, c.a.id, c.b.slot, c.b.rev, c.b.from); }],
     'GET /api/cua-hang': [0, () => ({ sandbox: true, products: shop.products(db) })],
     'POST /api/don-hang': [1, c => shop.order(db, c.a.id, c.b.sku, c.b.idem)],
     /* đóng vai cổng thanh toán: chỉ tồn tại ở chế độ Sandbox, đi qua đúng đường webhook có chữ ký */
@@ -78,7 +80,7 @@ export function createApp(cfg, db = openDb(cfg.db)) {
       if (R[0]) { if (isA) { c.s = adm.staffOf(db, c.at, req.headers['x-csrf'], write); if (typeof R[0] === 'string') adm.allow(c.s, R[0]); } else c.a = auth.player(db, c.tok); }
       send(200, await R[1](c));
     } catch (e) {
-      if (e instanceof Bad) { stat.c4++; if (!res.headersSent) send(e.status, { error: e.code, message: e.message }); }
+      if (e instanceof Bad) { stat.c4++; if (!res.headersSent) send(e.status, { error: e.code, message: e.message, ...e.info }); }
       else { stat.err++; console.error(JSON.stringify({ at: new Date().toISOString(), rid, key, err: String(e?.stack || e).slice(0, 1500) })); if (!res.headersSent) send(500, { error: 'may_chu', message: 'Lỗi máy chủ. Mã tra cứu: ' + rid }); }
     } finally { if (cfg.log !== false && u.pathname.includes('/api/')) console.log(JSON.stringify({ at: new Date().toISOString(), rid, key, st: res.statusCode, ms: +(performance.now() - t0).toFixed(1) })); }
   });

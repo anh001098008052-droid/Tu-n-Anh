@@ -13,7 +13,7 @@
 | Tệp gốc nhân vật và script dựng | Đạt | |
 | Quyền với hình ảnh | **Chặn** | Thay hoặc chứng minh quyền cho 108 ảnh; xác nhận 20 mục |
 | Tên game, nhãn hiệu | Chưa làm | Tra cứu nhãn hiệu "Thất Tinh Truyền Kỳ" |
-| Máy chủ, tài khoản, cơ sở dữ liệu | Bản nền móng ở `server/`, 17 bài kiểm thử đạt | **Chặn:** game chưa gọi API, phần thưởng đánh quái chưa được kiểm chứng, chưa có kiểm tra bảo mật độc lập |
+| Máy chủ, tài khoản, cơ sở dữ liệu | Bản nền móng ở `server/`, 19 bài kiểm thử đạt | **Chặn:** game chưa gọi API, phần thưởng đánh quái chưa được kiểm chứng, chưa có kiểm tra bảo mật độc lập |
 | Trang quản trị, 5 vai trò, xác thực hai bước, nhật ký | Đã có ở `server/public/admin` | Chưa chạy trên máy chủ thật |
 | Cửa hàng, thanh toán | Sandbox: 7 sản phẩm ngoại hình, chỉ có dữ liệu | Chưa có hình ảnh sản phẩm, chưa hiện trong game. Thanh toán thật bị khóa trong mã và trong cơ sở dữ liệu |
 | Chính sách bảo mật, điều khoản, phân loại tuổi | Có bản nháp `server/docs/PHAP_LY_BAN_NHAP.md` | Luật sư duyệt; chưa có xác minh tuổi và giới hạn giờ chơi |

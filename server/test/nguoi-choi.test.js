@@ -22,7 +22,7 @@ test('chặn dò mật khẩu và yêu cầu từ trang lạ', async t => {
 });
 test('máy người chơi không tự đặt được tiền, đồ, giá', async t => {
   const s = await boot(); t.after(s.close); const a = await s.nguoi('a'), b = await s.nguoi('b');
-  await a.go('POST', '/api/ban-luu', { slot: 0, rev: 0, data: { gold: 1e12, gem: 1e9 } }); assert.deepEqual((await a.go('GET', '/api/toi')).b.wallet, { vang: 0, ngoc: 0, da: 0, tinh: 0 });
+  await a.go('POST', '/api/ban-luu', { slot: 0, rev: 0, data: { slot: 0, race: 'lam', gold: 1e12, gem: 1e9 } }); assert.deepEqual((await a.go('GET', '/api/toi')).b.wallet, { vang: 0, ngoc: 0, da: 0, tinh: 0 });
   const it = eco.giveItem(s.db, b.id, { slot: 'vk', tier: 1, rar: 1 }, 'thu'); assert.equal((await a.go('POST', '/api/mac', { item: it })).st, 404);
   const o = await a.go('POST', '/api/don-hang', { sku: 'canh_giay', idem: 'donhang001', price: 1, amount: 1 }); assert.equal(o.b.amount, 59000);
   assert.equal((await b.go('POST', '/api/sandbox/tra-tien', { order: o.b.id })).st, 404);
@@ -48,8 +48,26 @@ test('cửa hàng Sandbox: chữ ký, giao một lần, hoàn thì thu lại', a
   assert.equal(webhook(s.db, s.cfg, raw.replace('e1', 'e2'), signEvent(s.cfg.sandboxSecret, raw.replace('e1', 'e2'))).ok, true); assert.equal((await a.go('GET', '/api/toi')).b.owned.length, 1); refund(s.db, o.id); assert.equal((await a.go('GET', '/api/toi')).b.owned.length, 0);
 });
 test('bản lưu: máy cũ không ghi đè bản mới, giữ 10 bản', async t => {
-  const s = await boot(); t.after(s.close); const a = await s.nguoi('a'); for (let i = 0; i < 13; i++) assert.equal((await a.go('POST', '/api/ban-luu', { slot: 1, rev: i, data: { i } })).b.rev, i + 1);
-  assert.equal((await a.go('POST', '/api/ban-luu', { slot: 1, rev: 4, data: {} })).st, 409); assert.equal((await a.go('GET', '/api/ban-luu')).b[0].data.i, 12); assert.equal(s.db.prepare('SELECT COUNT(*) c FROM saves').get().c, 10);
+  const s = await boot(); t.after(s.close); const a = await s.nguoi('a'); for (let i = 0; i < 13; i++) assert.equal((await a.go('POST', '/api/ban-luu', { slot: 1, rev: i, data: { slot: 1, race: 'lam', i } })).b.rev, i + 1);
+  assert.equal((await a.go('POST', '/api/ban-luu', { slot: 1, rev: 4, data: { slot: 1, race: 'lam' } })).st, 409); assert.equal((await a.go('GET', '/api/ban-luu')).b[0].data.i, 12); assert.equal(s.db.prepare('SELECT COUNT(*) c FROM saves').get().c, 10);
+});
+const LUU = (slot, o = {}) => ({ v: 1, slot, race: 'xich', name: 'Khoai', sm: 10, q: 2, ...o });
+test('bản lưu: hồ sơ thử của Codex không lên được máy chủ', async t => {
+  const s = await boot(); t.after(s.close); const a = await s.nguoi('a'), put = d => a.go('POST', '/api/ban-luu', { slot: 0, rev: 0, data: d });
+  for (const d of [LUU('forgePilot2', { forgeBeatV1: 5 }), LUU(0, { thu: 1 }), LUU(1), LUU(undefined)]) { const r = await put(d); assert.equal(r.st, 422); assert.equal(r.b.error, 'ban_thu'); }
+  assert.equal((await a.go('POST', '/api/ban-luu', { slot: 'forgePilot2', rev: 0, data: LUU('forgePilot2') })).st, 400); assert.equal((await put(LUU(0, { race: 'la' }))).st, 400);
+  for (const v of ['abc', 99, -1, 1.5, null]) assert.equal((await put(LUU(0, { forgeBeatV1: v }))).st, 400); assert.equal(s.db.prepare('SELECT COUNT(*) c FROM saves').get().c, 0); assert.equal((await put(LUU(0, { forgeBeatV1: 4 }))).b.rev, 1);
+});
+test('bản lưu: hai máy xung đột, gửi lại, khôi phục', async t => {
+  const s = await boot(); t.after(s.close); const a = await s.nguoi('a'), b = await s.nguoi('b'), put = (rev, o) => a.go('POST', '/api/ban-luu', { slot: 0, rev, data: LUU(0, o) });
+  assert.equal((await put(0, { sm: 100 })).b.rev, 1); assert.equal((await put(1, { sm: 200 })).b.rev, 2);
+  const x = await put(1, { sm: 150 }); assert.equal(x.st, 409); assert.deepEqual([x.b.server.rev, x.b.server.sm, x.b.server.name], [2, 200, 'Khoai']); assert.equal((await a.go('GET', '/api/ban-luu')).b[0].data.sm, 200);
+  const again = await put(1, { sm: 200 }); assert.deepEqual([again.st, again.b.rev, again.b.again], [200, 2, true]); assert.equal((await put(9, {})).st, 409);
+  const both = await Promise.all([put(2, { sm: 301 }), put(2, { sm: 302 })]); assert.deepEqual(both.map(r => r.st).sort(), [200, 409]);
+  const h = (await a.go('GET', '/api/ban-luu/lich-su?slot=0')).b; assert.deepEqual(h.map(r => r.rev), [3, 2, 1]); assert.equal(h[2].sm, 100);
+  const k = await a.go('POST', '/api/ban-luu/khoi-phuc', { slot: 0, rev: 3, from: 1 }); assert.deepEqual([k.b.rev, k.b.data.sm], [4, 100]); assert.equal((await a.go('GET', '/api/ban-luu/lich-su?slot=0')).b.length, 4);
+  assert.equal((await a.go('POST', '/api/ban-luu/khoi-phuc', { slot: 0, rev: 2, from: 1 })).st, 409); assert.equal((await a.go('POST', '/api/ban-luu/khoi-phuc', { slot: 0, rev: 4, from: 77 })).st, 404);
+  assert.equal((await b.go('GET', '/api/ban-luu/lich-su?slot=0')).b.length, 0); assert.equal((await b.go('POST', '/api/ban-luu/khoi-phuc', { slot: 0, rev: 0, from: 1 })).st, 404);
 });
 test('dữ liệu cá nhân: tải về, xóa', async t => {
   const s = await boot(); t.after(s.close); const a = await s.nguoi('a'); eco.move(s.db, a.id, 'vang', 5, 'thu', null, 'thu'); assert.equal((await a.go('GET', '/api/du-lieu-cua-toi')).b.tai_khoan.email, 'a@vidu.test');

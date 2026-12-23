@@ -38,7 +38,7 @@ Mất `ADMIN_ENC_KEY` thì mọi nhân sự phải gắn lại mã. Mất `HASH_
 
 ## Kiểm thử
 
-`npm test`: 17 bài, gồm ma trận quyền của 5 vai trò, chống gửi lặp, chữ ký thanh toán, sửa trộm nhật ký, sao lưu và khôi phục.
+`npm test`: 19 bài, gồm bản lưu và xung đột giữa hai máy, ma trận quyền của 5 vai trò, chống gửi lặp, chữ ký thanh toán, sửa trộm nhật ký, sao lưu và khôi phục.
 
 ## Chưa có
 

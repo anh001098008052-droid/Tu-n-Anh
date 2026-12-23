@@ -148,6 +148,9 @@ body:has(#beat:not([hidden])) #track,body:has(#beat:not([hidden])) #buffs{displa
 #beat[data-phase="counter"]{background:#074b48;color:white!important;border-color:#85ffe6}
 #beat[data-phase]::after{content:"";display:block;height:3px;margin-top:4px;border-radius:3px;background:linear-gradient(90deg,currentColor var(--fill),#ffffff29 0)}
 #beat:not([data-phase])::after{content:attr(title);display:block;font:500 10px/16px system-ui;color:#ffe2b5;padding-bottom:5px;background:radial-gradient(circle at var(--pos) 50%,#fff 2px,transparent 3px) bottom/100% 5px no-repeat,linear-gradient(90deg,#ffc878 var(--pos),#78adbf66 0) center bottom 1px/100% 2px no-repeat}
+#beat[data-seal]{border-left:5px solid var(--seal)}
+#beat[data-seal]::before{color:var(--seal)}
+#hud #face[data-seal]{border-color:var(--seal);box-shadow:0 0 0 2px #091521,0 0 0 4px var(--seal)}
 #beat:active{transform:scale(.97)}
 #hud .bars{background:#071828b8;border:0;box-shadow:none}
 #hud #stick{opacity:.65}
@@ -259,6 +262,20 @@ btn.onclick=()=>{
 }
 const seals=['Hổ Phách','Băng Lam','Tử Tinh'], hues=['#ffb459','#75edff','#cd96ff']
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+// Sparse windblown ash in world coordinates. Reuse the particle pool.
+let ashTime=0
+function forgeWind(dt){
+ if(reduce.matches||stage===3||UI.pause)return
+ ashTime-=dt
+ if(ashTime>0)return
+ ashTime=.16
+ const t=G.time,wind=Math.sin(t*.65),x=P1.x+Math.sin(t*12.7)*285
+ const hot=Math.sin(t*9)>0
+ part(x,gnd(x)+18+38*(1+Math.sin(t*4)),{
+  vx:.6+wind*1.7,vy:hot?1.7:.65,life:1.45,size:hot?.12:.08,
+  c:hot?'#ffb950':'#ffe1c5',k:1.3,z:.25,sway:1
+ })
+}
 const oldUpdate=update
 let waiting=[],arenaEpoch
 function isolateDuel(){
@@ -286,7 +303,13 @@ update=function(dt){
  if(P&&P1)isolateDuel()
  oldUpdate(dt)
  let active=P?.slot===slot&&W.map.id==='xich3'&&!UI.modal&&!P1.dead
+ const shade=active&&stage===5&&P.forgeSeal===1?hues[P.forgeHue||0]:''
+ for(const el of [btn,$('face')]){
+  if(shade&&el.dataset.seal!==shade){el.dataset.seal=shade;el.style.setProperty('--seal',shade)}
+  else if(!shade&&el.dataset.seal){delete el.dataset.seal;el.style.removeProperty('--seal')}
+ }
  btn.hidden=!active;if(!active)return
+ forgeWind(dt)
  if(pending&&(retry-=dt)<=0)persist()
  if(stage===3&&!foes.some(f=>f.forge&&!f.dead))spawnBoss('golem',1630,2)
  clock=(clock+dt)%3.8

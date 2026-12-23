@@ -309,7 +309,7 @@ function upPet(dt) {
       if(pet!==p||p.dead||P1.dead||P.pet?.mode!=='danh'||!alive(t)||!foes.includes(t))return;
       if(t.forge&&t.open<=0)return;
       const color=heavy?'#ffca58':'#8fe6ff';
-      if(heavy){say(p.x,p.y+78,'Phá Sơn Quyền',color,1);E.wave(t.x,t.y+18,color,64,.32)}
+      if(heavy){say(p.x,p.y+78,(P.slot==='forgePilot2'&&({soi:'Nanh trăng',bup:'Sen dưỡng khí',sam:'Sét chuyền'})[P.pet.pupil])||'Phá Sơn Quyền',color,1);E.wave(t.x,t.y+18,color,64,.32)}
       t.hitBy='pet';hitFoe(t,st.dmg*(heavy?2:1),{pet:1,c:color,kb:30});
     }); } else if (P.pet.sm > 40000 && Math.abs(t.x - p.x) < 320) { p.cd = 1.4; p.atk = 0; const a = Math.atan2(t.y + t.h / 2 - p.y - 30, t.x - p.x); shoot({ pet: 1, x: p.x, y: p.y + 30, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, r: 7, dmg: st.dmg * 1.5, pierce: 1, life: 1, c: '#8fe6ff' }); } }
   p.m.dir = p.dir; p.m.pose({ state: p.y > g + 14 ? 'fly' : Math.abs(p.vx) > 40 ? 'run' : 'idle', t: p.t, atk: p.atk, combo: p.combo, sp: p.vx }, dt); p.m.root.position.set(p.x * S, p.y * S, -.55);

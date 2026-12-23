@@ -1,3 +1,6 @@
+## 24/12 — Tinh linh và Đệ tử
+Tách 4 chiêu riêng khỏi loài cũ. Đệ tử chiến đấu cận chiến mỗi đòn thứ 4 x2. Node mô phỏng 4 mục tiêu, 3 nhát, hồi KI 50→80, máu đệ tử 10→40, chuỗi 10/10/10/20 và lõi đóng chặn đòn. check.cjs, test.cjs và cú pháp đạt. Không thêm ảnh ngoài. Chưa đo cân bằng, chạm, FPS, hiệu ứng và thời gian thực. Khi kết hợp cần giữ logic pet trong game.js.
+
 ## 24/12 — Thú cưỡi thử
 Túi đồ > Thú cưỡi, bốn dạng cuối linh thú dùng chung hình, tốc độ +15%, miễn phí trong forgePilot2. Mô phỏng Node đổi cả bốn, hạ cánh, rời cảnh và trả về nhánh cũ đạt. Cần kiểm tra tiếp xúc chân, hướng quay và chạm thực tế. Chưa cài plugin ngoài.
 

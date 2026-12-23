@@ -7,10 +7,10 @@ const SPIRITS = {
   set: { n: 'Lôi Tước', e: ['Sét Con', 'Lôi Tước', 'Lôi Phượng'], c: ['#fff6a0', '#ffd02e', '#e8931c', '#6b3a10', '#fffbe0', '#8a4af0'], ps: 'crit', at: 'thiet2', sk: 'Thiên Lôi', cd: 15, d: 'Giáng sét xuống 5 quái gần nhất, làm choáng.' },
   bang: { n: 'Băng Cú', e: ['Tuyết Mi', 'Băng Cú', 'Tuyết Nguyệt Cú'], c: ['#ffffff', '#bfe6fb', '#7fb0e8', '#2c4a86', '#ffffff', '#2f9ae8'], ps: 'gold', at: 'bang2', sk: 'Đóng Băng', cd: 18, d: 'Đóng băng mọi quái xung quanh trong 2,5 giây.' },
   sao: { n: 'Tinh Miêu', e: ['Sao Đêm', 'Tinh Miêu', 'Ngân Hà Miêu'], c: ['#d9b8ff', '#8a5ae0', '#5230a8', '#251252', '#f2e6ff', '#ffd23f'], ps: 'exp', at: 'hu2', sk: 'Mưa Sao Băng', cd: 17, d: 'Sao băng quét ngang màn, đánh mọi quái phía trước.' },
-  lanDo:{n:'Kỳ Lân Đồng',e:['Đốm Đồng','Kỳ Lân Đồng','Kim Lân Nhật Thực'],c:['#fff5aa','#ff7144','#ad1857','#481438','#ffe5bc','#ffe83b'],ps:'dmg',at:'xich3',sk:'Hỏa Ấn',cd:16,d:'Gọi sáu quả cầu lửa.',art:'lua'},
-  diepNgoc:{n:'Ngọc Điệp',e:['Cánh Sương','Ngọc Điệp','Điệp Hậu Lưu Ly'],c:['#c7ffff','#25dfde','#4251cf','#19245e','#e7ffff','#ffd060'],ps:'ki',at:'lam3',sk:'Kén Lưu Ly',cd:20,d:'Hồi 25% KI và tạo khiên.',art:'nuoc'},
-  huouSen:{n:'Hươu Liên Hoa',e:['Nụ Sen','Hươu Liên Hoa','Lộc Thần Xuân Vũ'],c:['#fff8cd','#ff95bb','#bd438e','#642852','#fff8ed','#11ac8f'],ps:'hp',at:'luc3',sk:'Mưa Hoa',cd:18,d:'Hồi 18% máu cho bạn và trị thương cho đệ tử.',art:'la'},
-  thoTrang:{n:'Thỏ Nguyệt',e:['Bông Trăng','Thỏ Nguyệt','Ngọc Thố Thiên Hà'],c:['#ffffff','#bea8ff','#6743b6','#332463','#fffaff','#43edff'],ps:'exp',at:'bang3',sk:'Vũ Tinh',cd:17,d:'Gọi chín sao băng xuyên địch.',art:'sao'},
+  lanDo:{n:'Kỳ Lân Đồng',e:['Đốm Đồng','Kỳ Lân Đồng','Kim Lân Nhật Thực'],c:['#fff5aa','#ff7144','#ad1857','#481438','#ffe5bc','#ffe83b'],ps:'dmg',at:'xich3',sk:'Hỏa Ấn',cd:16,d:'Nổ ấn lửa quanh mục tiêu, trúng tối đa 4 địch trong bán kính 110.',art:'lua'},
+  diepNgoc:{n:'Ngọc Điệp',e:['Cánh Sương','Ngọc Điệp','Điệp Hậu Lưu Ly'],c:['#c7ffff','#25dfde','#4251cf','#19245e','#e7ffff','#ffd060'],ps:'ki',at:'lam3',sk:'Kén Lưu Ly',cd:20,d:'Khi KI còn tối đa 60%, hồi 30% KI và bắn tia ngọc.',art:'nuoc'},
+  huouSen:{n:'Hươu Liên Hoa',e:['Nụ Sen','Hươu Liên Hoa','Lộc Thần Xuân Vũ'],c:['#fff8cd','#ff95bb','#bd438e','#642852','#fff8ed','#11ac8f'],ps:'hp',at:'luc3',sk:'Mưa Hoa',cd:18,d:'Khi bạn hoặc đệ tử còn tối đa 60% máu, hồi 15% cho bạn và 30% cho đệ tử.',art:'la'},
+  thoTrang:{n:'Thỏ Nguyệt',e:['Bông Trăng','Thỏ Nguyệt','Ngọc Thố Thiên Hà'],c:['#ffffff','#bea8ff','#6743b6','#332463','#fffaff','#43edff'],ps:'exp',at:'bang3',sk:'Vũ Tinh',cd:17,d:'Tung ba nhát trăng liên tiếp vào một mục tiêu.',art:'sao'},
 };
 const TL_EVO = [0, 15, 35], TL_MAX = 60;
 
@@ -135,8 +135,18 @@ function upSpirit(dt) {
 }
 /* tuyệt kỹ: tự tung khi có lợi */
 function spSkill(q, t) {
-  const R = SPIRITS[P.tl.on], id = R.art || P.tl.on, C = R.c, c = P1, pow = ST.dmg * tlHit(q); if (id === 'la' && c.hp > ST.hp * .7) return false; if (id === 'nuoc' && c.ki > ST.ki * .7 && c.hp > ST.hp * .75) return false; if (id === 'bang' && Math.abs(t.x - c.x) > 230) return false;
+  const R = SPIRITS[P.tl.on], id = P.tl.on, C = R.c, c = P1, pow = ST.dmg * tlHit(q); if (id === 'la' && c.hp > ST.hp * .7) return false; if (id === 'nuoc' && c.ki > ST.ki * .7 && c.hp > ST.hp * .75) return false; if (id === 'bang' && Math.abs(t.x - c.x) > 230) return false;
+  if(id==='diepNgoc' && c.ki>ST.ki*.6)return false;
+  if(id==='huouSen' && c.hp>ST.hp*.6 && (!pet||pet.dead||pet.hp>petStat().hp*.6))return false;
   say(spr.x, spr.y + 34, R.sk, C[0], 1); E.circle(spr.x, spr.y, C[1], 52, .7); E.flash(spr.x, spr.y, C[1], 90, .3); spr.joy = 1; sfx('up'); const L = foes.filter(f => !f.dead && Math.abs(f.x - c.x) < 330).sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x));
+  const strike=(f,m)=>{if(!alive(f))return;E.flash(f.x,f.y+f.h/2,C[0],40,.2);hitFoe(f,pow*m,{pet:1,c:C[1],kb:0})};
+  if(id==='lanDo'){
+    E.wave(t.x,t.y+15,C[1],110,.45);
+    [t,...L.filter(f=>f!==t&&Math.hypot(f.x-t.x,f.y-t.y)<=110)].slice(0,4).forEach(f=>strike(f,1.65));
+  }
+  if(id==='diepNgoc'){c.ki=Math.min(ST.ki,c.ki+ST.ki*.3);E.wave(c.x,c.y+30,C[1],68,.35);strike(t,1.4)}
+  if(id==='huouSen'){heal(ST.hp*.15);E.levelUp(c,C[1]);if(pet&&!pet.dead){const max=petStat().hp;pet.hp=Math.min(max,pet.hp+max*.3);E.levelUp(pet,C[1])}}
+  if(id==='thoTrang'){const source=spr;for(let i=0;i<3;i++)after(.05+i*.18,()=>{if(source===spr&&P1===c&&!c.dead&&alive(t)&&foes.includes(t))strike(t,1.25)})}
   if (id === 'lua') for (let i = 0; i < 6; i++) after(.2 + i * .13, () => { const f = pick(L.filter(alive)) || { x: c.x + c.dir * rnd(60, 220), y: gnd(c.x), h: 30 }, X = f.x + rnd(-24, 24); shoot({ pet: 1, x: X - 90, y: f.y + 330, vx: 250, vy: -900, r: 10, dmg: pow * .9, pierce: 3, life: .6, c: '#ff8a3c', fire: 1 }); });
   if (id === 'nuoc') { c.ki = Math.min(ST.ki, c.ki + ST.ki * .25); c.shL = 1; c.shC = C[1]; if (!(c.shield > 0)) { c.shield = 4; const m = new T3.Mesh(gBall, energyMat(C[1], 10, 1.8)); m.scale.setScalar(48 * S); fx(m, 4, (k, f) => { if (c.shield <= 0) f.t = 99; m.position.set(c.x * S, (c.y + 34) * S, 0); m.rotation.y = G.time * .5; m.material.uniforms.a.value = Math.min(1, (1 - k) * 6) * .7; }); } E.wave(c.x, c.y + 34, C[1], 90, .4); say(c.x, c.y + 96, '+25% KI', '#8fe6ff'); }
   if (id === 'la') { heal(ST.hp * .18); if (pet && !pet.dead) pet.hp = Math.min(petStat().hp, pet.hp + petStat().hp * .4); E.levelUp(c, C[1]); sfx('heal'); }

@@ -303,7 +303,15 @@ function upPet(dt) {
   const p = pet, st = petStat(); p.t += dt; p.cd -= dt; p.atk = Math.min(1, p.atk + dt * 3.2); p.regen = (p.regen || 0) - dt; if (p.dead) { p.dead -= dt; if (p.dead <= 0) { p.dead = 0; p.hp = st.hp; E.levelUp(p, '#8fe6ff'); } p.m.pose({ state: 'dead', t: p.t, atk: 1, sp: 0 }, dt); p.m.root.position.set(p.x * S, gnd(p.x) * S, -.5); return; }
   if (p.regen < 0) p.hp = Math.min(st.hp, p.hp + st.hp * .06 * dt); let t = P.pet.mode === 'danh' && !UI.modal ? alive(p.tg) && Math.abs(p.tg.x - P1.x) < 460 ? p.tg : alive(P1.target) && Math.abs(P1.target.x - P1.x) < 400 ? P1.target : nearest(320, p) : null; p.tg = t; let gx = P1.x - P1.dir * 58, gy = P1.y; if (t) { gx = t.x - Math.sign(t.x - p.x) * (t.r + 26); gy = t.fly ? t.y : Math.max(t.y, gnd(gx)); }
   const dx = gx - p.x; if (Math.abs(P1.x - p.x) > 700) { p.x = P1.x - 50; p.y = P1.y; } p.vx += ((Math.abs(dx) > 14 ? Math.sign(dx) * Math.min(300, Math.abs(dx) * 4) : 0) - p.vx) * Math.min(1, dt * 9); p.x += p.vx * dt; const g = gnd(p.x); p.y += (Math.max(g, gy) - p.y) * Math.min(1, dt * 6); if (p.y < g) p.y = g; if (Math.abs(p.vx) > 30) p.dir = Math.sign(p.vx); else p.dir = t ? Math.sign(t.x - p.x) || 1 : P1.dir;
-  if (t && p.cd <= 0) { if (Math.abs(t.x - p.x) < t.r + 52 && Math.abs(t.y - p.y) < 80) { p.cd = .75; p.atk = 0; p.combo++; after(.1, () => { if (alive(t)) { t.hitBy = 'pet'; hitFoe(t, st.dmg, { pet: 1, c: '#8fe6ff', kb: 30 }); } }); } else if (P.pet.sm > 40000 && Math.abs(t.x - p.x) < 320) { p.cd = 1.4; p.atk = 0; const a = Math.atan2(t.y + t.h / 2 - p.y - 30, t.x - p.x); shoot({ pet: 1, x: p.x, y: p.y + 30, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, r: 7, dmg: st.dmg * 1.5, pierce: 1, life: 1, c: '#8fe6ff' }); } }
+  if (t && p.cd <= 0) { if (Math.abs(t.x - p.x) < t.r + 52 && Math.abs(t.y - p.y) < 80) { p.cd = .75; p.atk = 0; p.combo++;
+    const heavy=p.combo%4===0;
+    after(.1,()=>{
+      if(pet!==p||p.dead||P1.dead||P.pet?.mode!=='danh'||!alive(t)||!foes.includes(t))return;
+      if(t.forge&&t.open<=0)return;
+      const color=heavy?'#ffca58':'#8fe6ff';
+      if(heavy){say(p.x,p.y+78,'Phá Sơn Quyền',color,1);E.wave(t.x,t.y+18,color,64,.32)}
+      t.hitBy='pet';hitFoe(t,st.dmg*(heavy?2:1),{pet:1,c:color,kb:30});
+    }); } else if (P.pet.sm > 40000 && Math.abs(t.x - p.x) < 320) { p.cd = 1.4; p.atk = 0; const a = Math.atan2(t.y + t.h / 2 - p.y - 30, t.x - p.x); shoot({ pet: 1, x: p.x, y: p.y + 30, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, r: 7, dmg: st.dmg * 1.5, pierce: 1, life: 1, c: '#8fe6ff' }); } }
   p.m.dir = p.dir; p.m.pose({ state: p.y > g + 14 ? 'fly' : Math.abs(p.vx) > 40 ? 'run' : 'idle', t: p.t, atk: p.atk, combo: p.combo, sp: p.vx }, dt); p.m.root.position.set(p.x * S, p.y * S, -.55);
 }
 function upShots(dt) {

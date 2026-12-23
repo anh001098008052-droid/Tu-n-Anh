@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), path = require('path'), G = process.env.GAME || path.join(__dirname, '../../game');
 (async () => {
   setTimeout(() => { console.log('QUÁ GIỜ'); process.exit(1); }, 85000); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 320, height: 200 } }), er = []; p.on('pageerror', e => er.push(e.message));
-  await p.goto('file://' + path.resolve(G) + '/index.html'); await p.waitForFunction(() => typeof titleScene !== 'undefined' && titleScene, null, { timeout: 50000 });
+  await p.goto('file://' + path.resolve(G) + '/index.html'); await p.waitForFunction(() => typeof titleScene !== 'undefined' && (titleScene || typeof P !== 'undefined' && P && P1), null, { timeout: 50000 });
   const R = await p.evaluate(() => {
     OPT.q = 0; OPT.stop = 0; window.requestAnimationFrame = () => 0; UI.daily = () => { }; UI.dead = () => { }; const o = [], ok = (n, v, x = '') => o.push([n, !!v, x]), s = newSave('lam', 'Đo', 2); s.cn.p0 = 1; s.q = 20; startGame(s); UI.modal = null; enterMap('lam1'); UI.modal = null; P.auto = false;
     const nha = () => { for (const k in keys) keys[k] = 0; }, don = () => { foes.slice().forEach(f => f.m.dispose()); foes.length = 0; shots.slice().forEach(q => q.f.mesh.removeFromParent()); shots.length = 0; }, loai = {}; for (const k in MOBS) loai[MOBS[k][1]] ??= k;

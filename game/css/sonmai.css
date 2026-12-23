@@ -114,3 +114,17 @@ body.saomo #hud,body.saomo #ov,body.saomo #beat,body.saomo #toasts,body.saomo #r
 @media(max-width:760px),(max-height:480px){.uyl{grid-template-columns:minmax(0,1fr)}}
 /* ô trang bị trống: cùng màu sơn mài, không ngả xanh */
 .smai .gi.emp{border-color:#6b4a2c;background:radial-gradient(circle at 50% 40%,#2c1712,#150a09 80%);box-shadow:0 0 0 2px #0f0708,inset 0 0 0 1px #0006}.smai .gi.emp img{filter:sepia(1) saturate(.7) brightness(.75);opacity:.55}.smai .gi.emp.sel{border-color:var(--vl)}
+
+/* Thú cưỡi, tinh linh VIP */
+.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:12px}
+.thc{--c:#d8b27a;position:relative;display:flex;flex-direction:column;padding:8px 12px 12px;border-radius:4px;border:1px solid var(--soi2,#d2a26444);background:radial-gradient(ellipse 70% 46% at 50% 26%,color-mix(in srgb,var(--c) 34%,transparent),transparent),#1d0d0f}
+.thc.vip,.tlg button.vip,.tld.vip{border:1px solid #e9c46a;box-shadow:inset 0 0 0 3px #1d0d0f,inset 0 0 0 4px #e9c46a66}
+.thc.on{outline:2px solid #7dffea}
+.thc .tha{height:150px;display:grid;place-items:center}.thc .tha img{max-width:100%;height:150px;object-fit:contain}
+.thc img:not([src]),.tlg img:not([src]),.tle img:not([src]){visibility:hidden}
+.thc>em{position:absolute;top:8px;left:8px;padding:2px 9px;background:#e9c46a;color:#2a0f10;font:800 13px/1.35 var(--f);border-radius:2px;z-index:1}
+.thc b{font-size:18px;line-height:1.25;color:#fff}.thc p{margin:4px 0 0;font-size:14px;line-height:1.42;color:#f0dfc8;flex:1}.thc u{text-decoration:none;color:#9df0c0;font-weight:700}.thc strong{color:#ffd98a}
+.thc .bts{margin-top:10px}.thc .bt{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}.thc .bt img{width:22px;height:22px}
+.tlg.tlv{grid-template-columns:repeat(4,minmax(0,1fr))}.tlg.tlv img{width:104px;height:104px}.tld.vip .tle img{width:150px;height:150px}.tld+h3{margin-top:14px}
+@media(max-width:760px){.thg{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.thc .tha,.thc .tha img{height:112px}.tlg.tlv{grid-template-columns:repeat(2,minmax(0,1fr))}.tlg.tlv img{width:88px;height:88px}.tld .tle img,.tld.vip .tle img{width:100%;height:auto;max-width:96px;aspect-ratio:1}.tle i small{font-size:12px}}
+@media(max-height:480px){.tlg.tlv{grid-template-columns:repeat(4,minmax(0,1fr))}.tlg.tlv img{width:76px;height:76px}}

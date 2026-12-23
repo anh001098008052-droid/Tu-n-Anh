@@ -10,7 +10,7 @@ Tệp này không kết luận ảnh nào vi phạm. Nó chỉ ghi ảnh nào **
 |---|---|---|---|---|
 | `b_n6` | Phông cảnh lò | 2560×1563 | Ảnh mẫu | **Vẽ mới** |
 | `bl_n6`, `bm_n6`, `t_n6` | Lớp giữa, mặt nạ, ảnh nhỏ, đều tách từ `b_n6` | 1920×1172, 960×586, 420×197 | Ảnh mẫu | Tạo lại từ phông mới |
-| `g_be` | Mặt đất bê tông | 1080×300 | Ảnh mẫu | **Vẽ mới**, hai mép nối liền |
+| `g_be` | Mặt đất bê tông | 1080×300 | Ảnh mẫu | **Vẽ mới**. Game lật gương để nối, tránh vật nổi bật sát hai mép |
 | `p_da` | Bục đá nổi, đổi màu cho cảnh lò | 554×316, nền trong | Ảnh mẫu | **Vẽ mới** |
 
 Phông `n6` còn dùng cho Phế Tích và Nhà Máy, `p_da` dùng cho nhiều bản đồ. Thay một lần được cả nhóm.
@@ -46,6 +46,8 @@ Gồm chiêu 0 đến 7 của ba tộc và bốn nút tự đánh, né, nhảy, 
 Không vẽ mới bằng cách đưa ảnh mẫu cho AI "vẽ lại giống vậy". Bản đó vẫn phụ thuộc ảnh gốc.
 
 ## Thứ tự đề xuất
+
+Codex phụ trách toàn bộ phần vẽ. Yêu cầu kỹ thuật và công cụ lắp ảnh: `YEU_CAU_ANH.md`.
 
 1. 28 icon, bằng mã.
 2. `b_n6` và ba lớp tách từ nó, `g_be`, `p_da`.

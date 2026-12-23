@@ -7,7 +7,7 @@ const SXD = {
   root(x, c) { x.lineCap = x.lineJoin = 'round'; const p = new Path2D('M96 256C70 200 160 180 128 128C104 88 162 74 136 14'), q = new Path2D('M170 256C200 206 104 186 146 130C172 92 118 66 150 20'); for (const [s, w] of [['#1d2c14', 34], ['#6b4a2a', 22], [c, 7]]) { x.strokeStyle = s; x.lineWidth = w; x.stroke(p); x.stroke(q); } x.fillStyle = c; x.strokeStyle = '#1d2c14'; x.lineWidth = 5; for (const [a, b, r] of [[84, 196, -2.2], [186, 178, .8], [96, 108, -2], [184, 92, .6], [116, 40, -2.2], [174, 44, .7]]) { x.save(); x.translate(a, b); x.rotate(r); x.beginPath(); x.moveTo(-9, 0); x.lineTo(26, 0); x.lineTo(-9, 15); x.closePath(); x.stroke(); x.fill(); x.restore(); } },
   rock(x, c) { x.translate(128, 128); const p = new Path2D('M-30-108L40-104L92-60L110 12L72 82L10 112L-62 90L-108 28L-92-54Z'), g = x.createRadialGradient(-30, -40, 10, 0, 0, 120); g.addColorStop(0, '#a8705a'); g.addColorStop(.6, '#5a3040'); g.addColorStop(1, '#2a1424'); x.lineJoin = x.lineCap = 'round'; x.lineWidth = 14; x.strokeStyle = '#180a14'; x.stroke(p); x.fillStyle = g; x.fill(p); for (const [w, s] of [[15, c], [6, '#fff6c0']]) { x.lineWidth = w; x.strokeStyle = s; x.stroke(new Path2D('M-70-40L-20-10L6-62M-20-10L-34 50L16 84M-34 50L-82 44M34 10L78-22M34 10L50 58M34 10L-20-10')); } },
 };
-const sxCv = (n, c) => { const v = cvOf(256, 256); SXD[n](v.getContext('2d'), c); return v; };
+let sxCv = (n, c) => { const v = cvOf(256, 256); SXD[n](v.getContext('2d'), c); return v; };
 const sxM = (n, c, w, h = w) => { const t = texOf('sx' + n + c, () => sxCv(n, c)); t.ref = (t.ref || 0) + 1; const m = new T3.Mesh(gQuad, paintMat(t)); m.scale.set(w / 2 * S, h / 2 * S, 1); m.renderOrder = 6; m.frustumCulled = false; return m; };
 const near = (x, r) => foes.filter(f => !f.dead && Math.abs(f.x - x) < r + f.r);
 
@@ -86,8 +86,8 @@ function sxIcon(race, i) {
   return icCache[key] = v.toDataURL();
 }
 
-/* ---------- Bố trí: 2 bộ, mỗi bộ 5 ô. Đánh thường và Thăng Hoa có nút riêng ---------- */
-const BO0 = [[1, 2, 5, 3, 6], [7, 8, 9, 10, 11]];
-const boFix = b => { const f = Array.isArray(b) ? b.flat().map(Number) : []; return f.length === 10 && new Set(f).size === 10 && f.every(i => i > 0 && i < 12 && i !== 4) ? [f.slice(0, 5), f.slice(5)] : BO0.map(a => a.slice()); };
-const boSlot = i => { for (let a = 0; a < 2; a++) { const j = P.bo[a].indexOf(i); if (j >= 0) return [a, j]; } return null; };
-function swapBo() { if (!P || UI.modal) return; P.bs = P.bs ? 0 : 1; sfx('ui'); UI.skills(); const e = $('skills'); e.classList.remove('flip'); void e.offsetWidth; e.classList.add('flip'); }
+/* ---------- Bố trí: 3 bộ, mỗi bộ 5 ô. Đánh thường và Thăng Hoa có nút riêng ---------- */
+const BO0 = [[1, 2, 5, 3, 6], [7, 8, 9, 10, 11], [12, 18, 22, 26, 30]];
+const boFix = b => { const f = Array.isArray(b) ? b.flat().map(Number) : []; if (f.length === 10) f.push(...BO0[2]); return f.length === 15 && new Set(f).size === 15 && f.every(i => i > 0 && i < 32 && i !== 4) ? [f.slice(0, 5), f.slice(5, 10), f.slice(10)] : BO0.map(a => a.slice()); };
+const boSlot = i => { for (let a = 0; a < 3; a++) { const j = P.bo[a].indexOf(i); if (j >= 0) return [a, j]; } return null; };
+function swapBo() { if (!P || UI.modal) return; P.bs = (P.bs + 1) % 3; if (!P.bo[P.bs].some(i => P.sk[i])) P.bs = 0; sfx('ui'); UI.skills(); const e = $('skills'); e.classList.remove('flip'); void e.offsetWidth; e.classList.add('flip'); }

@@ -4,6 +4,7 @@ const LPAL = {
   loi: { c: '#2c2f4e', b: '#7d83ad', m: '#5d49c8', h: '#e6dcff', g: '#8f7bff', e: '#ffe66a' },
   loi5: { c: '#23233c', b: '#d8a94e', m: '#7a3fe0', h: '#ffd86a', g: '#b08bff', e: '#ff6a5a' },
   ngoc: { c: '#1fa593', b: '#d8fff0', m: '#7dffd8', h: '#fff2c0', g: '#7dffd8', e: '#ffffff' },
+  thuy: { c: '#2f8fe0', b: '#e4fbff', m: '#8fe0ff', h: '#ffffff', g: '#7fd8ff', e: '#fff6a0' },
   kim: { c: '#f0b04a', b: '#fff3cc', m: '#ff9ad0', h: '#ffffff', g: '#ffe08a', e: '#ff5ab0' },
 };
 function longCv(k, w) {

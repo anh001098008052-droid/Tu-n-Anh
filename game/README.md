@@ -81,3 +81,13 @@ Trước khi phát hành thương mại, chủ dự án cần chắc mình có q
 Cấp cường hóa nằm ở **ô**, không nằm ở món. Bản lưu cũ được chép sang khóa `thattinh.saoluu.<ô lưu>.truoc30` trước khi chuyển. Mỗi ô nhận cấp cao nhất từng có, đá của các món còn lại được trả về. Trường `plus` trên từng món vẫn giữ nguyên.
 
 Boss mẫu: ở Đồng Cỏ Lam, tới Trụ Đá Cổ giữa bản đồ và bấm E. Đòn chớp vàng thì bấm J đúng lúc để đỡ, đòn báo đỏ thì lướt né.
+
+## Bản cập nhật 6: nhân vật sống hơn, 10 hệ, 32 chiêu mỗi tộc
+
+- **Dáng người** (`js/rig.js`, `js/weapon.js`, `js/hero2.js`): đòn đánh không còn giật về thế cũ, có vung quá đà rồi hãm lại; đứng yên thì thả lỏng, thở, đầu nhìn theo mục tiêu; chạy thì thân nghiêng theo gia tốc. Mỗi tộc có vũ khí và thế đánh riêng.
+- **Tiếng** (`js/voice.js`): giọng hô, cười, đau và tiếng bước chân tổng hợp bằng code, khác nhau theo tộc.
+- **Tính cách** (`js/act.js`): câu nói theo tình huống, tụ lực (giữ xuống + J), vòng biểu cảm (phím Z).
+- **10 hệ** (`js/he.js`): Kim, Mộc, Thủy, Hỏa, Thổ, Lôi, Phong, Băng, Quang, Ám. Mỗi hệ có một trạng thái và một hệ khắc (đòn +25%, bị khắc -15%). 12 phản ứng khi hai hệ gặp nhau trên cùng một quái. Hệ chính cộng 15% và thuần thục cộng 2% mỗi cấp.
+- **20 chiêu hệ** (`js/heart.js`): mỗi hệ hai chiêu, tộc nào cũng học được. Sửa tên, sức mạnh, mức mở khóa ở `HSKN` trong `js/he.js`; sửa hình ở `SXD` trong `js/heart.js`.
+- **Bảng kỹ năng** (`js/heui.js`): ba bộ chiêu, thẻ "10 hệ". Phím Q xoay ba bộ.
+- **Bản lưu cũ**: tự nâng lên, giữ nguyên hai bộ chiêu đã xếp, thêm bộ 3.

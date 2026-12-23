@@ -144,6 +144,9 @@ body:has(#top.opened) #beat{display:none}
 @media(orientation:portrait){body:has(#boss:not([hidden])) #beat{top:158px}}
 body:has(#beat:not([hidden])) #track,body:has(#beat:not([hidden])) #buffs{display:none!important}
 #beat{position:fixed;left:14px;top:calc(108px + env(safe-area-inset-top));z-index:3;background:#081a2ee8;color:#ffe2a1;border:1px solid #dbb66b77;border-radius:12px;padding:9px 13px;font:600 14px/1.45 system-ui;text-align:left;min-height:46px;max-width:65vw}
+#beat[data-phase="warn"]{background:#702322;color:white!important;border-color:#ffbb85}
+#beat[data-phase="counter"]{background:#074b48;color:white!important;border-color:#85ffe6}
+#beat[data-phase]::after{content:"";display:block;height:3px;margin-top:4px;border-radius:3px;background:linear-gradient(90deg,currentColor var(--fill),#ffffff29 0)}
 #beat:active{transform:scale(.97)}
 #hud .bars{background:#071828b8;border:0;box-shadow:none}
 #hud #stick{opacity:.65}
@@ -172,7 +175,8 @@ const spawn=spawnBoss,giant=upGiant,hit=hitFoe
 spawnBoss=function(id,...args){
  if(!pilot()||id!=='golem')return spawn(id,...args)
  if(stage!==3)return
- return foes.find(f=>f.forge&&!f.dead)||spawn(id,1630,2,{forge:true,pulse:0,open:0})
+ const hp=Math.round(ST.dmg*11)
+ return foes.find(f=>f.forge&&!f.dead)||spawn(id,1630,2,{forge:true,pulse:0,open:0,hp,max:hp})
 }
 hitFoe=function(f,...args){
  if(f.forge&&f.open<=0)return
@@ -192,7 +196,7 @@ upGiant=function(f,dt){
    E.boom(f.mark,gnd(f.mark),f.c,95);sfx('boom')
    if(Math.abs(P1.x-f.mark)<95&&P1.y-gnd(P1.x)<40&&!(P1.dodge>0))
     hitMe(Math.max(f.dmg,ST.hp*.22+ST.def),f.dir,{big:1})
-   else f.open=2.4
+   else {f.open=2.4;P1.target=f}
   }
  }
  f.m.dir=f.dir
@@ -211,11 +215,13 @@ killFoe=function(f){let ok=pilot()&&f.forge&&stage===3&&f.id==='golem'&&f.boss&&
 function goal(){return [130,510,1060,foes.find(f=>f.forge&&!f.dead)?.x||1630,P1.x,P1.x][stage]}
 btn.onclick=()=>{
  if(!pilot()||UI.pause||P1.dead)return
+ const target=foes.find(f=>f.forge&&!f.dead)
+ if(stage===3&&target?.pulse>=2)return dodge()
  if(!stage)return advance(1,'Bác Đe: Sáu tiếng rồi im. Tìm dấu búa bên phải!')
  if(stage<4&&Math.abs(goal()-P1.x)>110){toast('Đi theo mũi tên đến gần mục tiêu');return}
  if(stage===1)advance(2,'Một vệt đồng dẫn sâu vào lò…')
  else if(stage===2)advance(3,'Bác Đe: Nhịp thứ bảy nằm trong tim nó!')
- else if(stage===3)useSkill(0)
+ else if(stage===3){if(target)P1.target=target;useSkill(0)}
  else if(stage===4){
  if(clock>=3||tries>=2)advance(5,'Mở ấn Đồng Vọng • Chạm để đổi sắc')
  else{tries++;toast('Đợi nhịp 7 hoặc thử lại')}
@@ -235,6 +241,14 @@ update=function(dt){
  if(stage===5&&(fx-=dt)<0){fx=.16;burst(P1.x+P1.dir*27,P1.y+42,['#ffb459','#75edff','#cd96ff'][P.tint||0],3,2)}
  const boss=foes.find(f=>f.forge&&!f.dead)
  if(stage===3&&boss&&(boss.open||boss.pulse))str=boss.open?'✦ Phản công!':(1+Math.floor(boss.pulse*2))+'/7 • '+(boss.pulse>=2?'NÉ NGAY':'Đợi vòng đỏ')
+ if(stage===3&&boss&&(boss.open||boss.pulse)){
+  const phase=boss.open?'counter':boss.pulse>=2?'warn':'wait'
+  if(btn.dataset.phase!==phase)btn.dataset.phase=phase
+  const left=boss.open?boss.open/2.4:boss.pulse/3
+  btn.style.setProperty('--fill',Math.round(left*100)+'%')
+  if(phase==='warn')str='Chạm né • Shift'
+  if(phase==='counter')str='Đánh • '+boss.open.toFixed(1)+'s'
+ }else if(btn.dataset.phase)delete btn.dataset.phase
  if(pending)str+=' • Chưa lưu'
  if(btn.textContent!==str)btn.textContent=str
  btn.style.color=stage===4&&clock>=3?'#7fffea':'#ffe2a1'

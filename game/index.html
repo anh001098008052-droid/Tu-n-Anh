@@ -614,6 +614,65 @@ UI.draw=function(...args){
 }
 })()
 </script>
+<style>#win .pupils{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin-bottom:14px}
+#win .pupils button{display:grid;align-content:start;justify-items:center;background:radial-gradient(ellipse at 50% 14%,#25465a,#0b1525 72%);color:white;padding:10px;border:1px solid #365063;border-radius:15px;gap:5px}
+#win .pupils img{height:105px;max-width:100%;object-fit:contain}
+#win .pupils span{color:var(--accent)}
+#win .pupils small{font-size:14px;color:#cfdfea}
+#win .pupils [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+@media(prefers-reduced-motion:no-preference){#win .pupils img{animation:rise18 .3s ease-out}}</style>
+<script>
+(()=>{
+ const team=[
+ ['soi','Sói Con','lam','#87eaff','Nanh trăng','Đòn thứ tư ×2'],
+ ['bup','Búp Sen','luc','#ff9cc2','Sen dưỡng khí','Đòn thứ tư ×1 và hồi 3% HP cho bạn'],
+ ['sam','Sấm Nhí','xich','#c6a2ff','Sét chuyền','Đòn thứ tư ×1,3 và lan ×0,7 sang một quái gần']
+ ]
+ const pilot=()=>P?.slot==='forgePilot2'
+ const panel=UI.p_de, strike=hitFoe, look=petLook
+ const active=()=>pilot()&&team.find(a=>a[0]===P.pet?.pupil)
+ petLook=function(){const l=look(),a=active();return a?{...l,top:a[3],belt:'#ffe598'}:l}
+ UI.p_de=function(){
+ if(!pilot())return panel.call(this)
+ const a=active()
+ const cards=team.map(([id,n,r,c,k,d])=>'<button type="button" data-pupil="'+id+'" aria-pressed="'+(a?.[0]===id)+'" style="--accent:'+c+'"><img alt="" src="'+portrait({...RACES[r].look,top:c,belt:'#ffe598'},'trial'+id,1)+'"><strong>'+n+'</strong><span>'+k+'</span><small>'+d+'</small></button>').join('')
+ let html=P.pet?panel.call(this):''
+ if(a)html=html.replace(/^<p>.*?<\/p>/,'<p>'+a[4]+' · '+a[5]+'</p>')
+ return '<h3>Đồng hành · Chọn 1 đệ tử</h3><div class="pupils">'+cards+'</div>'+(P.forgeBench?.home?'<button class="bt" data-pupil="home">Gọi lại đệ tử ban đầu</button>':'')+html
+ }
+ document.addEventListener('click',e=>{
+ const b=e.target.closest('#win [data-pupil]')
+ if(!b||!pilot())return
+ e.stopPropagation()
+ if(P1.dead||P1.fuse>0||pet?.dead)return toast('Đợi hồi sinh hoặc hết hợp thể')
+ const id=b.dataset.pupil,a=team.find(x=>x[0]===id),old=P.pet,bank={...P.forgeBench}
+ if(old)bank[active()?.[0]||'home']=old
+ if(!a&&!(id==='home'&&bank.home))return
+ const next=bank[id]||{pupil:id,name:a[1],race:a[2],sm:2000,mode:'danh'}
+ delete bank[id]
+ const data={...P,pet:next,forgeBench:bank}
+ if(!store.set(SKEY+P.slot,JSON.stringify(data)))return toast('Chưa lưu được, giữ đội cũ')
+ const ratio=pet?pet.hp/petStat().hp:1
+ P.pet=next;P.forgeBench=bank;spawnPet()
+ if(pet)pet.hp=Math.min(pet.hp,petStat().hp*ratio)
+ UI.refresh()
+ },true)
+ hitFoe=function(t,d,o={}){
+ const a=active()
+ if(!a||!o.pet||o.c!=='#ffca58'||!pet||t.dead||t.forge&&t.open<=0)return strike(t,d,o)
+ const before=t.hp,id=a[0],base=d/2
+ const result=strike(t,id==='bup'?base:id==='sam'?base*1.3:d,{...o,c:a[3]})
+ if(t.hp<before&&!P1.dead){
+ if(id==='bup')heal(ST.hp*.03)
+ if(id==='sam'){
+ const f=foes.find(x=>x!==t&&alive(x)&&(!x.forge||x.open>0)&&Math.hypot(x.x-t.x,x.y-t.y)<135)
+ if(f)strike(f,base*.7,{pet:1,c:a[3]})
+ }
+ }
+ return result
+ }
+})()
+</script>
 <style>
 #win .runes{padding:12px;background:#071525;border-radius:12px;margin:10px 0;color:#bcfaff}
 #win .runes div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}

@@ -6,6 +6,8 @@ Chủ dự án yêu cầu quái trâu máu hơn. Sửa trong `js/game.js` (hằn
 - Có mức máu tối thiểu theo sát thương người chơi: 4 lần ở bậc 0, tăng dần tới 16 lần. Boss: 100 lần cộng 12 lần mỗi bậc. Nhờ vậy mặc đủ đồ thần vẫn phải đánh, không hạ bằng một đòn.
 - Quái thường cho thêm 25% tiềm năng và vàng. Sát thương của quái giữ nguyên.
 - **Golem lò rèn của Codex không đổi**: boss nào được truyền sẵn `max` thì giữ nguyên máu. Tháp, Võ Đài, Đấu Thần cũng vậy.
+- Đã gộp thử với `ccfb97f`: nhận giới hạn khuỷu tay `clamp(e, 0, 2.4)` của Codex vào `hero3.js`. `fixSave` hai bên trùng chỗ, bản bên Claude đã gồm phần giữ `forgeRune`.
+- Máu quái chưa bị đánh được tính lại trong `recalc()`, không đổi giữa đòn, để ngọc hút máu của Codex vẫn hồi đúng 4%.
 - Sửa lỗi có sẵn trong `js/act.js`: nhân vật nói trùng câu hai lần liền thì game dừng một nhịp.
 
 ---

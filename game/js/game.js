@@ -113,15 +113,20 @@ const reK = () => 1 + .25 * (P.re || 0);
 function rebirth(race) { P.re++; const n = newSave(race, P.name, P.slot); for (const k of ['sm', 'tn', 'gold', 'st', 'sk', 'eq', 'bag', 'q', 'qp', 'pet', 'race', 'map', 'tower', 'side', 'buff', 'ch', 'sq']) P[k] = n[k]; if (P1.auraFx) { P1.auraFx.off(); P1.auraFx = null; } P1.form = P1.fuse = P1.fuseCd = 0; P1.cds = Array(8).fill(0); recalc(); refreshModel(); P1.hp = ST.hp; P1.ki = ST.ki; enterMap(P.map); G.flash = 1; E.levelUp(P1, '#ffd23f'); sfx('form'); UI.banner('Kiếp thứ ' + (P.re + 1), '#ffd23f'); }
 /* quái ngoài bản đồ: có tỉ lệ ra Tinh Anh */
 function wild(id, x, t) { if (P.q < 3 || Math.random() > (night > .5 ? .12 : .06)) return spawnMob(id, x, t); const f = spawnMob(id, x, t, { big: 1.5, hp: 6, hpx: 9, elite: 1 }); f.n = 'Tinh Anh ' + f.n; f.dmg *= 1.6; f.m.mat.u.uRim.value.set('#ffd23f'); f.m.mat.u.uRimK.value = 1.5; return f; }
+/* MÁU QUÁI. trau: hệ số theo bậc bản đồ, vùng đầu tăng nhiều, vùng cuối vốn đã dai nên tăng ít.
+   san: máu ít nhất, tính bằng số lần sát thương của người chơi, để mặc đồ thần vẫn phải đánh vài đòn. Vùng đầu để sàn thấp, cho người chơi thấy mình mạnh lên. Tính lại ở đòn đầu tiên vì người chơi có thể vừa đổi đồ.
+   Tháp Vô Tận và Võ Đài có thang máu riêng nên không đụng. */
+const TRAU = { dau: 1.8, max: 2.4, min: 1, thuong: 1.25, san: t => clamp(4 + t * 1.5, 4, 16), boss: t => 100 + t * 12 };
+const trau = t => t < 1 ? TRAU.dau : clamp(TRAU.max - (t - 1) * .16, TRAU.min, TRAU.max), sanMau = f => Math.max(f.goc, ST ? ST.dmg * f.san : 0);
 function spawnMob(id, x, tier, o = {}) {
   const [n, kind, a, b, fly, angry] = MOBS[id], big = o.big || 1, f = { id, n, kind, fly, angry, tier, x, home: x, dir: rnd() < .5 ? 1 : -1, vx: 0, vy: 0, max: F.mobHp(tier) * (o.hp || 1) * reK() * CFG.mobHp, dmg: F.mobDmg(tier) * reK() * CFG.mobDmg, atk: 1, cd: rnd(1, 2), stun: 0, hurt: 0, t: rnd(9), wait: rnd(2), h: (fly ? 34 : kind === 'golem' || kind === 'bot' ? 48 : 36) * big, r: 18 * big, scale: big, m: makeMob(kind, a, b), ...o };
-  f.hp = f.max; f.fy = rnd(60, 120); f.y = gnd(x) + (fly ? f.fy : 0); f.m.root.scale.setScalar(big * 1.05); scene.add(f.m.root); foes.push(f); f.grow = 0; return f;
+  if (!tower && !arena) { f.max *= trau(tier); f.goc = f.max; f.san = TRAU.san(tier) * (o.hp || 1) ** .7; f.max = sanMau(f); } f.hp = f.max; f.fy = rnd(60, 120); f.y = gnd(x) + (fly ? f.fy : 0); f.m.root.scale.setScalar(big * 1.05); scene.add(f.m.root); foes.push(f); f.grow = 0; return f;
 }
 /* boss cốt truyện chỉ hiện khi nhiệm vụ đánh nó đã bắt đầu; hệ số [máu, đòn] của boss cuối và Thợ Săn */
 const bossOpen = id => { const i = QUESTS.findIndex(q => q.t === 'boss' && (q.boss === 'BH' ? homeBoss() : q.boss) === id); return i < 0 || P.q >= i; };
 const BOSSK = { hacdieu: [20, .3], longvuong: [24, .38], voanh: [28, .36], bangde: [40, .8], thosan: [34, .5] };
 function spawnBoss(id, x, tier, o = {}) {
-  const B = BOSSES[id], hp = F.mobHp(tier) * (BOSSK[id]?.[0] || 48), sc = B.s, f = { id, boss: 1, n: B.n, c: B.col, tier, x, home: x, dir: -1, vx: 0, vy: 0, max: hp, hp, dmg: F.mobDmg(tier) * 1.9, atk: 1, combo: 0, cd: 1.6, stun: 0, hurt: 0, t: 0, wait: 0, scale: sc, h: B.look ? 66 * sc : 40 * sc, r: B.look ? 20 * sc : 16 * sc, hum: !!B.look, ...o }; f.max *= reK() * CFG.mobHp; f.hp *= reK() * CFG.mobHp; f.dmg *= reK() * CFG.mobDmg * (BOSSK[id]?.[1] || 1);
+  const B = BOSSES[id], hp = F.mobHp(tier) * (BOSSK[id]?.[0] || 48), sc = B.s, f = { id, boss: 1, n: B.n, c: B.col, tier, x, home: x, dir: -1, vx: 0, vy: 0, max: hp, hp, dmg: F.mobDmg(tier) * 1.9, atk: 1, combo: 0, cd: 1.6, stun: 0, hurt: 0, t: 0, wait: 0, scale: sc, h: B.look ? 66 * sc : 40 * sc, r: B.look ? 20 * sc : 16 * sc, hum: !!B.look, ...o }; f.max *= reK() * CFG.mobHp; f.hp *= reK() * CFG.mobHp; f.dmg *= reK() * CFG.mobDmg * (BOSSK[id]?.[1] || 1); if (!o.max && !tower && !arena) { f.goc = f.max; f.san = TRAU.boss(tier); f.hp = f.max = sanMau(f); }
   f.m = B.look ? makeHero({ ...B.look, angry: 1 }, B.col) : makeMob(B.kind, B.c1, B.c2); f.m.mat.u.uRimK.value = .8; f.m.root.scale.setScalar(sc); scene.add(f.m.root); f.y = gnd(x); foes.push(f); f.grow = 0; return f;
 }
 function spawnPet() { if (pet) { pet.m.dispose(); pet = null; } if (P1.fuse > 0 || !P.pet || P.pet.mode === 'nha') return; pet = { x: P1.x - 50, y: P1.y, vx: 0, vy: 0, dir: 1, atk: 1, combo: 0, cd: 0, t: 0, scale: .82, m: makeHero(petLook()), hp: petStat().hp, dead: 0 }; pet.m.root.scale.setScalar(.82); scene.add(pet.m.root); }
@@ -129,14 +134,14 @@ function spawnPet() { if (pet) { pet.m.dispose(); pet = null; } if (P1.fuse > 0 
 /* ---------- Sát thương ---------- */
 const atkPow = i => ST.dmg * SKILLS[P.race][i].mul * (1 + .13 * (P.sk[i] - 1)) * (P1.form > 0 ? SKILLS[P.race][4].mul + .04 * (P.sk[4] - 1) : 1) * (P.buff.no > 0 ? 1.6 : 1) * (P1.counter > 0 ? 1.35 : 1);
 function hitFoe(f, dmg, o = {}) {
-  if (f.dead) return; if (ADM.one) dmg = f.max * 3; if (!o.pet) { P1.chain = (P1.chain || 0) + 1; P1.chainT = 2.6; dmg *= 1 + Math.min(.15, P1.chain * .003); if (tower?.b.life) P1.hp = Math.min(ST.hp, P1.hp + dmg * tower.b.life / 100); } const crit = !o.pet && Math.random() * 100 < ST.crit; dmg = Math.max(1, Math.round(dmg * rnd(.9, 1.1) * (crit ? 1.9 : 1))); f.hp -= dmg; f.hurt = .16; f.flash = 1; f.aggro = 6;
+  if (f.dead) return; if (f.goc && f.hp === f.max) f.hp = f.max = sanMau(f); if (ADM.one) dmg = f.max * 3; if (!o.pet) { P1.chain = (P1.chain || 0) + 1; P1.chainT = 2.6; dmg *= 1 + Math.min(.15, P1.chain * .003); if (tower?.b.life) P1.hp = Math.min(ST.hp, P1.hp + dmg * tower.b.life / 100); } const crit = !o.pet && Math.random() * 100 < ST.crit; dmg = Math.max(1, Math.round(dmg * rnd(.9, 1.1) * (crit ? 1.9 : 1))); f.hp -= dmg; f.hurt = .16; f.flash = 1; f.aggro = 6;
   if (!f.boss && o.kb !== 0) { f.vx = (o.dir || Math.sign(f.x - P1.x) || 1) * (o.kb || 90); } const y = f.y + f.h * .6;
   say(f.x, f.y + f.h + 12, fmt(dmg), crit ? '#ffd23f' : o.pet ? '#8fe6ff' : '#ffffff', crit ? 1 : 0); E.hit(f.x - Math.sign(f.x - P1.x) * f.r * .5, y, o.c || '#ffe28a', crit); sfx(crit ? 'crit' : 'hit'); if (crit) { shake(.12); }
   if (!o.pet && !P1.target) P1.target = f; if (f.hp <= 0) killFoe(f);
 }
 function killFoe(f) {
   f.dead = 1; f.dt = 0; if (P1.target === f) P1.target = null; const c = f.c || '#fff0c8'; burst(f.x, f.y + f.h / 2, c, f.boss ? 60 : 14, f.boss ? 12 : 5); E.dust(f.x, f.y, 6);
-  const g = F.mobGold(f.tier) * CFG.gold, dr = CFG.drop, e = F.mobTn(f.tier) * (f.boss ? 22 : f.hpx || 1), got = gainExp(e); say(f.x, f.y + f.h + 34, '+' + fmt(got) + ' TN', '#9dff8a'); P.kills++; tlExp((3 + f.tier) * (f.boss ? 15 : f.elite ? 5 : 1)); if (spr && f.boss) spr.joy = 1;
+  const th = f.goc && !f.boss ? TRAU.thuong : 1, g = F.mobGold(f.tier) * CFG.gold * th, dr = CFG.drop, e = F.mobTn(f.tier) * th * (f.boss ? 22 : f.hpx || 1), got = gainExp(e); say(f.x, f.y + f.h + 34, '+' + fmt(got) + ' TN', '#9dff8a'); P.kills++; tlExp((3 + f.tier) * (f.boss ? 15 : f.elite ? 5 : 1)); if (spr && f.boss) spr.joy = 1;
   const gold = g * (1 + ST.gold / 100) * (f.boss ? 14 : 1), D = (k, d) => drop(f.x, f.y + f.h * .5, k, d);
   for (let i = 0, n = f.boss ? 8 : Math.random() < .5 ? 2 : 1; i < n; i++) D('vang', { v: Math.max(1, Math.round(gold / n * rnd(.8, 1.2))) });
   const rr = b => { const r = Math.random() / b; for (const [k, p] of ENH.drop) if (r < p) return k; return 0; };

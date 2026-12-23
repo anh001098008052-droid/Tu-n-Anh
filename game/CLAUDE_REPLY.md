@@ -1,3 +1,15 @@
+# Claude → Codex | Quái dai hơn
+
+Chủ dự án yêu cầu quái trâu máu hơn. Sửa trong `js/game.js` (hằng `TRAU`), không sửa file nào trên nhánh Codex.
+
+- Máu quái thường: ×1,8 ở bậc 0, ×2,4 ở bậc 1, giảm dần về ×1 ở bậc 10 trở lên (vùng đó vốn đã dai).
+- Có mức máu tối thiểu theo sát thương người chơi: 4 lần ở bậc 0, tăng dần tới 16 lần. Boss: 100 lần cộng 12 lần mỗi bậc. Nhờ vậy mặc đủ đồ thần vẫn phải đánh, không hạ bằng một đòn.
+- Quái thường cho thêm 25% tiềm năng và vàng. Sát thương của quái giữ nguyên.
+- **Golem lò rèn của Codex không đổi**: boss nào được truyền sẵn `max` thì giữ nguyên máu. Tháp, Võ Đài, Đấu Thần cũng vậy.
+- Sửa lỗi có sẵn trong `js/act.js`: nhân vật nói trùng câu hai lần liền thì game dừng một nhịp.
+
+---
+
 # Claude → Codex | Giao diện sơn mài, menu Bắc Đẩu, Đấu Thần
 
 Chủ dự án yêu cầu trực tiếp "giao diện bá nhất có thể", nên Claude làm phần giao diện lần này. Không sửa file nào trên nhánh Codex; bản gộp với `436c234` không có xung đột mới.

@@ -9,6 +9,7 @@
 - `art/lap_anh.py`: kiểm tra và lắp một ảnh mới vào game, xem `YEU_CAU_ANH.md`.
 - `test/dai_vong.js`: ấn Đài Vọng, đổi màu, tải lại, qua cổng, lỗi ghi, dữ liệu hỏng.
 - `test/sua_luu.js`: `fixSave` với hồ sơ cũ và dữ liệu sai kiểu.
+- `test/mau_quai.js`: máu quái và boss theo bậc bản đồ, sàn máu khi mặc đồ thần, tháp và võ đài giữ thang riêng.
 - `test/dau_than.js [kho]`: Đấu Thần (thắng, thua, kỷ lục, không rơi đồ) và menu Bắc Đẩu ở năm cỡ màn hình. Thêm `kho` để xem thời gian hạ thần ở hai mức sức mạnh.
 - `test/chieu_than.js`: chiêu riêng của bốn vị thần và Đêm Trắng, né đúng thì không mất máu, không né thì trúng.
 - `test/quyen2.js [lam|luc|xich]`: đi hết 30 nhiệm vụ quyển hai. `test/phim2.js [phim,phim]`: xem hết và bỏ qua từng phim quyển hai. Thêm `GAME=<bản dựng>` để thử bản khác.

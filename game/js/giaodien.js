@@ -48,7 +48,7 @@ UI.dauDong = function () { const e = $('dau'); if (e) { e.hidden = true; e.inner
 function dauVao(k) {
   if (!dtMo(k)) return; const ve = W.map.dau ? dtS?.ve || P.map : W.map.planet ? W.map.id : P.map; UI.dauDong(); UI.modal = null; UI.fade(() => {
     enterMap('dau_' + k); P1.x = W.map.w / 2 - 260; P1.y = gnd(P1.x); P1.hp = ST.hp; P1.ki = ST.ki; P1.cds.fill(0); camSnap();
-    const ep = epoch; dtS = { k, ve, t: 0, ep, f: null, xong: 0 }; after(.9, () => { if (epoch !== ep) return; const f = spawnBoss(k, W.map.w / 2 + 170, W.map.tier); f.dau = 1; f.max = f.hp = ST.dmg * 180; f.dmg = ST.hp * .045 + ST.def; f.cd = 2.6; f.rt = 5; dtS.f = f; f.aggro = 1e9; });
+    const ep = epoch; dtS = { k, ve, t: 0, ep, f: null, xong: 0 }; after(.9, () => { if (epoch !== ep) return; const f = spawnBoss(k, W.map.w / 2 + 170, W.map.tier); f.dau = 1; f.goc = 0; f.max = f.hp = ST.dmg * 180; f.dmg = ST.hp * .045 + ST.def; f.cd = 2.6; f.rt = 5; dtS.f = f; f.aggro = 1e9; });
   });
 }
 function dauXong(thang) {

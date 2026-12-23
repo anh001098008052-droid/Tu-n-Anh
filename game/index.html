@@ -6,6 +6,31 @@
 <meta name="claude:search" content="Game nhập vai hành động màn ngang đồ họa vẽ tay kiểu anime bằng tiếng Việt. Người chơi chọn một trong ba tộc, đánh quái, tăng sức mạnh và tiềm năng, cường hóa trang bị, nuôi đệ tử, săn boss và gom bảy viên ngọc để gọi Rồng Mây. Phong cách anime, chơi bằng bàn phím hoặc cảm ứng.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="css/style.css">
+<style id="emberGlass">
+#win,#dlg{--edge:#91ebe42b;--jade:#77f6df}
+#win .wn,#dlg .box{border:1px solid #94d4d85c;border-radius:18px;background:radial-gradient(ellipse at 15% 0,#17455580,transparent 56%),linear-gradient(128deg,#0a1c29,#090f20 72%);box-shadow:0 24px 72px #0009}
+#win .wn>header{background:linear-gradient(108deg,#163744,#0c1727 68%);border-bottom:1px solid var(--edge)}
+#win .wn h2,#dlg .box h2{color:#f1fff9;letter-spacing:.04em;text-shadow:none}
+#win .tabs{background:#06131da6;border-color:var(--edge)}
+#win .tabs button.on{color:var(--jade);background:linear-gradient(95deg,#1a5d62,#14445033);box-shadow:inset 3px 0 var(--jade);animation:none}
+#win .wn :is(.row,.stats div,.det,.pl){background:linear-gradient(105deg,#183445b0,#14243899);box-shadow:inset 0 0 0 1px var(--edge);border-radius:10px}
+#win .stats div{color:#b9d9df;font-variant-numeric:tabular-nums}
+#win .stats div b{color:#f6fffe}
+#win .wn .hero.cover.gear{isolation:isolate;background:radial-gradient(ellipse at 50% 77%,#267b83 0,transparent 46%),linear-gradient(155deg,#102d3e,#081124 54%,#173b4a);box-shadow:inset 0 0 0 1px var(--edge)}
+#win .hero.cover.gear:before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0;background:radial-gradient(circle at 50% 41%,#fffadc 0 9%,#ffd997 10%,#ec915c33 10.5%,transparent 21%,#89efe966 21.2%,transparent 21.6% 25%,#89efe944 25.3%,transparent 25.7%),repeating-linear-gradient(115deg,transparent 0 44px,#81ebe509 45px 46px)}
+#win .hero.cover.gear canvas{cursor:pointer;filter:drop-shadow(0 7px 5px #04101bd9)}
+#win .wn .hero.cover.gear:after{content:"";pointer-events:none;position:absolute;bottom:22%;left:20%;width:3px;height:3px;border-radius:50%;background:#fff2bc;box-shadow:23px -88px #fda,110px -32px #aff,140px -83px #ffd391,8px -132px #aff,171px -9px #ffe0a6}
+#win .runes{background:#091c29;border:1px solid var(--edge)}
+#hud #track,#hud #me,#hud #mapb{background:linear-gradient(115deg,#071a26ed,#0c202ec9);border-color:#89dbda66;box-shadow:0 4px 14px #0004}
+#hud #skills .sk:active,#win .kbo button:active .sk{filter:brightness(1.38)}
+@media(prefers-reduced-motion:no-preference){
+#win .wn .hero.cover.gear:after{animation:spark18 4s linear infinite}
+#win .wn .bd{animation:rise18 .19s ease-out}
+#win .row,#win .tabs button{transition:background-color .16s,box-shadow .16s}
+#win .row:focus-within,#win .row:hover{box-shadow:inset 3px 0 var(--jade),inset 0 0 0 1px var(--edge)}
+#hud #skills .sk:active:after{content:"";position:absolute;inset:0;border:2px solid #aaffed;border-radius:50%;pointer-events:none;animation:wave18 .32s ease-out forwards}
+}
+</style>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -555,7 +580,10 @@ UI.draw=function(...args){
  cv.width=384;cv.height=480;sun.position.set(-2,3,4);sc.add(sun,new T3.HemisphereLight('#dfe8ff','#7a5a90',1.35),h.root)
  cam.position.set(0,1.27,5.95);cam.lookAt(0,1.15,0)
  let last=0,t=0;h.dir=1
- const pose=dt=>h.pose({state:'idle',t,atk:1,sp:0,front:0},dt)
+ let guardUntil=-1
+ cv.title='Chạm để thử thế đỡ'
+ cv.addEventListener('click',()=>{guardUntil=t+.85})
+ const pose=dt=>h.pose({state:'idle',t,atk:1,sp:0,front:0,guard:t<guardUntil},dt)
  for(let i=0;i<15;i++)pose(.033)
  h.idle(1)
  function tick(now){

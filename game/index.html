@@ -44,11 +44,15 @@
 @media(max-width:960px),(pointer:coarse){
 #hud #quick{display:grid;place-items:center;width:44px;height:44px;background:#081624cc;border:1px solid #a9e7ff77;border-radius:14px;color:white;font:24px Arial;pointer-events:auto}
 #hud #top{z-index:8;gap:6px}
-#hud #top:not(.opened) :is(#nav,#cash){display:none}
+#hud #top:not(.opened) #nav{display:none}
 #hud #top.opened{background:#081624f5;border-radius:15px;padding:0 0 10px;max-height:80dvh;overflow:auto;pointer-events:auto}
 #hud #top.opened #nav{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px}
 #hud #nav button{width:76px;height:58px;background:#20334d;border:1px solid #7094aa;box-shadow:none}
 #hud #nav button *{font-size:12px}
+#hud #top:not(.opened) #cash{position:absolute;right:0;top:60px;gap:2px}
+#hud #top:not(.opened) #cash span{height:20px;padding:0 4px;font:600 11px system-ui}
+#hud #top:not(.opened) #cash img{width:16px;height:16px}
+@media(orientation:portrait),(max-width:740px){#hud #top:not(.opened) #cash{top:100px}}
 #hud #cash{flex-direction:row;padding:4px}
 #hud #top.opened #mapb{display:none}
 #hud #mapb{position:absolute;top:0;right:50px;width:122px;border:1px solid #97dced88;border-radius:12px;background:#0a192adb}
@@ -132,5 +136,111 @@
 <script src="js/elite.js"></script>
 <script src="js/myth.js"></script>
 <script src="js/main.js"></script>
+<script>
+if(new URLSearchParams(location.search).get("thu")==="lo-ren"){
+document.body.insertAdjacentHTML("beforeend",`
+<style>
+body:has(#top.opened) #beat{display:none}
+@media(orientation:portrait){body:has(#boss:not([hidden])) #beat{top:158px}}
+body:has(#beat:not([hidden])) #track,body:has(#beat:not([hidden])) #buffs{display:none!important}
+#beat{position:fixed;left:14px;top:calc(108px + env(safe-area-inset-top));z-index:3;background:#081a2ee8;color:#ffe2a1;border:1px solid #dbb66b77;border-radius:12px;padding:9px 13px;font:600 14px/1.45 system-ui;text-align:left;min-height:46px;max-width:65vw}
+#beat:active{transform:scale(.97)}
+#hud .bars{background:#071828b8;border:0;box-shadow:none}
+#hud #stick{opacity:.65}
+@media(max-height:480px){#hud #me{transform:scale(.76);transform-origin:top left}#beat{top:calc(82px + env(safe-area-inset-top));max-width:55vw}}
+</style>
+<button id="beat" hidden></button>
+`)
+;(()=>{
+const btn=$('beat'), slot='forgePilot2',run=startGame,prev=killFoe
+let stage=0,clock=0,tries=0,fx=0
+const desc=['Bác Đe • Nhận nhiệm vụ','Vết búa','Mạt đồng','Hạ Lò Rèn Sống','Gõ khi sáng','Đồng Vọng • Đổi màu']
+UI.daily=()=>{}
+const original=boot
+boot=function(){
+ original()
+ if(!titleScene)return
+ let s=loadSlot(slot)||newSave('lam','Tuấn',slot)
+ s.slot=slot;s.thu=1;s.map='xich3';s.st={hp:48,ki:28,dmg:26};s.cn.p0=1
+ stage=s.forgeBeatV1||0
+ run(s)
+ toast('Nhịp lửa thứ bảy • Chạm bảng dưới thanh máu')
+}
+let pending=false,retry=0
+const pilot=()=>P?.slot===slot&&W.map.id==='xich3'
+const spawn=spawnBoss,giant=upGiant,hit=hitFoe
+spawnBoss=function(id,...args){
+ if(!pilot()||id!=='golem')return spawn(id,...args)
+ if(stage!==3)return
+ return foes.find(f=>f.forge&&!f.dead)||spawn(id,1630,2,{forge:true,pulse:0,open:0})
+}
+hitFoe=function(f,...args){
+ if(f.forge&&f.open<=0)return
+ return hit(f,...args)
+}
+upGiant=function(f,dt){
+ if(!f.forge)return giant(f,dt)
+ if(foeBase(f,dt))return
+ f.dir=Math.sign(P1.x-f.x)||1
+ if(f.open>0)f.open=Math.max(0,f.open-dt)
+ else if(!P1.dead&&(f.pulse>0||Math.abs(P1.x-f.x)<180)){
+  const before=f.pulse
+  f.pulse+=dt
+  if(before<2&&f.pulse>=2){f.mark=P1.x;warn(f.mark,gnd(f.mark),95,1)}
+  if(f.pulse>=3){
+   f.pulse=0;f.atk=0
+   E.boom(f.mark,gnd(f.mark),f.c,95);sfx('boom')
+   if(Math.abs(P1.x-f.mark)<95&&P1.y-gnd(P1.x)<40&&!(P1.dodge>0))
+    hitMe(Math.max(f.dmg,ST.hp*.22+ST.def),f.dir,{big:1})
+   else f.open=2.4
+  }
+ }
+ f.m.dir=f.dir
+ f.m.pose({t:f.t,moving:false,atk:f.atk,hurt:f.hurt*.3,stun:f.open},dt)
+ f.m.root.position.set(f.x*S,f.y*S,-.2)
+}
+function persist(){
+ pending=!store.set(SKEY+slot,JSON.stringify(P));retry=2
+}
+function advance(n,msg){
+ P.forgeBeatV1=n;persist()
+ if(pending)msg='Chưa lưu • Đang thử lại, đừng đóng trang'
+ stage=n;clock=0;toast(msg,'good');burst(P1.x,P1.y+45,'#ffd370',24,8)
+}
+killFoe=function(f){let ok=pilot()&&f.forge&&stage===3&&f.id==='golem'&&f.boss&&!f.dead&&W.map.id==='xich3';prev(f);if(ok)advance(4,'Nhận chốt đồng • Gõ đe ở nhịp 7')}
+function goal(){return [130,510,1060,foes.find(f=>f.forge&&!f.dead)?.x||1630,P1.x,P1.x][stage]}
+btn.onclick=()=>{
+ if(!pilot()||UI.pause||P1.dead)return
+ if(!stage)return advance(1,'Bác Đe: Sáu tiếng rồi im. Tìm dấu búa bên phải!')
+ if(stage<4&&Math.abs(goal()-P1.x)>110){toast('Đi theo mũi tên đến gần mục tiêu');return}
+ if(stage===1)advance(2,'Một vệt đồng dẫn sâu vào lò…')
+ else if(stage===2)advance(3,'Bác Đe: Nhịp thứ bảy nằm trong tim nó!')
+ else if(stage===3)useSkill(0)
+ else if(stage===4){
+ if(clock>=3||tries>=2)advance(5,'Mở ấn Đồng Vọng • Chạm để đổi sắc')
+ else{tries++;toast('Đợi nhịp 7 hoặc thử lại')}
+ }else{P.tint=((P.tint||0)+1)%3;save()}
+}
+const oldUpdate=update
+update=function(dt){
+ oldUpdate(dt)
+ let active=P?.slot===slot&&W.map.id==='xich3'&&!UI.modal&&!P1.dead
+ btn.hidden=!active;if(!active)return
+ if(pending&&(retry-=dt)<=0)persist()
+ if(stage===3&&!foes.some(f=>f.forge&&!f.dead))spawnBoss('golem',1630,2)
+ clock=(clock+dt)%3.8
+ let d=goal()-P1.x,str=desc[stage]
+ if(stage>0&&stage<4)str+=Math.abs(d)>110?'  '+(d>0?'→':'←')+' '+Math.ceil(Math.abs(d)/10):stage===3?' • Đánh':' • Nhặt'
+ if(stage===4)str=tries>=2?'Hỗ trợ • Gõ đe':clock>=3?'✦ GÕ NGAY • 7':str+'  '+(1+Math.floor(clock*2))+'/7'
+ if(stage===5&&(fx-=dt)<0){fx=.16;burst(P1.x+P1.dir*27,P1.y+42,['#ffb459','#75edff','#cd96ff'][P.tint||0],3,2)}
+ const boss=foes.find(f=>f.forge&&!f.dead)
+ if(stage===3&&boss&&(boss.open||boss.pulse))str=boss.open?'✦ Phản công!':(1+Math.floor(boss.pulse*2))+'/7 • '+(boss.pulse>=2?'NÉ NGAY':'Đợi vòng đỏ')
+ if(pending)str+=' • Chưa lưu'
+ if(btn.textContent!==str)btn.textContent=str
+ btn.style.color=stage===4&&clock>=3?'#7fffea':'#ffe2a1'
+}
+})()
+}
+</script>
 </body>
 </html>

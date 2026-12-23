@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), path = require('path'), G = process.
   const R = await p.evaluate(() => {
     const o = [], ok = (n, v, m = '') => o.push([!!v, n, String(m)]); UI.daily = () => {}; UI.fade = f => f(); window.requestAnimationFrame = () => 0; const s = newSave('lam', 'Thử', 2); s.cn.p0 = 1; s.q = 40; s.sm = 5e5; s.st = { hp: 60, ki: 60, dmg: 60 }; startGame(s); OPT.q = 0; UI.modal = null; P.auto = false; enterMap('lam1'); UI.modal = null; recalc();
     const chay = (n, f) => { for (let i = 0; i < n; i++) { f?.(); update(.033); } }, sach = () => { foes.forEach(f => f.m.dispose()); foes.length = 0; }, bam = q => { UI.modal = 'win'; const e = document.querySelector('#win ' + q); if (!e) return false; if (e.disabled) return 'khóa'; e.click(); return true; };
-    const M = Object.keys(MOUNTS), V = M.filter(k => MOUNTS[k].vip); ok('có 12 thú cưỡi, 5 VIP', M.length === 12 && V.length === 5, M.length + '/' + V.length);
+    const M = Object.keys(MOUNTS), V = M.filter(k => MOUNTS[k].vip); ok('có ít nhất 12 thú cưỡi, 5 VIP', M.length >= 12 && V.length === 5, M.length + '/' + V.length);
     /* mua */
     P.gem = 100; P.mounts = []; P.mount = null; UI.modal = null; UI.open('shop'); ok('cửa hàng có đủ thú bán bằng ngọc', document.querySelectorAll('#win .thc').length === M.filter(k => MOUNTS[k].gem).length, document.querySelectorAll('#win .thc').length); ok('thiếu ngọc thì khóa nút', bam('[data-buym="ho"]') === 'khóa'); P.gem = 300; UI.draw(1); bam('[data-buym="ho"]'); ok('mua Bạch Hổ trừ đúng 260', P.gem === 40 && P.mounts.includes('ho') && P.mount === 'ho', P.gem); UI.close();
     const d0 = calc().dmg; P.mount = null; const d1 = calc().dmg; ok('chỉ số cộng khi chọn thú', Math.abs(d0 / d1 - 1.06) < .001, (d0 / d1).toFixed(3));

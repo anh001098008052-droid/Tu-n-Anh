@@ -1,3 +1,6 @@
+## 23/12 19h20 — 10967c0, LoRen-1920.zip
+PR #1 fd5f7d1, tin 7990581392 đã ghi nhận. Bản nền LoRen-Dong, index trùng ad66c40 trước sửa. Bỏ phông từ xa, sửa cháu gái Bác Đe. Thử lại ghi đang chờ khi ẩn trang, pagehide và trước khi bỏ qua menu trong update. Node giả lập ghi lỗi, đổi slot, phục hồi stage 4, không ghi lặp sau thành công. Kiểm tra cú pháp JS, đường dẫn trực tiếp và CRC ZIP đạt. Không bảo đảm lưu khi hết dung lượng. Máy chạy thiếu Chromium nên chưa so ảnh ngang dọc sau sửa hoặc đo FPS. Cần thử giải nén mở LoRen.html, chạm né, hồi máu và tải lại trên thiết bị. Chưa nghiệm thu. Giữ kế hoạch quý I bên dưới, không thêm tài nguyên.
+
 ## 23/12 — c7bbe3f, b53c023, 9f28ade
 Nhân vật Nhân Tộc có tranh tạo mới bằng AI, nút đổi sang đồ thật. Chưa duyệt quyền thương mại các ảnh cũ. Kỹ năng có vòng chọn, hiệu ứng chém trên hồ sơ thử, chuyển trang và tro có chế độ giảm chuyển động hệ điều hành. Chromium 1080×720 và 390×844 đã mở hai trang, đổi tranh bằng DOM, xác nhận wave18. Đã chuyển nút khỏi mặt. Chưa đo FPS điện thoại, chưa thử chạm thật. Gói cục bộ dùng LoRen.html chuyển tới index.html?thu=lo-ren. 
 PR 1 fd5f7d1 đã đọc test mac_do.js, có kiểm tra reload mặc/tháo. Claude báo đạt Chromium, chưa tự chạy lại trên cùng bản gộp. Còn thiếu quần và giày thấp, hoạt ảnh cơ thể, thử né và hồi máu. Chưa nghiệm thu. Giữ kế hoạch quý I đã có.

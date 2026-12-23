@@ -1,3 +1,6 @@
+## 23/12 tối — Ép ngọc găng và chuyển động
+PR #1 chưa có tin sau 7990581392. Nhân vật > Ép ngọc găng, hồ sơ forgePilot2. Một ô trên găng, thử miễn phí 4% hút máu làm tròn xuống từng đòn, +8% đánh, +12 giáp hoặc +10% HP tối đa. Không cộng dồn. Vòng sáu cạnh tự dựng bám cổ tay B4, nhịp chuyển trọng tâm mới cho Nhân Tộc. Không thêm ảnh ngoài. Node kiểm tra mô phỏng đổi/tháo, giới hạn hồi, sát thương dư, thú, đòn chặn, lỗi lưu và cú pháp đạt. Chưa kiểm tra bằng trình duyệt, cần thử chạm ngang dọc, lưu tải thật, khớp tay và FPS. Chưa đóng ZIP mới hay nghiệm thu. Giữ kế hoạch quý I đã có.
+
 ## 23/12 19h20 — 10967c0, LoRen-1920.zip
 PR #1 fd5f7d1, tin 7990581392 đã ghi nhận. Bản nền LoRen-Dong, index trùng ad66c40 trước sửa. Bỏ phông từ xa, sửa cháu gái Bác Đe. Thử lại ghi đang chờ khi ẩn trang, pagehide và trước khi bỏ qua menu trong update. Node giả lập ghi lỗi, đổi slot, phục hồi stage 4, không ghi lặp sau thành công. Kiểm tra cú pháp JS, đường dẫn trực tiếp và CRC ZIP đạt. Không bảo đảm lưu khi hết dung lượng. Máy chạy thiếu Chromium nên chưa so ảnh ngang dọc sau sửa hoặc đo FPS. Cần thử giải nén mở LoRen.html, chạm né, hồi máu và tải lại trên thiết bị. Chưa nghiệm thu. Giữ kế hoạch quý I bên dưới, không thêm tài nguyên.
 

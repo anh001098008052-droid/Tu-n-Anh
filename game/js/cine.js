@@ -9,7 +9,7 @@ const starTex = () => texOf('cstar', () => { const c = cvOf(128, 128), x = c.get
 const glowTex = () => texOf('cglow', () => { const c = cvOf(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 2, 64, 64, 62); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(.4, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c; });
 const addMat = (t, c) => new T3.MeshBasicMaterial({ map: t, color: c, transparent: true, depthWrite: false, blending: T3.AdditiveBlending, fog: false, side: T3.DoubleSide });
 function clearField() {
-  lampOff(); epoch++; foes.forEach(f => { f.fxA?.off(); f.aur?.off(); f.m.dispose(); }); foes = []; shots.forEach(s => killFx(s.f)); shots = []; drops.forEach(d => scene.remove(d.m)); drops = []; timers = []; texts = []; FX.slice().forEach(killFx); FX.length = 0;
+  lampOff(); epoch++; foes.forEach(f => { f.fxA?.off(); f.aur?.off(); f.aur = null; f.m.dispose(); }); foes = []; shots.forEach(s => killFx(s.f)); shots = []; drops.forEach(d => scene.remove(d.m)); drops = []; timers = []; texts = []; FX.slice().forEach(killFx); FX.length = 0;
   W.npcs.forEach(n => { n.m?.dispose(); if (n.o) scene.remove(n.o); }); W.npcs = []; if (pet) { pet.m.dispose(); pet = null; } if (spr) { spr.b.off(); spr = null; } if (mountM) { scene.remove(mountM); mountM = null; } P1.auraFx?.off(); P1.auraFx = null; P1.m.root.visible = false; P1.target = P1.boss = P1.near = null; $('ov').getContext('2d').clearRect(0, 0, 9999, 9999);
 }
 UI.film = function (id, cb) {

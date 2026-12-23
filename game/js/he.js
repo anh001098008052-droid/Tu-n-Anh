@@ -50,7 +50,7 @@ const heP = k => 1 + (k === P.he ? .15 : 0) + heLv(k) * .02;
 
 /* ---------- Hệ của quái: chia lại cho đủ mười ---------- */
 Object.assign(EL, { kim: ['#ffd45a', '#fff7d6'], phong: ['#8ff0d4', '#ffffff'], quang: ['#ffe98a', '#ffffff'] }); Object.assign(MOBE, { linh: 'kim', bot2: 'kim', ruoi: 'phong', maytho: 'phong', sao2: 'quang' });
-const E2H = { la: 'moc', lua: 'hoa', bang: 'bang', nuoc: 'thuy', doc: 'moc', set: 'loi', da: 'tho', toi: 'am', kim: 'kim', phong: 'phong', quang: 'quang' }, heOf = f => { elOf(f); return E2H[f.el]; };
+const E2H = { la: 'moc', lua: 'hoa', bang: 'bang', nuoc: 'thuy', doc: 'moc', set: 'loi', da: 'tho', toi: 'am', kim: 'kim', phong: 'phong', quang: 'quang' }, heOf = f => { if (f.heE) return f.heE; elOf(f); return E2H[f.el]; };
 const H2E = { kim: 'kim', moc: 'la', thuy: 'nuoc', hoa: 'lua', tho: 'da', loi: 'set', phong: 'phong', bang: 'bang', quang: 'quang', am: 'toi' };
 const elBit0 = elBit; elBit = function (e, x, y, n = 1, k = 1) {
   if (e !== 'kim' && e !== 'phong' && e !== 'quang') return elBit0(e, x, y, n, k); const [a, b] = EL[e];

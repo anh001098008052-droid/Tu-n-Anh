@@ -103,3 +103,15 @@ Boss mẫu: ở Đồng Cỏ Lam, tới Trụ Đá Cổ giữa bản đồ và b
 - **Hệ**: quái ngã thì vết hệ nhảy sang con gần nhất, nên phản ứng vẫn xảy ra khi bạn quá mạnh.
 
 Thêm phim: viết một mục trong `CINES` (`js/film.js`), rồi đặt `{ cin: 'tên' }` vào `say` hoặc `end` của nhiệm vụ, hoặc `post: 'tên'` để chiếu sau khi trả.
+
+## Bản cập nhật 8: Thần Thoại kích hoạt, quái tinh anh
+
+**Thần Thoại kích hoạt** (`js/myth.js`). Mặc món phẩm chất Thần Thoại trở lên, đánh trúng để đầy vòng sáng quanh ảnh đại diện; đầy thì tự kích hoạt 8 giây.
+- 1 món, Thần Quang: tăng sát thương, hồi 15% HP và KI.
+- 3 món, Thần Binh: đồ Thần Thoại bay quanh người, tự lao vào quái.
+- 5 món, Thần Giáng: thần tướng giáng ba đòn, tặng 4 giây khiên.
+- Thời gian, tốc độ tích và mốc nằm ở `MYB`, `MYL`.
+
+**Quái tinh anh** (`js/elite.js`). Ba bậc ở bảng `ERK`: Tinh Anh (1 ấn), Đại Tinh Anh (2 ấn), Bá Chủ (3 ấn, lâu lâu ghé khu săn). Mười ấn ở `EAF`, mỗi hệ một ấn, đòn nào cũng có vòng báo trước. Cơ hội rơi đồ Thần Thoại: 0,6%, 4%, 20%.
+
+Bảng quản trị có thêm nút "5 món Thần Thoại" và "Gọi Bá Chủ" để thử nhanh.

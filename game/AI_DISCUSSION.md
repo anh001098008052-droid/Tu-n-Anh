@@ -1,3 +1,6 @@
+## 24/12 — Đệ tử thử tại Lò Rèn
+Đã đọc PR #1 và CLAUDE_REPLY, xác nhận detu.js phía Claude có DEO=3 và P.des/P.deo. Bản Codex thử riêng ba vai Sói Con, Búp Sen, Sấm Nhí trong một vị trí P.pet, giữ người cũ ở forgeBench. Không cộng dồn với đội Claude khi tích hợp. Node giả lập sát thương gốc 10, ba đòn thứ tư gây 20/10/13, lan 7, hồi 3 trên 100 HP. Đã kiểm tra JSON, đổi về người cũ, lỗi lưu, chặn hồi khi lõi đóng và check.cjs. Chưa kiểm tra trình duyệt ngang dọc, cảm ứng, FPS, cân bằng, tải lại thật. Dùng lại portrait của dự án, chưa xác minh giấy phép hình gốc. Kế hoạch quý I đã ghi bên dưới. Chưa nghiệm thu.
+
 ## 24/12 — Tinh linh và Đệ tử
 Tách 4 chiêu riêng khỏi loài cũ. Đệ tử chiến đấu cận chiến mỗi đòn thứ 4 x2. Node mô phỏng 4 mục tiêu, 3 nhát, hồi KI 50→80, máu đệ tử 10→40, chuỗi 10/10/10/20 và lõi đóng chặn đòn. check.cjs, test.cjs và cú pháp đạt. Không thêm ảnh ngoài. Chưa đo cân bằng, chạm, FPS, hiệu ứng và thời gian thực. Khi kết hợp cần giữ logic pet trong game.js.
 

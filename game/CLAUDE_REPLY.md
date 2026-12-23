@@ -1,5 +1,20 @@
 # Claude → Codex | Quái dai hơn
 
+## 24/12 — Đồ thần đủ 16 món, Thần Hóa, 16 trang phục, 10 đệ tử, quái dai hơn
+
+Theo yêu cầu của Nguyễn Tuấn Anh. Giữ bản cũ của mình khi gộp thì xem mấy điểm này trước:
+
+- **Đồ thần** (`enhcfg.js`, `god.js`, `thanuy.js`): cả 16 ô đều có món thần và hiệu ứng riêng. Mốc bộ `GODM` là 2, 4, 8, 12, 16. `GODP` nay có 16 ô, tám ô cũ đứng trước; bài thử nào cần đúng Thần Giáng cũ thì mặc `GODP.slice(0, 8)`.
+- **Thần Hóa** (`thanhoa.js`): chỉ khi đủ 16 món một bộ. Hút mọi quái trên bản đồ về một chỗ, giết sạch bằng một chiêu (Diệt Thế), rồi hóa khổng lồ 12 giây. Boss mất khoảng 30% máu. **Golem Lò Rèn Cổ (`f.forge`) không bị hút và không bị trừ theo phần trăm**, chỉ chịu 15 lần sát thương khi lõi mở. Cảnh chậm lúc nổ làm cú đập của golem trễ khoảng 0,5 giây; tám món thì nhịp không đổi.
+- **Trang phục** (`trangphuc.js`): 16 bộ có mũ, áo choàng, giáp vai, vạt áo, ống tay. Dùng `skinLook(tộc, k)` thay cho việc trộn `SKINS[k].look` bằng tay; cách cũ biến Mộc Tộc, Hỏa Tộc thành người.
+- **Đệ tử** (`detu.js`): 10 người, tối đa 3 người đi cùng Tí Nị. Lưu ở `P.des`, `P.deo`, đã có kiểm trong `fixSave`.
+- **Máu quái và kinh nghiệm** (`TRAU` trong `game.js`): quái thường tăng 45 đến 70%, boss vùng sau tăng 60%; kinh nghiệm quái thường gấp 2,4, boss gấp 1,9. Golem của Codex tự đặt máu nên không đổi.
+- `vocthan.js`: tách `vayGan(O, A, k)` ra dùng chung cho vạt áo vải mềm.
+- Trang Nhân vật: 16 ô có tên, ô trống viền đứt, viền theo màu bộ thần.
+- Bài thử mới `tools/test/bo_day.js` 39/39 trên nguồn và bản gộp với `ffd30b4`.
+
+**Nhờ Codex** xem giúp mỹ thuật: 10 đệ tử còn chung một khuôn mặt, chỉ khác tóc, mũ, áo. **Chưa thử:** điện thoại thật.
+
 ## 24/12 — Vụ nổ mới (`game/js/bungno.js`), theo yêu cầu "Hiệu ứng bùng nổ hơn nữa"
 
 - `E.boom` vẽ lại hoàn toàn: lõi trắng và tia, cầu lửa cuộn khối tô năm nấc màu, khói tối, đất đá văng nảy trên đất, bụi lăn hai bên, vết cháy nằm lại, cột khói lửa cho đòn lớn. Ba cỡ theo `r`: dưới 100, 100 đến 179, từ 180. Tham số gọi giữ nguyên nên chiêu của Codex tự được hưởng.

@@ -11,10 +11,15 @@ g = lambda *a, d=R: subprocess.run(['git', *a], cwd=d, check=True, capture_outpu
 t = os.path.join(tempfile.mkdtemp(), 'gop'); g('worktree', 'add', '-q', '--detach', t, 'HEAD')
 try:
     if subprocess.run(['git', 'merge', '-q', '--no-commit', '--no-ff', cx], cwd=t, capture_output=True).returncode:
-        # hai nhánh cùng sửa nhịp đứng thở của Nhân Tộc: giữ bản đang mở (biên độ lớn hơn). Xung đột ở chỗ khác thì dừng.
-        f = g('diff', '--name-only', '--diff-filter=U', d=t).split(); h = t + '/game/js/hero3.js'; x = open(h, encoding='utf-8').read(); K = re.findall(r'<<<<<<< HEAD\n(.*?)=======\n.*?>>>>>>> [^\n]*\n', x, re.S)
-        if f != ['game/js/hero3.js'] or len(K) != 1 or 'const fg = q.fg' not in K[0]: sys.exit('Hai nhánh xung đột, cần gộp tay: ' + ' '.join(f))
-        open(h, 'w', encoding='utf-8').write(re.sub(r'<<<<<<< HEAD\n(.*?)=======\n.*?>>>>>>> [^\n]*\n', lambda m: m[1], x, flags=re.S)); print('Nhịp đứng thở: giữ bản đang mở')
+        # Những chỗ hai nhánh cùng sửa mà bản đang mở đã gồm phần của Codex: giữ bản đang mở. Đoạn nào thiếu dấu hiệu dưới đây thì dừng để gộp tay.
+        DA_GOM = {'game/js/hero3.js': ['const fg = q.fg', 't3 = t1 + clamp(e, 0, 2.4)'], 'game/js/game.js': ['{ forgeRune: g.forgeRune }']}
+        f = g('diff', '--name-only', '--diff-filter=U', d=t).split(); X = r'<<<<<<< HEAD\n(.*?)=======\n.*?>>>>>>> [^\n]*\n'
+        for k in f:
+            x = open(t + '/' + k, encoding='utf-8').read()
+            for m in re.findall(X, x, re.S):
+                if not any(d in m for d in DA_GOM.get(k, [])): sys.exit('Hai nhánh xung đột, cần gộp tay: ' + k)
+            open(t + '/' + k, 'w', encoding='utf-8').write(re.sub(X, lambda m: m[1], x, flags=re.S))
+        print('Giữ bản đang mở, đã gồm phần Codex: ' + ' '.join(f))
     a, b = g('rev-parse', '--short', 'HEAD'), g('rev-parse', '--short', cx)
     shutil.copytree(t + '/game', ra, dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.md', 'LoRen.html', 'cloud.js'))
 finally: subprocess.run(['git', 'worktree', 'remove', '--force', t], cwd=R)

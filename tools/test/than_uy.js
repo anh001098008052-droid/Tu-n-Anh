@@ -1,0 +1,25 @@
+/* Thần Uy: tám hiệu ứng theo ô, bốn Thần Giáng, thanh nạp, và phần sát thương thêm so với mặc đồ thần mà không có hiệu ứng.
+   node tools/test/than_uy.js ; GAME=<thư mục bản dựng> */
+const { chromium } = require('playwright'), path = require('path'), G = process.env.GAME || path.join(__dirname, '../../game');
+(async () => {
+  setTimeout(() => { console.log('QUÁ GIỜ'); process.exit(1); }, 85000); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 320, height: 200 } }), er = []; p.on('pageerror', e => er.push(e.message));
+  await p.goto('file://' + path.resolve(G) + '/index.html'); await p.waitForFunction(() => typeof titleScene !== 'undefined' && titleScene, null, { timeout: 50000 });
+  const R = await p.evaluate(() => {
+    OPT.q = 0; OPT.cut = 0; window.requestAnimationFrame = () => 0; UI.daily = () => { }; UI.dead = () => { }; UI.fade = f => f(); const o = [], ok = (n, v, x = '') => o.push([n, !!v, x]), s = newSave('lam', 'Đo', 2); s.cn.p0 = 1; s.q = 20; startGame(s); enterMap('lam1'); UI.modal = null; P.auto = false; P.pet = null;
+    const chay = (t, g) => { for (let i = 0; i < t / .025; i++) { g?.(i * .025); update(.025); if (UI.modal) UI.modal = null; } }, mac = (L, k = 'duong') => { for (const q of GODP) delete P.eq[q]; for (const q of L) { P.eq[q] = mkGod(q, k, 11); P.eq[q].op = {}; } recalc(); refreshModel(); P1.hp = ST.hp; P1.ki = ST.ki; UY.cd = {}; UY.n = 0; UY.v = 0; UY.on = 0; UY.air = -1e9; P1.inv = 0; P1.dodgeCd = 0; P1.dead = 0; P1.cast = null; }, san = (n = 1, x = 760) => { foes.slice().forEach(f => f.m.dispose()); foes.length = 0; shots.length = 0; P1.x = 700; P1.y = gnd(700); P1.dir = 1; P1.vx = P1.vy = 0; return Array.from({ length: n }, (_, i) => { const f = spawnMob(Object.keys(MOBS)[0], x + i * 30, 1); f.grow = 1; f.max = f.hp = 1e12; f.dmg = 0; f.cd = 99; f.aggro = 0; return f; }); };
+    if (pet) { pet.m?.dispose?.(); pet = null; } const mat = f => 1e12 - f.hp, spAll = typeof sp !== 'undefined' ? sp : null;
+    /* đo phần do Thần Uy: gọi hitFoe với cờ uy */
+    let uy = 0; const h0 = hitFoe; hitFoe = function (f, d, q = {}) { const a = f.hp; h0(f, d, q); if (q.uy) uy += a - Math.max(0, f.hp); };
+    const thu = (n, L, lam, t = 1.2) => { mac(L); const F = san(3); uy = 0; lam(F); chay(t); ok(n, uy > 0, (uy / ST.dmg).toFixed(2) + ' lần sát thương'); const u = uy; mac([]); const F2 = san(3); uy = 0; lam(F2); chay(t); if (uy) ok(n + ': không mặc thì không có', 0); return u; };
+    thu('Thần Trảm', ['vk'], F => { for (let i = 0; i < 5; i++) hitFoe(F[0], 1, {}); }); thu('Thần Kích', ['gang'], F => { const r = Math.random; Math.random = () => 0; ST.crit = 100; hitFoe(F[0], ST.dmg, {}); Math.random = r; }); thu('Thần Hành', ['giay'], () => { P1.x = 745; dodge(); }); thu('Thần Giáp', ['ao'], () => { P1.inv = 0; hitMe(ST.hp * .1, 1, {}); }); thu('Thần Nhãn', ['mu'], F => { F[0].hp = 1; hitFoe(F[0], 9, { pet: 1 }); F[0].dead || killFoe(F[0]); }); thu('Thần Dực', ['canh'], () => { P1.y += 70; P1.vy = 0; P1.on = false; }, 2); thu('Thần Ấn', ['tkhi'], F => hitFoe(F[0], 1, {}));
+    mac(['quan']); san(1); P1.hp = ST.hp * .32; P1.inv = 0; hitMe(ST.hp * .06, 1, {}); ok('Thần Hộ hồi HP và cho khiên', P1.hp > ST.hp * .4 && P1.shield > 0, (P1.hp / ST.hp * 100).toFixed(0) + '%');
+    /* Thần Giáng */
+    for (const k of GODK) { mac(GODP, k); const F = san(3, 780); ok(`${UYG[k][0]}: chưa đầy thì không ra`, !thanGiang()); UY.v = 100; uy = 0; P1.hp = ST.hp * .5; const r = thanGiang(); chay(4); ok(`${UYG[k][0]}: trúng cả bầy`, r && F.every(f => mat(f) > ST.dmg * 6), F.map(f => (mat(f) / ST.dmg).toFixed(1)).join(' ') + ' lần'); ok(`${UYG[k][0]}: dọn sạch, chơi tiếp được`, !P1.cast && UY.v < 60 && !P1.dead, 'thanh còn ' + UY.v.toFixed(0)); }
+    mac(GODP.slice(0, 7)); UY.v = 100; ok('7 món thì chưa có Thần Giáng', !thanGiang() && uyF() === null); uyNut(); ok('nút ẩn khi chưa đủ bộ', $('uy').hidden); mac(GODP); uyNut(); ok('nút hiện khi đủ bộ', !$('uy').hidden);
+    /* đổi bản đồ giữa chừng */
+    mac(GODP, 'bang'); san(3); UY.v = 100; thanGiang(); chay(.8); enterMap('lam1'); UI.modal = null; chay(3); ok('đổi bản đồ giữa Thần Giáng không kẹt', mode === 'play' && !P1.cast);
+    /* cân bằng: 40 giây đấm một con trâu, có tám hiệu ứng và Thần Giáng tự ra */
+    const cb = {}; for (const k of GODK) { mac(GODP, k); const f = san(1, 735)[0]; f.stun = 1e9; f.boss = 0; uy = 0; keys.atk = 1; chay(40, () => { P1.x = 700; P1.dir = 1; f.x = 735; P1.inv = 1; if (UY.v >= 100) thanGiang(); }); keys.atk = 0; cb[k] = [mat(f), uy]; } for (const k of GODK) { const [a, u] = cb[k], t = u / (a - u); ok(`${GODS[k].n}: hiệu ứng thêm từ 25% đến 90% sát thương khi đấm một con`, t > .25 && t < .9, '+' + (t * 100).toFixed(0) + '%'); } return o;
+  });
+  let bad = 0; for (const [n, v, x] of R) { if (!v) bad++; console.log(v ? 'ĐẠT ' : 'HỎNG', n, x); } console.log(er.length ? 'LỖI TRANG: ' + [...new Set(er)].join(' | ') : 'không có lỗi trang', bad ? `${bad} mục hỏng` : 'tất cả đạt'); process.exit(bad || er.length ? 1 : 0);
+})();

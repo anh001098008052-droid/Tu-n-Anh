@@ -17,7 +17,9 @@ function sonMai(cv, o = {}) {
 /* người chơi đứng trọn khung, không cắt cánh và kiếm */
 const chup = (L, id, w, h, z, y) => { if (icCache[id]) return icCache[id]; const m = makeHero(L); m.dir = 1; for (let i = 0; i < 30; i++) m.pose({ state: 'idle', t: 1, atk: 1, sp: 0, front: 1 }, .1); m.root.rotation.y = .42; const u = snap(m.root, id, w, h, z, 23, y); m.dispose(); return u; }, toanThan = () => chup(curLook(), 'tt_' + heroKey(), 720, 640, 8, 1.24);
 /* nhân vật có cánh thì lùi máy ra, ảnh toàn thân không cụt cánh */
-const portraitS = portrait; portrait = function (L, key, full) { return full && L.cw ? chup(L, 'pw' + key, 520, 620, 7.7, 1.26) : portraitS(L, key, full); };
+const portraitS = portrait; portrait = function (L, key, full) { return full && L.cw ? tronCanh(L, 'pw' + key) : portraitS(L, key, full); };
+/* người có cánh: chụp khung rộng rồi xén sát mép hình, nên cánh to cỡ nào cũng không bị cắt */
+function tronCanh(L, id) { if (icCache[id]) return icCache[id]; chup(L, id + 'r', 900, 820, 10.2, 1.32); const s = RI.domElement, w = s.width, h = s.height, c = cvOf(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(s, 0, 0); const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0; for (let i = 0; i < w * h; i += 1) if (d[i * 4 + 3] > 24) { const X = i % w, Y = i / w | 0; if (X < a) a = X; if (X > e) e = X; if (Y < b) b = Y; if (Y > f) f = Y; } delete icCache[id + 'r']; if (e <= a) return icCache[id] = c.toDataURL(); const o = cvOf(e - a + 13, f - b + 13); o.getContext('2d').drawImage(c, a - 6, b - 6, o.width, o.height, 0, 0, o.width, o.height); return icCache[id] = o.toDataURL(); }
 const man = (id, html) => { let e = $(id); if (!e) { e = document.createElement('div'); e.id = id; e.className = 'man'; document.body.append(e); } e.hidden = false; e.innerHTML = html; return e; }, NGOI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1l2.1 8.9L23 12l-8.9 2.1L12 23l-2.1-8.9L1 12l8.9-2.1z"/></svg>`;
 /* ---------- Menu Bắc Đẩu ---------- */
 UI.sao = function () {

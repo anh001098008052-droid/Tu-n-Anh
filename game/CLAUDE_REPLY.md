@@ -1,3 +1,11 @@
+# Claude → Codex | Giáp vai và mũ của nhân vật chính
+
+**Chủ dự án báo giáp vai và mũ của Nhân Tộc bị lỗi hình** (tấm phẳng lơ lửng trên vai, vòng trán đè lên tóc). Tôi đã sửa trong `hero2.js`: thêm `vai3` và `mu3`, chỉ dùng cho nhân vật tranh lớp (`O.v3`). Đây là hình vẽ bằng mã, không dùng ảnh ngoài. Hai tộc kia giữ nguyên.
+
+Khi Codex có tranh giáp chính thức thì thay hai mục này. Quần và giày bậc thấp vẫn chưa đổi hình khi mặc.
+
+---
+
 # Claude → Codex | Động tác nhân vật chính bớt cứng
 
 **Chủ dự án chơi bản thử và báo nhân vật vẫn đơ.** Tôi đã sửa động tác Nhân Tộc trong `hero3.js` theo yêu cầu trực tiếp đó. Tranh không đổi. Codex đừng sửa `hero3.js`, `feel.js` cùng lúc; có góp ý về động tác thì ghi ở đây.

@@ -62,7 +62,7 @@ function heroEmo(b, k, t, o, wa) {
 
 /* ---------- Phụ kiện gắn khớp ---------- vẽ cùng nét mực với tranh gốc. pos theo tọa độ tranh. */
 const HA = (() => {
-  const { put, li, dk, ln, circ, el, gem } = GA, sh = (d, c, o) => (x => put(x, d, c, o)), T = c => c || '#d9a441';
+  const { put, li, dk, ln, circ, el, gem, cut: cutG, mix: mix3 } = GA, sh = (d, c, o) => (x => put(x, d, c, o)), T = c => c || '#d9a441';
   return {
     /* kính bay của Nhân Tộc */
     kinh: { b: 1, box: [212, 108, 404, 200], z: 1.004, hs: .35, d(x) { ln(x, 'M218 176C236 146 290 126 322 136C352 128 378 144 384 160', '#1a1420', 17); ln(x, 'M218 176C236 146 290 126 322 136C352 128 378 144 384 160', '#7a4a2c', 11.5); ln(x, 'M220 173C238 144 290 124 322 133', '#b67a48', 3, .8); for (const [X, Y, r, a] of [[305, 137, 21, -.16], [354, 142, 17, .2]]) { put(x, el(X, Y, r, r * .86, a), '#d8a53c', { w: 2.6, g: [X - r, Y - r, X + r, Y + r], m: 1 }); put(x, el(X, Y, r * .68, r * .56, a), '#3aa9f0', { w: 1.6, g: [X - r, Y - r, X + r * .6, Y + r] }); ln(x, `M${X - r * .4} ${Y + 2}L${X - 1} ${Y - r * .38}M${X - r * .05} ${Y + 5}L${X + r * .28} ${Y - r * .24}`, '#ffffff', 2.6, .85); } } },
@@ -81,6 +81,21 @@ const HA = (() => {
     h_voanh: { b: 1, box: [176, -6, 440, 216], z: 1.006, hs: .25, d(x) { for (const [X, Y, h, w, a] of [[232, 152, 66, 12, -.62], [264, 136, 92, 13, -.3], [306, 128, 118, 14, -.02], [348, 130, 94, 13, .26], [380, 144, 68, 12, .55]]) { x.save(); x.translate(X, Y); x.rotate(a); put(x, `M${-w} 8Q${-w * .5} ${-h * .5} ${w * .2} ${-h}Q${w * .7} ${-h * .4} ${w} 8Z`, '#1c0c3a', { w: 3, g: [-w, -h, w, 6] }); ln(x, `M0 ${-h * .2}L${w * .2} ${-h * .84}`, '#c88aff', 3, .95); x.restore(); } put(x, 'M214 182C246 144 322 128 396 160L394 176C322 152 254 166 222 196Z', '#3a1f6a', { w: 3, g: [220, 140, 390, 184], m: 1 }); put(x, el(308, 148, 15, 10, 0), '#0a0418', { w: 2.4, g: [296, 140, 320, 158] }); put(x, el(308, 148, 6, 8, 0), '#f0d8ff', { w: 0, g: [302, 142, 314, 154] }); } },
     h_non: { b: 1, box: [150, 30, 456, 196], z: 1.006, hs: .2, d(x) { put(x, 'M162 176C220 132 262 84 300 42C346 78 396 112 446 146C380 142 246 150 162 176Z', '#e8c88a', { w: 3.4, g: [220, 60, 380, 160] }); ln(x, 'M194 156C262 132 346 124 414 128M224 130C274 112 336 106 380 106M256 98C284 88 322 84 344 84', '#a8804a', 2.6, .7); ln(x, 'M300 44C286 90 262 132 236 158M300 44C318 84 338 114 360 142', '#c8a060', 2, .7); } },
     /* giáp vai theo tộc và bậc */
+    /* giáp vai cho nhân vật tranh lớp: khung kim loại góc cạnh và tinh thể cắt mặt, cùng kiểu với găng tay; khung đổi màu theo bậc đồ */
+    vai3: { b: 'v', k: .8, box: [-46, -46, 46, 56], z: 1.012, d(x, t, c) {
+      const N = '#1f2a63', M = t < 2 ? mix3(c, '#c99a4a', .45) : c, pl = (d, k, m, w, g) => put(x, d, k, { w, g: g || [-22, -28, 20, 26], m }); x.translate(-1, -1); x.scale(.86, .86);
+      pl('M-27 14L-30 32L-20 43L0 49L17 42L27 30L27 12Z', M, 1, 2.4, [-24, 14, 22, 48]); pl('M-23 14L-25 30L-17 38L0 43L14 37L22 28L23 12Z', N, 0, .9, [-20, 14, 18, 44]);
+      if (t > 4) pl('M-24 -16L-44 -38L-36 -14L-31 4Z', M, 1, 2.2, [-42, -34, -24, 2]);
+      pl('M-32 8L-30 -14L-14 -32L10 -33L29 -17L33 6L19 21L0 28L-20 21Z', M, 1, 2.8);
+      pl('M-25 6L-24 -11L-11 -25L8 -26L22 -14L26 4L15 15L0 21L-15 15Z', N, 0, 1.1);
+      x.save(); x.globalAlpha *= .55; x.fillStyle = '#7f9be8'; x.fill(new Path2D('M-23 -10L-11 -24L7 -25L2 -20L-9 -19L-18 -8L-20 5L-24 5Z')); x.restore();
+      ln(x, 'M-30 -13L-14 -31L9 -32', li(M, .75), 1.3, .9); ln(x, 'M-15 15L0 21L15 15', li(M, .3), 1.2, .8);
+      cutG(x, 0, -3, t > 4 ? 11 : 9, t > 4 ? 16 : 13.5, t > 7 ? '#ff5a78' : '#46c4ff'); } },
+    /* mũ cho nhân vật tranh lớp: huy hiệu gắn giữa cặp kính, bậc cao thêm cánh ở quai kính; không che mặt */
+    mu3: { b: 1, box: [206, 50, 392, 170], z: 1.006, hs: .2, d(x, t, c) {
+      const M = t < 2 ? mix3(c, '#c99a4a', .45) : c, w = (X, Y, a, l, f) => { x.save(); x.translate(X, Y); x.scale(f, 1); x.rotate(a); put(x, `M0 4L${l * .3} -9L${l} -3L${l * .62} 3L${l * .7} 7L${l * .3} 8Z`, M, { w: 2, g: [0, -8, l, 8], m: 1 }); x.restore(); };
+      if (t > 2) { w(256, 146, -2.2, 42, 1); w(258, 152, -2.65, 32, 1); w(346, 118, -.95, 34, 1); }
+      put(x, `M290 130L${t > 5 ? 288 : 293} 104L300 ${t > 5 ? 84 : 94}L306 ${t > 5 ? 68 : 80}L313 ${t > 5 ? 82 : 92}L324 100L324 125L309 139Z`, M, { w: 2.4, g: [288, 80, 324, 138], m: 1 }); cutG(x, 307, 113, 8.5, 13.5, t > 5 ? '#ff5a78' : '#46c4ff'); } },
     vaiL: { b: 'v', box: [-52, -48, 48, 52], z: 1.012, d(x, t, c) {
       /* giáp vai nhiều lớp: thép ánh màu bậc, gờ vàng, tinh thạch xanh như găng của nhân vật */
       const G = '#d9a63c', N = '#232c5c', pl = (d, k, y0, y1) => { put(x, d, k, { w: 3.4, g: [-30, y0, 30, y1], m: 1 }); }, rim = d => { ln(x, d, '#2a1a10', 7.4); ln(x, d, G, 4.6); ln(x, d, '#fff0b8', 1.5, .8); };
@@ -108,14 +123,14 @@ const gUnit = new T3.PlaneGeometry(1, 1);
 function heroGear(O, L, b) {
   const PX = HERO_H / HR, list = [], tex = [], mk = (k, t, c) => { const tx = haTex(k, t, c), H = HA[k], [a, q, r, s] = H.box, m = new T3.Mesh(gUnit, paintMat(tx)), g = new T3.Group(); tx.ref++; tex.push(tx); for (const u of ['uFlash', 'uTint', 'a']) m.material.uniforms[u] = O.mat.u[u]; m.frustumCulled = false; m.renderOrder = H.z; const hd = H.b === 1 ? O.hd || .87 : O.hd ? H.b === 'v' ? .6 : .72 : 1; m.scale.set((r - a) * hd * PX, (s - q) * hd * PX, 1); if (H.b === 1) m.position.set(((a + r) / 2 - 291) * hd * PX, (238 - (q + s) / 2) * hd * PX, 0); else m.position.set((a + r) / 2 * hd * PX, -(q + s) / 2 * hd * PX, 0); g.add(m); O.body.add(g); list.push([g, H, m]); return g; };
   if (L.hat) mk('h_' + L.hat); else if (b === 'lam' && !L.mu && !O.hd) mk('kinh'); if (b === 'luc') mk('sung'); if (b === 'xich') { mk('than1'); mk('than2'); }
-  if (L.mu) mk('mu', L.mu[0] > 5 ? 6 : L.mu[0] > 2 ? 3 : 0, TIER_C[L.mu[0]]); if (L.va) mk({ lam: 'vaiL', luc: 'vaiM', xich: 'vaiH' }[b], L.va[0], TIER_C[L.va[0]]); if (L.kh) mk('khien', L.kh[0], TIER_C[L.kh[0]]);
+  if (L.mu) mk(O.v3 ? 'mu3' : 'mu', L.mu[0] > 5 ? 6 : L.mu[0] > 2 ? 3 : 0, TIER_C[L.mu[0]]); if (L.va) mk({ lam: O.v3 ? 'vai3' : 'vaiL', luc: 'vaiM', xich: 'vaiH' }[b], L.va[0], TIER_C[L.va[0]]); if (L.kh) mk('khien', L.kh[0], TIER_C[L.kh[0]]);
   let feet = null; if (L.gi && L.gi[0] > 4) { feet = [mk('canhc', 0, TIER_C[L.gi[0]]), mk('canhc', 0, TIER_C[L.gi[0]])]; feet[1].f = 1; }
   /* áo choàng */
   let cp = null; if (b !== 'lam' || L.hat && L.cape) { const tx = capeTex(b === 'lam' ? L.cape : b), M = 9, g = new T3.BufferGeometry(), p = new Float32Array((M + 1) * 6), uv = [], ix = []; tx.ref++; tex.push(tx); for (let i = 0; i <= M; i++) { uv.push(0, 1 - i / M, 1, 1 - i / M); if (i < M) { const a = i * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } g.setAttribute('position', new T3.BufferAttribute(p, 3).setUsage(T3.DynamicDrawUsage)); g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new T3.Mesh(g, paintMat(tx)); m.material.side = T3.DoubleSide; for (const u of ['uFlash', 'uTint', 'a']) m.material.uniforms[u] = O.mat.u[u]; m.frustumCulled = false; m.renderOrder = .93; O.body.add(m); cp = { g, p, m, M, C: null, N: 7, t: rnd(9) }; }
   const at1 = b === 'lam' ? [262, 240] : b === 'luc' ? [258, 226] : [268, 306], LN = b === 'luc' ? 21 : 19, WD = b === 'luc' ? [20, 52] : [22, 50];
   return {
     step(B, S1, dt, d, sp, X, Y, wp, un, hx, hy, k0) {
-      for (const [g, H] of list) { let q, r, x = 0, y = 0; if (H.b === 1) { q = B[1]; r = -Math.atan2(q[2], q[3]); x = hx * H.hs * .5; y = hy * H.hs * .5; } else if (H.b === 'v') { q = B[2]; r = -(-Math.atan2(q[2], -q[3])) * .42; } else if (H.b === 'f') { q = B[g.f ? 13 : 10]; r = Math.atan2(q[3], q[2]) * .8; x = -9; y = 6; } else { q = B[6]; r = Math.atan2(q[3], q[2]) * .35; x = q[2] * 24; y = q[3] * 24; } g.position.set((q[0] + x) * PX, (q[1] + y) * PX, 0); g.rotation.z = r; }
+      for (const [g, H] of list) { let q, r, x = 0, y = 0; if (H.b === 1) { q = B[1]; r = -Math.atan2(q[2], q[3]); x = hx * H.hs * .5; y = hy * H.hs * .5; } else if (H.b === 'v') { q = B[2]; r = -(-Math.atan2(q[2], -q[3])) * (H.k || .42); } else if (H.b === 'f') { q = B[g.f ? 13 : 10]; r = Math.atan2(q[3], q[2]) * .8; x = -9; y = 6; } else { q = B[6]; r = Math.atan2(q[3], q[2]) * .35; x = q[2] * 24; y = q[3] * 24; } g.position.set((q[0] + x) * PX, (q[1] + y) * PX, 0); g.rotation.z = r; }
       if (!cp) return; const c = cp, a0 = wp(S1(at1)), L1 = LN * k0, h = Math.min(dt, .033) || .001; c.t += dt; if (!c.C || Math.hypot(c.C[0].x - a0[0], c.C[0].y - a0[1]) > 300) c.C = Array.from({ length: c.N }, (_, i) => ({ x: a0[0] - d * i * 5, y: a0[1] - i * L1, ox: a0[0] - d * i * 5, oy: a0[1] - i * L1 }));
       const P0 = c.C, fr = Math.exp(-4 * h); P0.forEach((p, i) => { if (!i) { p.x = p.ox = a0[0]; p.y = p.oy = a0[1]; return; } const vx = (p.x - p.ox) * fr, vy = (p.y - p.oy) * fr; p.ox = p.x; p.oy = p.y; p.x += vx + (-d * (190 + sp * 3.6) + Math.sin(c.t * 2.3 - i * .8) * 170) * h * h; p.y += vy + (-1500 + Math.min(900, sp * 3.4) + Math.sin(c.t * (4 + sp * .025) - i) * (150 + sp * 3)) * h * h; });
       for (let e = 0; e < 4; e++) for (let i = 1; i < c.N; i++) { const p = P0[i], o = P0[i - 1], ex = p.x - o.x, ey = p.y - o.y, l = Math.hypot(ex, ey) || 1, m = (l - L1) / l * (i === 1 ? 1 : .5); p.x -= ex * m; p.y -= ey * m; if (i > 1) { o.x += ex * m; o.y += ey * m; } const bx = (p.x - a0[0]) * d; if (bx > -2 - i * 2.4) p.x = a0[0] - d * (2 + i * 2.4); const fl = Y + 5; if (p.y < fl) p.y = fl; }

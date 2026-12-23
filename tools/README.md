@@ -9,3 +9,4 @@
 - `test/dai_vong.js`: ấn Đài Vọng, đổi màu, tải lại, qua cổng, lỗi ghi, dữ liệu hỏng.
 - `test/sua_luu.js`: `fixSave` với hồ sơ cũ và dữ liệu sai kiểu.
 - `test/nhip_khung.js`, `test/fps_that.js`, `test/chi_phi.js`: bộ tự chỉnh độ nét, thời gian khung thật và chi phí từng khâu vẽ. Thêm `GPU=1` trên máy có GPU.
+- `test/ba_cau_hinh.js`, `test/chon_tay.js`: đối chứng các bộ tự giảm chất lượng; mức đồ họa chọn tay phải được giữ.

@@ -28,28 +28,34 @@ function frame(now) {
   if (mode === 'cine' || CN) { cineStep(dt); drawFrame(); music(); } else if (mode === 'play') { update(dt); dragon?.step(dt); camStep(dt); stepEnv(dt); drawFrame(); UI.overlay(); UI.hud(); music(); autoQ(!dai || dai > 2 ? ms / 1000 : 0); if ((saveT += dt) > 12) { saveT = 0; save(); } } else if (titleScene) { titleStep(dt); drawFrame(); }
 }
 /* tự chỉnh độ nét: xem 45 khung hình gần nhất, tụt dưới ~54 hình/giây thì vẽ thưa bớt, dư sức thì vẽ nét lên */
-const FT = []; let rsT = 0, rsUp = 9, rsTry = 0, rsBase = 0, fpsT = 0, khoa = 0;
+const FT = []; let rsT = 0, rsUp = 9, rsTry = 0, fpsT = 0, khoa = 0, khoaT = 0, khoaCho = 0, nhip = 0;
 function dynRes(ms) {
   FT.push(ms); if (FT.length > 45) FT.shift(); rsT += ms / 1000; fpsT += ms; if (OPT.fps && fpsT > 400) { fpsT = 0; $('fps').textContent = Math.round(1000 * FT.length / FT.reduce((a, b) => a + b, 0)) + ' hình/giây'; }
   if (OPT.dr === 0 || UI.modal || rsT < 1.2 || FT.length < 45 && (FT.length < 12 || rsT < 2.5)) return;
   const L = [...FT].sort((a, b) => a - b), n = L.length, t = n * .09 | 0, M = L.slice(t, n - t), avg = M.reduce((a, b) => a + b, 0) / M.length, lock = avg > 30 && avg < 45 && L[n * .85 | 0] - L[n * .14 | 0] < 4, san = RS <= minRS() + .01;
+  nhip = avg;
   if (avg > 18.6) {
-    FT.length = 0; rsT = 0; if (khoa && avg < khoa * 1.15) return; khoa = 0;
-    /* vẽ thưa hơn mà nhịp vẫn đứng yên quanh 30: máy đang khóa nhịp (tiết kiệm pin), trả lại độ nét */
-    if (lock && rsTry && rsBase / avg < 1.05 && (rsTry >= 3 || san)) { rsTry = 0; khoa = avg; setScale(1); return; }
-    if (!san) { if (!rsTry) rsBase = avg; rsTry++; setScale(RS * (avg > 28 ? .8 : .9)); rsUp = Math.max(rsUp, 9) * 1.6; }
-  } else if (avg < 17.4 && L[n - 5] < 21 && rsT > rsUp && RS < maxRS() - .01) { rsTry = 0; khoa = 0; setScale(RS * 1.12); FT.length = 0; rsT = 0; }
-  else if (avg < 17.4) khoa = 0;
+    FT.length = 0; rsT = 0; if (khoa && avg < khoa * 1.15) return; if (khoa && G.time - khoaT < 6) khoaCho = G.time + 60; khoa = 0;
+    /* đã vẽ thưa hết cỡ mà nhịp đứng yên quanh 30: có thể máy khóa nhịp (tiết kiệm pin). Thử vẽ nét lại, chậm đi thật thì hạ xuống và 60 giây sau mới thử nữa */
+    if (lock && san && G.time > khoaCho) { khoa = avg; khoaT = G.time; setScale(1); return; }
+    if (!san) { if (!rsTry++) rsUp = Math.min(45, Math.max(rsUp, 9) * 1.6); setScale(RS * (avg > 28 ? .8 : .9)); }
+  } else if (avg < 17.4) { khoa = khoaCho = rsTry = qThoi = 0; if (L[n - 5] < 21 && rsT > rsUp && RS < maxRS() - .01) { setScale(RS * 1.12); FT.length = 0; rsT = 0; } }
 }
-/* hạ mức đồ họa khi đã vẽ thưa hết cỡ mà vẫn chậm; s: giây thật của khung này. Máy khóa nhịp thì chỉ thử một lượt, xuống tới Thấp vẫn không nhanh hơn thì trả lại mức cũ. */
-let saveT = 0, slow = 0, qT = 0, qThu = null, qThoi = 0;
+/* Mức đồ họa tự động. Vẽ thưa hết cỡ vẫn chậm thì hạ mức. Hết nặng thì thử nâng lại, tới mức cao nhất đã dùng trong phiên.
+   Mỗi lần thử đều đo: máy khóa nhịp mà hạ không nhanh hơn, hoặc nâng lên lại chậm đi, thì trả về mức trước. s: giây thật của khung. */
+let saveT = 0, slow = 0, qT = 0, qTop = 0, qThu = null, qCho = 25, qThoi = 0;
+function qDoi(q) { OPT.q = q; qT = 0; slow = 0; nhip = 0; FT.length = 0; rsT = rsTry = khoaCho = 0; applyOpt(1); }
 function autoQ(s) {
-  if (!s) return; fpsA += (1 / s - fpsA) * Math.min(.5, s * 1.2); qT += s;
-  if (qThu && !OPT.auto) qThu = null;
-  if (qThu && qT > 6) { const [q, f] = qThu; qT = 0; if (fpsA < f * 1.1) { if (OPT.q > 0) OPT.q--; else { qThu = null; qThoi = 1; OPT.q = q; } applyOpt(1); return; } qThu = null; saveOpt(); toast('Đã giảm đồ họa để chạy mượt hơn'); }
-  if (qThu || qT < 4 || OPT.q >= 0 && !OPT.auto || khoa && qThoi) return;
-  if (fpsA < 38 && (khoa || RS <= minRS() + .02)) slow += s; else slow = 0;
-  if (slow > 3 && G.q > 0) { slow = 0; if (khoa) qThu = [OPT.q, fpsA]; else fpsA = 60; qT = 0; OPT.q = Math.min(2, OPT.q) - 1; OPT.auto = 1; applyOpt(1); if (!qThu) saveOpt(), toast('Đã giảm đồ họa để chạy mượt hơn'); }
+  if (!s || UI.modal) return; if (OPT.q >= 0 && !OPT.auto) { qThu = null; qTop = 0; return; }
+  qT += s; qTop = Math.max(qTop, OPT.q); fpsA += (1 / s - fpsA) * Math.min(.5, s * 1.2);
+  if (qThu) {
+    if (qT < 6 || !nhip) return; const t = qThu, tot = t.len ? nhip <= Math.max(17.4, t.ms * 1.1) : nhip < t.ms * .9;
+    if (!t.len && !tot && OPT.q > 0) return qDoi(OPT.q - 1); qThu = null;
+    if (tot) { saveOpt(); if (t.len) qThoi = khoa ? 1 : 0; else toast('Đã giảm đồ họa để chạy mượt hơn'); } else { if (t.len) qCho = Math.min(600, qCho * 2); else qThoi = 1; qDoi(t.q); } return;
+  }
+  if (qT < 4) return; slow = fpsA < 38 && (khoa ? !qThoi : RS <= minRS() + .02) ? slow + s : 0;
+  if (slow > 3 && G.q > 0) { if (khoa) { qThu = { q: OPT.q, ms: khoa }; qDoi(OPT.q - 1); } else { qDoi(Math.min(2, OPT.q) - 1); saveOpt(); toast('Đã giảm đồ họa để chạy mượt hơn'); } }
+  else if (OPT.q < qTop && qT > (khoa ? qCho * 3 : qCho) && nhip && (nhip < 17.4 || khoa)) { qThu = { q: OPT.q, ms: nhip, len: 1 }; qDoi(OPT.q + 1); }
 }
 
 /* ---------- Bàn phím ---------- */

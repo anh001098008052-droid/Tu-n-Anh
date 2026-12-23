@@ -118,7 +118,7 @@ Object.assign(UI, {
 });
 
 /* ---------- Khóa quản trị ---------- */
-const ADM = { on: 0, god: 0, one: 0 };
+const ADM = { on: 0, god: 0, one: 0 }, admDev = () => location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 function lockHash(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let r = 0; r < 4000; r++) for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i) + r; a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); a ^= b >>> 15; b ^= a >>> 13; } return (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0'); }
 const CFG0 = { ...CFG }, CKEY = 'thattinh.cfg', CNUM = ['exp', 'gold', 'drop', 'mobHp', 'mobDmg'];
 try { const c = JSON.parse(store.get(CKEY)); if (c) for (const k in CFG) if (typeof c[k] === typeof CFG[k]) CFG[k] = CNUM.includes(k) ? clamp(c[k], .1, 100) : c[k].slice(0, 200); } catch { }
@@ -139,6 +139,6 @@ document.addEventListener('click', e => {
   if (d.cf) { CFG[d.cf] = +d.v; cfgSave(); return UI.draw(1); } if ('cfgx' in d) { const t = $('cfgO'); t.hidden = false; t.value = cfgText(); t.select(); navigator.clipboard?.writeText(t.value).then(() => toast('Đã chép cấu hình', 'good')).catch(() => toast('Chép thủ công trong khung bên dưới')); } if ('cfg0' in d) { Object.assign(CFG, CFG0); store.del(CKEY); toast('Đã về mặc định'); UI.draw(1); }
 });
 document.addEventListener('submit', e => {
-  const f = e.target; if ('admin' in f.dataset) { e.preventDefault(); if (lockHash($('adp').value) !== CFG.admin) { sfx('fail'); return toast('Sai mật khẩu', 'bad'); } ADM.on = 1; if (!NAV.some(n => n[0] === 'ad')) NAV.push(['ad', 'Quản trị']); sfx('level'); UI.tab = 'ad'; UI.draw(); }
-  if ('cfgf' in f.dataset && ADM.on) { e.preventDefault(); CFG.ten = $('cfT').value.trim() || CFG0.ten; CFG.chu = $('cfC').value.trim(); CFG.thongBao = $('cfN').value.trim(); if ($('cfP').value) CFG.admin = lockHash($('cfP').value); cfgSave(); toast('Đã lưu', 'good'); UI.draw(1); }
+  const f = e.target; if ('admin' in f.dataset) { e.preventDefault(); if (CFG.khoa ? lockHash($('adp').value) !== CFG.khoa : !admDev()) { sfx('fail'); return toast('Sai mật khẩu', 'bad'); } ADM.on = 1; if (!NAV.some(n => n[0] === 'ad')) NAV.push(['ad', 'Quản trị']); sfx('level'); UI.tab = 'ad'; UI.draw(); }
+  if ('cfgf' in f.dataset && ADM.on) { e.preventDefault(); CFG.ten = $('cfT').value.trim() || CFG0.ten; CFG.chu = $('cfC').value.trim(); CFG.thongBao = $('cfN').value.trim(); if ($('cfP').value) CFG.khoa = lockHash($('cfP').value); cfgSave(); toast('Đã lưu', 'good'); UI.draw(1); }
 });

@@ -7,7 +7,8 @@
 | Hạng mục | Trạng thái | Còn thiếu |
 |---|---|---|
 | Mã nguồn trong GitHub của chủ dự án | Đạt | |
-| Không có khóa API, mật khẩu trong mã | Đạt, đã quét | Quét lại ở mỗi lần phát hành |
+| Không có khóa API, mật khẩu trong mã | Đạt từ bản này | Mật khẩu bảng thử cũ từng nằm trong commit `5fdc877`, đã vô hiệu; không dùng lại ở nơi khác |
+| Kho mã GitHub | **Đang công khai** | Chuyển sang riêng tư nếu định thương mại, vì ảnh gốc và mã nguồn ai cũng tải được |
 | Chạy không cần Claude | Đạt | |
 | Tệp gốc nhân vật và script dựng | Đạt | |
 | Quyền với hình ảnh | **Chặn** | Thay hoặc chứng minh quyền cho 108 ảnh; xác nhận 20 mục |

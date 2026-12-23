@@ -11,5 +11,7 @@ const CFG = {
   drop: 1,                      // nhân tỉ lệ rơi đồ, đá, ngọc
   mobHp: 1,                     // nhân máu quái và boss
   mobDmg: 1,                    // nhân sát thương quái và boss
-  admin: '30eedaabb2957c15',           // mã khóa của mật khẩu quản trị, đổi ngay trong game
+  khoa: '',                     // mã khóa của mật khẩu quản trị. Để trống: bảng quản trị chỉ mở được khi chạy game
+                                // trên máy của bạn (mở tệp hoặc localhost), bản đưa lên mạng thì không ai mở được.
+                                // Đặt mật khẩu trong game rồi "Xuất cấu hình". Đừng đưa tệp đã có mã khóa lên kho công khai.
 };

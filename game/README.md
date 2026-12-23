@@ -129,3 +129,5 @@ Ngoại hình cấp 1 của Nhân Tộc lấy từ tranh thiết kế ba dáng c
 - **Thay đổi lối chơi:** chạy liền 1,1 giây thì vào nước rút, nhanh hơn 18%.
 
 Tộc Mộc và tộc Hỏa vẫn dùng khung cũ ở `js/rig.js`.
+- **Bảng quản trị:** không còn mật khẩu mặc định trong mã. Chạy trên máy của bạn thì mở thẳng; bản đưa lên mạng thì khóa hẳn cho tới khi bạn tự đặt `khoa`. Đây chỉ là công cụ thử trong máy người chơi, không phải trang quản trị thật.
+- **Bay cao:** phía trên mép tranh là trời và mây động, tán cây tan thành cụm lá (`crown` trong `js/env.js`).

@@ -64,7 +64,7 @@ sxCv = function (n, c) {
 };
 /* làm sẵn hình lúc rảnh để lần tung chiêu đầu không khựng */
 const hWarm = []; let hwK = ''; function heWarm() { const k = P.race + P.he + P.bo.flat().join(); if (k === hwK) return; hwK = k; hWarm.length = 0; const add = (n, c) => hWarm.push([n, c]); add('h_' + P.he, HE[P.he].c); for (const i of P.bo.flat()) { const s = SKILLS[P.race][i]; if (!P.sk[i] || !s.e) continue; add('h_' + s.e, HE[s.e].c); add('s_' + s.e, HE[s.e].c); if (s.he) HIC[s.t].forEach(n => add(n, n === 'petal' ? '#ffb7d2' : n === 'cloud' ? '#5a42a0' : s.c)); } }
-setInterval(() => { if (mode !== 'play' || !P || !P1?.m) return; heWarm(); const q = hWarm.shift(); if (q) R3.initTexture(texOf('sx' + q[0] + q[1], () => sxCv(q[0], q[1]))); }, 90);
+setInterval(() => { if (typeof mode === 'undefined' || mode !== 'play' || !P || !P1?.m) return; heWarm(); const q = hWarm.shift(); if (q) R3.initTexture(texOf('sx' + q[0] + q[1], () => sxCv(q[0], q[1]))); }, 90);
 
 /* ---------- Vết trúng đòn, phù ấn ---------- */
 let haN = 0, haT = 0; function hitArt(e, x, y, r = 70, big) { if (G.time !== haT) { haT = G.time; haN = 0; } if (++haN > 3 || !SXD['h_' + e]) return; r = Math.min(r, 112); const m = sxM('h_' + e, HE[e].c, r * 2), a = e === 'thuy' ? rnd(-.35, .35) : rnd(TAU), s0 = m.scale.x, T = big ? .34 : .24; m.renderOrder = 8; fx(m, T, k => { const q = .45 + .75 * (1 - (1 - k) ** 4); m.position.set(x * S, y * S, .45); m.scale.set(s0 * q, s0 * q, 1); m.rotation.z = a + (e === 'thuy' ? 0 : k * .25); m.material.uniforms.a.value = Math.min(1, (1 - k) * 2.2); m.material.uniforms.uFlash.value = Math.max(0, 1 - k * 5) * .8; }); }

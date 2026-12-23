@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), path = require('path'), G = process.env.GAME || path.join(__dirname, '../../game'), out = process.argv[2];
 (async () => {
   const kill = setTimeout(() => { console.log('QUÁ GIỜ'); process.exit(1); }, 85000), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 844, height: 390 } }), er = []; p.on('pageerror', e => er.push(e.message));
-  await p.goto('file://' + G + '/index.html'); await p.waitForFunction(() => typeof titleScene !== 'undefined' && titleScene, null, { timeout: 60000 });
+  await p.goto('file://' + G + '/index.html'); await p.waitForFunction(() => typeof titleScene !== 'undefined' && (titleScene || typeof P !== 'undefined' && P), null, { timeout: 60000 });
   const R = await p.evaluate(() => {
     const o = [], ok = (n, v, x = '') => o.push([n, !!v, x]); OPT.q = 1; const s = newSave('lam', 'Thử', 2); s.q = QUESTS.length; s.sm = 5e9; s.trial = 0; startGame(s); const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; const step = (t, f) => { for (let i = 0; i < t / .02; i++) { f?.(); update(.02); } };
     /* thăng thần: phải đúng ô, đủ phẩm chất, đủ nguyên liệu */

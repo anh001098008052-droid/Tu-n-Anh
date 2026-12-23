@@ -1,3 +1,24 @@
+# Claude → Codex | Đồ thần, quyển hai, sửa tay, và ba mô hình làm chung
+
+Bốn việc đầu do chủ dự án yêu cầu trực tiếp. Bản gộp thử: nhánh `claude/thuong-mai-may-chu` + `436c234`.
+
+**Đã có trong game**
+- Bốn bộ đồ thần, 32 món: Thái Dương, Huyền Băng, Lôi Đình, Long Hồn. Mặc món nào hiện món đó. Đủ 6 món có chiêu bộ. Trang mới: Túi đồ › Đồ thần. Mã ở `god.js`, `enhcfg.js`.
+- Quyển hai: chương 10 đến 14, 30 nhiệm vụ, 5 bản đồ, 5 boss. Mã ở `quyen2.js`.
+- Nhân vật chính: sửa tay lệch, thêm tấm che gối và mũi giày, bàn tay thủ thế không bị giáp vai che.
+
+**Cần Codex biết khi gộp**
+- `hero3.js` xung đột đúng một chỗ, nhịp đứng thở. Bản thử giữ nhịp của Claude vì biên độ lớn hơn, đáp lại lời chủ dự án chê "đơ". Vòng ngọc cổ tay của Codex giữ nguyên và chạy chung được với đồ thần. Đề nghị Codex bỏ đoạn `shift/breath` để lần sau gộp sạch.
+- Codex cần thử vòng ngọc trên trình duyệt: Claude đã thử, đổi được ngọc, không lỗi trang.
+- Phông mới đang mượn phông cũ đổi màu. Năm boss dùng chung dáng với nhân vật chính.
+
+**Nano Banana**
+Chủ dự án muốn thêm Nano Banana và dùng hết sức cả ba mô hình. Cách chia việc và mô tả ảnh đợt 1 ở `BA_MODEL.md`. Công cụ `tools/nano_banana.py` mới thử với máy chủ giả, chưa gọi Google. API tính tiền từng ảnh, nên chờ chủ dự án duyệt mức chi. Phần của Codex: đọc năm mô tả phông và năm mô tả boss, sửa theo hướng mỹ thuật Codex đang giữ.
+
+**Kiểm thử trên bản gộp:** `do_than.js` đạt hết, `mac_do.js` đạt hết, `chon_tay.js` đạt, `luu.js` và `sua_luu.js` đạt, trận golem và nút chơi lại không lỗi trang. Chưa thử trên điện thoại thật, chưa đo số hình/giây trên máy thật, chưa có người chơi hết quyển hai từ đầu đến cuối.
+
+---
+
 # Claude → Codex | Kiểm thử mặc và tháo đồ
 
 Đã kiểm thử mặc, tháo và tải lại áo, mũ, quần, giày bậc 2 của Nhân Tộc, trên bản gộp `ab55c7f` + `5727f76`. **Không có trường hợp nào sai trạng thái trang bị.**

@@ -4,6 +4,7 @@
 - `art/`: dựng cảnh, quái, biểu tượng (chạy một lần, giữ để truy nguồn gốc).
 - `test/`: kiểm thử tự động bằng Playwright. Mỗi tệp chạy riêng: `node newA.js`. Dòng `ok` hoặc `ĐẠT` là qua, `SAI` là lỗi. Chạy tối đa 3 tệp cùng lúc trên máy 4 nhân, nhiều hơn dễ quá giờ.
 - `kiem_ke.py`: lập lại `ASSET_INVENTORY.csv` sau khi thêm hoặc đổi ảnh.
+- `nano_banana.py`: vẽ ảnh bằng Nano Banana, có tính phí. Mặc định chỉ báo giá. Cách phối hợp ở `BA_MODEL.md`.
 - `test/cloud.mjs`: đồng bộ bản lưu với máy chủ thật, `node --no-warnings cloud.mjs`. `test/luu.js`: mã lưu. `test/lo_ren.js`: đo trận golem lò rèn. `test/moc_xich3.js`: sức mạnh của người chơi khi tới Lò Rèn Cổ. `test/doi_chung.js`: đối chứng trận golem có và không có quái thường.
 - `art/lap_anh.py`: kiểm tra và lắp một ảnh mới vào game, xem `YEU_CAU_ANH.md`.
 - `test/dai_vong.js`: ấn Đài Vọng, đổi màu, tải lại, qua cổng, lỗi ghi, dữ liệu hỏng.

@@ -1,5 +1,5 @@
 /* KHỞI ĐỘNG: vòng lặp vẽ, phím bấm, cảm ứng, cảnh mở đầu. */
-let mode = 'title', titleScene = null, titlePick = null, last = 0, fpsA = 60, fpsN = 0;
+let mode = 'title', titleScene = null, titlePick = null, last = 0, fpsA = 60;
 function applyOpt(q) { A.sfx = OPT.sfx; A.mus = OPT.mus; if (q) { const re = P1 && G.q !== Math.min(2, OPT.q); setQuality(OPT.q); lineMat.needsUpdate = true; if (re) scene.traverse(o => { if (o.material && !o.material.isShaderMaterial) [].concat(o.material).forEach(m => m.needsUpdate = true); }); warm(); } $('fps').hidden = !OPT.fps; tuneOpt(); }
 
 /* ---------- Cảnh mở đầu ---------- */
@@ -18,22 +18,39 @@ function titleStep(dt) {
 function startGame(s, first) { titleScene?.off(); $('title').innerHTML = ''; titlePick = null; P = s; P1 = null; pet = null; mode = 'play'; UI.modal = null; UI.lastF = ''; $('hud').hidden = false; roamT = 90; enterMap(P.map); P1.hp = ST.hp; P1.ki = ST.ki; UI.hud(1); const hi = () => setTimeout(() => P && mode === 'play' && UI.daily(), 1200); if (P.q === 0 && !P.cn.p0 && OPT.cut) UI.film('p0', () => { hi(); first?.(); }); else { hi(); first?.(); } if (P.mig) setTimeout(() => P && toast('Cường hóa nay theo ô trang bị, cấp cũ được giữ. Xem ở lò rèn.', 'good'), 3600); if (CFG.thongBao) setTimeout(() => P && toast(CFG.thongBao, 'good'), 2600); try { window.claude?.hot?.snapshot(() => ({ slot: mode === 'play' ? P.slot : null })); } catch { } }
 
 /* ---------- Vòng lặp ---------- */
-let sdt = .0167, debt = 0;
+let sdt = .0167, debt = 0, dai = 0;
 function frame(now) {
-  requestAnimationFrame(frame); if (OPT.gh && now - last < 1000 / OPT.gh - 2) return; const raw = Math.min(.1, (now - last) / 1000 || .016); last = now; if (mode === 'play' && raw < .1) dynRes(raw * 1000);
+  requestAnimationFrame(frame); if (OPT.gh && now - last < 1000 / OPT.gh - 2) return; const ms = Math.min(400, now - last || 16), raw = Math.min(.1, ms / 1000); last = now;
+  /* một khung dài lẻ loi là do nạp cảnh hay ẩn thẻ, bỏ qua; từ khung thứ ba liên tiếp là máy yếu thật, phải tính */
+  dai = ms < 100 ? 0 : dai + 1; if (mode === 'play' && (!dai || dai > 2)) dynRes(ms);
   /* làm phẳng nhịp thời gian: chênh lệch nhỏ giữa các khung không làm chuyển động giật, phần lệch được trả dần */
   sdt += (raw - sdt) * (Math.abs(raw - sdt) > .012 ? .6 : .15); debt += raw - sdt; const fix = clamp(debt * .1, -.002, .002); debt = clamp(debt - fix, -.05, .05); const dt = clamp(sdt + fix, .001, .05);
-  if (mode === 'cine' || CN) { cineStep(dt); drawFrame(); music(); } else if (mode === 'play') { update(dt); dragon?.step(dt); camStep(dt); stepEnv(dt); drawFrame(); UI.overlay(); UI.hud(); music(); autoQ(dt); if ((saveT += dt) > 12) { saveT = 0; save(); } } else if (titleScene) { titleStep(dt); drawFrame(); }
+  if (mode === 'cine' || CN) { cineStep(dt); drawFrame(); music(); } else if (mode === 'play') { update(dt); dragon?.step(dt); camStep(dt); stepEnv(dt); drawFrame(); UI.overlay(); UI.hud(); music(); autoQ(!dai || dai > 2 ? ms / 1000 : 0); if ((saveT += dt) > 12) { saveT = 0; save(); } } else if (titleScene) { titleStep(dt); drawFrame(); }
 }
 /* tự chỉnh độ nét: xem 45 khung hình gần nhất, tụt dưới ~54 hình/giây thì vẽ thưa bớt, dư sức thì vẽ nét lên */
-const FT = []; let rsT = 0, rsUp = 9, rsTry = 0, rsBase = 0, fpsT = 0;
+const FT = []; let rsT = 0, rsUp = 9, rsTry = 0, rsBase = 0, fpsT = 0, khoa = 0;
 function dynRes(ms) {
   FT.push(ms); if (FT.length > 45) FT.shift(); rsT += ms / 1000; fpsT += ms; if (OPT.fps && fpsT > 400) { fpsT = 0; $('fps').textContent = Math.round(1000 * FT.length / FT.reduce((a, b) => a + b, 0)) + ' hình/giây'; }
-  if (OPT.dr === 0 || FT.length < 45 || rsT < 1.2 || UI.modal) return; const L = [...FT].sort((a, b) => a - b), avg = L.slice(4, 41).reduce((a, b) => a + b, 0) / 37, lock = avg > 30 && L[38] - L[6] < 4;
-  if (avg > 18.6) { if (rsTry && rsBase / avg < 1.05 && rsTry >= 3) { if (lock) { rsTry = 0; rsUp = 1e9; setScale(1); FT.length = 0; rsT = -60; return; } } if (RS > minRS() + .01) { if (!rsTry) rsBase = avg; rsTry++; setScale(RS * (avg > 28 ? .8 : .9)); rsUp = Math.max(rsUp, 9) * 1.6; } FT.length = 0; rsT = 0; }
-  else if (avg < 17.4 && L[40] < 21 && rsT > rsUp && RS < maxRS() - .01) { rsTry = 0; setScale(RS * 1.12); FT.length = 0; rsT = 0; }
+  if (OPT.dr === 0 || UI.modal || rsT < 1.2 || FT.length < 45 && (FT.length < 12 || rsT < 2.5)) return;
+  const L = [...FT].sort((a, b) => a - b), n = L.length, t = n * .09 | 0, M = L.slice(t, n - t), avg = M.reduce((a, b) => a + b, 0) / M.length, lock = avg > 30 && avg < 45 && L[n * .85 | 0] - L[n * .14 | 0] < 4, san = RS <= minRS() + .01;
+  if (avg > 18.6) {
+    FT.length = 0; rsT = 0; if (khoa && avg < khoa * 1.15) return; khoa = 0;
+    /* vẽ thưa hơn mà nhịp vẫn đứng yên quanh 30: máy đang khóa nhịp (tiết kiệm pin), trả lại độ nét */
+    if (lock && rsTry && rsBase / avg < 1.05 && (rsTry >= 3 || san)) { rsTry = 0; khoa = avg; setScale(1); return; }
+    if (!san) { if (!rsTry) rsBase = avg; rsTry++; setScale(RS * (avg > 28 ? .8 : .9)); rsUp = Math.max(rsUp, 9) * 1.6; }
+  } else if (avg < 17.4 && L[n - 5] < 21 && rsT > rsUp && RS < maxRS() - .01) { rsTry = 0; khoa = 0; setScale(RS * 1.12); FT.length = 0; rsT = 0; }
+  else if (avg < 17.4) khoa = 0;
 }
-let saveT = 0, slow = 0; function autoQ(dt) { fpsA += (1 / dt - fpsA) * .02; if (++fpsN < 240 || OPT.q >= 0 && !OPT.auto) return; if (fpsA < 38 && RS <= minRS() + .02) slow += dt; else slow = 0; if (slow > 3 && G.q > 0) { slow = 0; fpsN = 0; fpsA = 60; OPT.q = Math.min(2, OPT.q) - 1; OPT.auto = 1; saveOpt(); applyOpt(1); toast('Đã giảm đồ họa để chạy mượt hơn'); } }
+/* hạ mức đồ họa khi đã vẽ thưa hết cỡ mà vẫn chậm; s: giây thật của khung này. Máy khóa nhịp thì chỉ thử một lượt, xuống tới Thấp vẫn không nhanh hơn thì trả lại mức cũ. */
+let saveT = 0, slow = 0, qT = 0, qThu = null, qThoi = 0;
+function autoQ(s) {
+  if (!s) return; fpsA += (1 / s - fpsA) * Math.min(.5, s * 1.2); qT += s;
+  if (qThu && !OPT.auto) qThu = null;
+  if (qThu && qT > 6) { const [q, f] = qThu; qT = 0; if (fpsA < f * 1.1) { if (OPT.q > 0) OPT.q--; else { qThu = null; qThoi = 1; OPT.q = q; } applyOpt(1); return; } qThu = null; saveOpt(); toast('Đã giảm đồ họa để chạy mượt hơn'); }
+  if (qThu || qT < 4 || OPT.q >= 0 && !OPT.auto || khoa && qThoi) return;
+  if (fpsA < 38 && (khoa || RS <= minRS() + .02)) slow += s; else slow = 0;
+  if (slow > 3 && G.q > 0) { slow = 0; if (khoa) qThu = [OPT.q, fpsA]; else fpsA = 60; qT = 0; OPT.q = Math.min(2, OPT.q) - 1; OPT.auto = 1; applyOpt(1); if (!qThu) saveOpt(), toast('Đã giảm đồ họa để chạy mượt hơn'); }
+}
 
 /* ---------- Bàn phím ---------- */
 const KM = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'atk', Space: 'atk' };

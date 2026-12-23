@@ -151,13 +151,28 @@ body:has(#beat:not([hidden])) #track,body:has(#beat:not([hidden])) #buffs{displa
 #hud .bars{background:#071828b8;border:0;box-shadow:none}
 #hud #stick{opacity:.65}
 @media(max-height:480px){#hud #me{transform:scale(.76);transform-origin:top left}#beat{top:calc(82px + env(safe-area-inset-top));max-width:55vw}}
+#hud #me .bars,#hud #mapb,#hud #top.opened{background:linear-gradient(110deg,#091521f5,#132431d9);border:1px solid #a4d7ed45;clip-path:none;border-radius:14px;box-shadow:0 4px 16px #0003}
+#hud #face,#hud #skills .sk{border:2px solid #b7e6f899;box-shadow:0 2px 9px #010916bb;background:#101e2eee}
+#hud #skills .sk.k0,#hud #face{border-color:#ffe1a3}
+#hud #skills .sk:active{filter:brightness(1.45)}
+#hud #stick{border:1px solid #b0edff88;background:radial-gradient(circle,#7de1ff32 0 35%,#09152499 36% 63%,#99e7ff33 64% 65%,#091524bb 66%)}
+#hud #stick i{background:radial-gradient(circle at 35% 30%,#ffffff,#65c9e8 70%);box-shadow:0 0 16px #56eaff66}
+#hud .bars .bar{background:#030b14;border:0;box-shadow:none}
+#hud #bHp{background:linear-gradient(90deg,#f14755,#ffa475)}
+#hud #bKi{background:linear-gradient(90deg,#358afa,#61f4ec)}
+#hud #top:not(.opened) #cash{top:68px}
+@media(orientation:portrait),(max-width:740px){#hud #top:not(.opened) #cash{top:112px}}
+body #beat{background:linear-gradient(100deg,#07121ff5,#132433de);border:1px solid #a0c1d13d;border-left:3px solid #ffc275;border-radius:3px 13px 13px 3px;padding:7px 14px;color:white;font:650 14px/1.35 system-ui;box-shadow:0 6px 18px #0003}
+#beat::before{content:attr(data-story);display:block;font:700 10px/1.5 system-ui;letter-spacing:1.2px;color:#91e6ed}
+#beat[data-phase]::before{display:none}
+@media(max-height:480px){body #beat{font-size:13px;padding:6px 12px}}
 </style>
 <button id="beat" hidden></button>
 `)
 ;(()=>{
 const btn=$('beat'), slot='forgePilot2',run=startGame,prev=killFoe
 let stage=0,clock=0,tries=0,fx=0
-const desc=['Bác Đe • Nhận nhiệm vụ','Vết búa','Mạt đồng','Hạ Lò Rèn Sống','Gõ khi sáng','Đồng Vọng • Đổi màu']
+const desc=['Nhận lời Bác Đe ›','Soi vết búa','Lần theo mạt đồng','Hạ Lò Rèn Sống','Gõ khi sáng','Đồng Vọng • Đổi màu']
 UI.daily=()=>{}
 const original=boot
 boot=function(){
@@ -211,19 +226,19 @@ function advance(n,msg){
  if(pending)msg='Chưa lưu • Đang thử lại, đừng đóng trang'
  stage=n;clock=0;toast(msg,'good');burst(P1.x,P1.y+45,'#ffd370',24,8)
 }
-killFoe=function(f){let ok=pilot()&&f.forge&&stage===3&&f.id==='golem'&&f.boss&&!f.dead&&W.map.id==='xich3';prev(f);if(ok)advance(4,'Nhận chốt đồng • Gõ đe ở nhịp 7')}
+killFoe=function(f){let ok=pilot()&&f.forge&&stage===3&&f.id==='golem'&&f.boss&&!f.dead&&W.map.id==='xich3';prev(f);if(ok)advance(4,'Giọng bên kia cửa: Gõ tiếng thứ bảy, em sẽ đáp lại!')}
 function goal(){return [130,510,1060,foes.find(f=>f.forge&&!f.dead)?.x||1630,P1.x,P1.x][stage]}
 btn.onclick=()=>{
  if(!pilot()||UI.pause||P1.dead)return
  const target=foes.find(f=>f.forge&&!f.dead)
  if(stage===3&&target?.pulse>=2)return dodge()
- if(!stage)return advance(1,'Bác Đe: Sáu tiếng rồi im. Tìm dấu búa bên phải!')
+ if(!stage)return advance(1,'Bác Đe: Nhịp cuối tắt rồi. Con gái ta vẫn ở dưới lò!')
  if(stage<4&&Math.abs(goal()-P1.x)>110){toast('Đi theo mũi tên đến gần mục tiêu');return}
- if(stage===1)advance(2,'Một vệt đồng dẫn sâu vào lò…')
- else if(stage===2)advance(3,'Bác Đe: Nhịp thứ bảy nằm trong tim nó!')
+ if(stage===1)advance(2,'Vết búa từ bên trong… Có người đang gõ cửa!')
+ else if(stage===2)advance(3,'Bác Đe: Golem giữ chìa khóa. Né nhịp bảy rồi đánh!')
  else if(stage===3){if(target)P1.target=target;useSkill(0)}
  else if(stage===4){
- if(clock>=3||tries>=2)advance(5,'Mở ấn Đồng Vọng • Chạm để đổi sắc')
+ if(clock>=3||tries>=2)advance(5,'Cửa lò mở. Em gái trao ấn Đồng Vọng.')
  else{tries++;toast('Đợi nhịp 7 hoặc thử lại')}
  }else{P.tint=((P.tint||0)+1)%3;save()}
 }
@@ -250,6 +265,8 @@ update=function(dt){
   if(phase==='counter')str='Đánh • '+boss.open.toFixed(1)+'s'
  }else if(btn.dataset.phase)delete btn.dataset.phase
  if(pending)str+=' • Chưa lưu'
+ const story=['01  /  NHỊP LỬA THỨ BẢY','02  /  CÁNH CỬA CÂM','03  /  TÍN HIỆU','04  /  KẺ GIỮ LÒ','05  /  LỜI HỒI ĐÁP','06  /  ĐỒNG VỌNG'][stage]
+ if(btn.dataset.story!==story)btn.dataset.story=story
  if(btn.textContent!==str)btn.textContent=str
  btn.style.color=stage===4&&clock>=3?'#7fffea':'#ffe2a1'
 }

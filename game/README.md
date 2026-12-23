@@ -91,3 +91,15 @@ Boss mẫu: ở Đồng Cỏ Lam, tới Trụ Đá Cổ giữa bản đồ và b
 - **20 chiêu hệ** (`js/heart.js`): mỗi hệ hai chiêu, tộc nào cũng học được. Sửa tên, sức mạnh, mức mở khóa ở `HSKN` trong `js/he.js`; sửa hình ở `SXD` trong `js/heart.js`.
 - **Bảng kỹ năng** (`js/heui.js`): ba bộ chiêu, thẻ "10 hệ". Phím Q xoay ba bộ.
 - **Bản lưu cũ**: tự nâng lên, giữ nguyên hai bộ chiêu đã xếp, thêm bộ 3.
+
+## Bản cập nhật 7: phim cốt truyện, chương "Mười màu của Khoai"
+
+- **13 đoạn phim** dựng ngay trong game bằng nhân vật và bản đồ thật (`js/cine.js` là máy chiếu, `js/film.js` là kịch bản). Bấm hoặc nhấn Space để qua câu, Esc hoặc nút "Bỏ qua phim" để thoát. Xem lại ở Nhiệm vụ, thẻ Hồ sơ, mục "Phim đã xem". Tắt ở Cài đặt, dòng "Phim cốt truyện"; khi tắt, đoạn đó kể bằng chữ.
+- **Chương mới 6 nhiệm vụ** (h1 đến h6) giải thích vì sao có mười hệ. Truyện nay có 9 chương, 68 nhiệm vụ. Bản lưu cũ tự chuyển đúng nhiệm vụ đang làm (`OLD62` trong `js/story.js`).
+- **Kiểu nhiệm vụ mới**: `rx` (gây phản ứng giữa hai hệ), `lamp` (thắp mười ngọn đèn ở Phế Tích Sao; chế độ tự đánh biết đi thắp).
+- **Truyện trong lúc đánh** (`js/story2.js`): lời điện đàm giữa nhiệm vụ (`MID`), trùm nói theo lượng máu (`TAUNT`), Vô Ảnh thì thầm khi bạn sắp gục (`WHIS`).
+- **Lựa chọn có hậu quả**: năm đồng minh tới giúp trận Vô Ảnh, cách giúp đổi theo bốn lựa chọn trước đó.
+- **Hội thoại**: người nói bước tới đứng cạnh nhân vật; Già Làng và Bác Đe ở xa thì hiện mờ. Chân dung có nét mặt theo câu nói.
+- **Hệ**: quái ngã thì vết hệ nhảy sang con gần nhất, nên phản ứng vẫn xảy ra khi bạn quá mạnh.
+
+Thêm phim: viết một mục trong `CINES` (`js/film.js`), rồi đặt `{ cin: 'tên' }` vào `say` hoặc `end` của nhiệm vụ, hoặc `post: 'tên'` để chiếu sau khi trả.

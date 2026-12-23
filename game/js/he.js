@@ -64,8 +64,16 @@ const heTell = f => f.tell = f.tell > G.time ? f.tell : 0;
 const hitFoeH = hitFoe; hitFoe = function (f, d, o = {}) {
   const e = f.dead || o.raw ? null : heHit(o); if (!e || !d) return hitFoeH(f, d, o); const H = HE[e], w = heOf(f), k = H.k === w ? 1.25 : HE[w].k === e && w !== H.k ? .85 : 1, x = f.x, y = f.y + f.h * .55; d *= heP(e) * k * (f.arB > G.time ? 1.12 : 1); hitFoeH(f, d, o);
   if (onCam(f)) hitArt(e, x - Math.sign(x - P1.x) * f.r * .3, y, Math.min(74, 24 + f.r * .55)); if (k > 1 && !heTell(f)) { f.tell = G.time + 2.4; say(x, f.y + f.h + 30, 'Khắc hệ!', H.c); }
-  if (P.hx) P.hx[e]++; if (f.dead) return; heState(f, e, d); const m = f.hm; if (m && m.e !== e && m.t > G.time && !(f.rxT > G.time)) { const R = HRX[HRK(m.e, e)]; if (R) { f.hm = null; f.rxT = G.time + 1.6; return react(f, R, d, HRK(m.e, e)); } } f.hm = { e, t: G.time + 4.5 };
+  if (P.hx) P.hx[e]++; if (f.dead) return hePass(f, e, d); heState(f, e, d); const m = f.hm; if (m && m.e !== e && m.t > G.time && !(f.rxT > G.time)) { const R = HRX[HRK(m.e, e)]; if (R) { f.hm = null; f.rxT = G.time + 1.6; return react(f, R, d, HRK(m.e, e)); } heMix(f, e, m); } f.hm = { e, t: G.time + 4.5 };
 };
+/* cặp hệ không có phản ứng riêng vẫn tính là hai màu chạm nhau khi đang làm nhiệm vụ */
+function heMix(f, e, m) { if (curQ()?.t !== 'rx' || f.rxT > G.time) return; f.rxT = G.time + 1.6; E.flash(f.x, f.y + f.h / 2, HE[m.e].c, 100, .3); E.wave(f.x, f.y + f.h / 2, HE[e].c, 110, .4); say(f.x, f.y + f.h + 30, HE[m.e].n + ' chạm ' + HE[e].n, HE[e].c); ev('rx'); }
+/* quái ngã ngay thì vết hệ nhảy sang con gần nhất; ngã khi đang mang hệ khác thì phản ứng nổ ở con đó */
+function hePass(f, e, d) {
+  let g = null, b = 280; for (const q of foes) { const k = Math.abs(q.x - f.x); if (q !== f && !q.dead && k < b) { b = k; g = q; } }
+  const m = f.hm, R = m && m.e !== e && m.t > G.time && HRX[HRK(m.e, e)]; f.hm = null; if (!g) { if (R) { E.flash(f.x, f.y + f.h / 2, R[1], 120, .3); say(f.x, f.y + f.h + 30, R[0], R[1]); ev('rx'); } return; }
+  if (onCam(f)) E.zap(f.x, f.y + f.h / 2, g.x, g.y + g.h / 2, HE[e].c, 4, .18); if (R && !(g.rxT > G.time)) { g.rxT = G.time + 1.6; return react(g, R, d * .5, HRK(m.e, e)); } if (m && m.e !== e && m.t > G.time && !R) heMix(f, e, m); if (!g.hm || g.hm.t < G.time) g.hm = { e, t: G.time + 4.5 };
+}
 function heState(f, e, d) {
   const B = f.boss, T = G.time;
   if (e === 'kim') f.arB = T + (B ? 2.5 : 4); else if (e === 'moc') { if (T - hmT > .35 && P1.hp < ST.hp && !P1.dead) { hmT = T; P1.hp = Math.min(ST.hp, P1.hp + ST.hp * .01); part(f.x, f.y + f.h / 2, { vx: (P1.x - f.x) * S * 2.4, vy: 1.5, life: .4, size: .18, c: '#b8ff8a', k: 2 }); } }

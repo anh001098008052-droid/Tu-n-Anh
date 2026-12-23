@@ -24,17 +24,17 @@ Object.assign(UI, {
   },
   scNext() {
     const s = this.sc; if (!s) return; if (s.typing) { s.typing = 0; return; } if (s.ask) return;
-    const pass = l => !(Array.isArray(l) && l[0] !== '?' && typeof l[2] === 'string') || (l[2] === 'race' ? P.race : P.ch[l[2]] || 0) === l[3]; let l; do { l = s.L[++s.i]; } while (l && !pass(l));
-    if (!l) return this.scEnd(); const e = $('scene'); e.hidden = false; const last = !s.L.slice(s.i + 1).some(pass), B = $('scB');
+    const pass = l => l.cin ? !!OPT.cut : !(Array.isArray(l) && l[0] !== '?' && typeof l[2] === 'string') || (l[2] === 'race' ? P.race : l[2] === 'phim' ? +!!OPT.cut : P.ch[l[2]] || 0) === l[3]; let l; do { l = s.L[++s.i]; } while (l && !pass(l));
+    if (!l) return this.scEnd(); if (l.cin) return this.film(l.cin, () => { this.modal = 'scene'; document.body.classList.add('cine'); this.scNext(); }); const e = $('scene'); e.hidden = false; const last = !s.L.slice(s.i + 1).some(pass), B = $('scB');
     if (l[0] === '?') {
       const pickIt = n => { if (!s.replay) P.ch[l[1]] = n; s.ask = 0; s.L.splice(s.i + 1, 0, ['me', l[2][n][0]], ...l[2][n][1]); this.scNext(); };
       if (s.replay) return pickIt(P.ch[l[1]] || 0); s.ask = 1; $('scT').textContent = 'Bạn sẽ nói gì?'; $('scN').hidden = true; e.className = 'ask'; B.innerHTML = l[2].map((o, i) => `<button class="opt" data-pick="${i}">${esc(qText(o[0]))}</button>`).join(''); s.pick = pickIt; return;
     }
-    const who = Array.isArray(l) ? l[0] || null : null, t = qText(Array.isArray(l) ? l[1] : l); e.className = who ? who === 'me' ? 'me' : 'other' : 'narr'; $('scN').hidden = !who; if (who) { $('scN').textContent = nameOf(who); e.style.setProperty('--c', colOf(who)); $('scI').src = faceBig(who); }
+    const who = Array.isArray(l) ? l[0] || null : null, t = qText(Array.isArray(l) ? l[1] : l); e.className = who ? who === 'me' ? 'me' : 'other' : 'narr'; stgTalk(who); $('scN').hidden = !who; if (who) { $('scN').textContent = nameOf(who); e.style.setProperty('--c', colOf(who)); const I = $('scI'); I.src = faceBig(who); I.className = ''; I.offsetWidth; I.className = exOf(t); }
     B.innerHTML = `${last && s.rw ? `<div class="rw">${this.rw(s.rw)}</div>` : ''}<span><button class="skip" data-scskip>Bỏ qua</button><button class="bt" data-scnext>${last ? s.rw ? 'Nhận thưởng' : 'Đóng' : 'Tiếp'}</button></span>`;
     const T = $('scT'); T.innerHTML = [...t].map(c => `<i>${esc(c)}</i>`).join(''); const C = T.children, t0 = performance.now(); s.typing = 1; const run = () => { if (this.sc !== s || T.children !== C) return; const n = s.typing ? Math.min(C.length, Math.floor((performance.now() - t0) / 17)) : C.length; for (let k = s.shown || 0; k < n; k++) { C[k].className = 'v'; if (s.typing) talk(who, C[k].textContent); } s.shown = n; if (n < C.length) requestAnimationFrame(run); else s.typing = 0; }; s.shown = 0; run();
   },
-  scSkip() { const s = this.sc; if (!s || s.ask) return; const j = s.replay ? -1 : s.L.findIndex((l, i) => i > s.i && l[0] === '?'); s.typing = 0; if (j < 0) return this.scEnd(); s.i = j - 1; this.scNext(); },
+  scSkip() { const s = this.sc; if (!s || s.ask) return; const j = s.replay ? -1 : s.L.findIndex((l, i) => i > s.i && (l[0] === '?' || l.cin && OPT.cut && !P.cn[l.cin])); s.typing = 0; if (j < 0) return this.scEnd(); s.i = j - 1; this.scNext(); },
   scEnd() { const s = this.sc; this.sc = null; $('scene').hidden = true; document.body.classList.remove('cine'); this.modal = null; sfx('ui'); s.done?.(); },
   /* thẻ chương */
   chapter(i, cb) {
@@ -42,7 +42,7 @@ Object.assign(UI, {
     const t = setTimeout(() => this.cardEnd(), 4200); this.cardEnd = () => { clearTimeout(t); this.cardEnd = () => { }; e.hidden = true; this.modal = null; cb?.(); };
   }, cardEnd() { },
   /* ---------- Nhiệm vụ chính ---------- */
-  turnIn() { const q = curQ(); if (!q || this.modal && this.modal !== 'dlg') return; this.close(); const meet = q.t === 'talk' || q.t === 'find'; this.scene(meet ? q.say : q.end || (q.auto ? [['ni', 'Xong rồi, sư phụ!']] : [[q.at || 'truong', 'Làm tốt lắm, {TEN}. Đây là phần của con.']]), () => this.advance(q), q.rw); },
+  turnIn() { const q = curQ(); if (!q || this.modal && this.modal !== 'dlg') return; this.close(); const meet = q.t === 'talk' || q.t === 'find'; this.scene(meet ? q.say : q.end || (q.auto ? [['ni', 'Xong rồi, sư phụ!']] : [[q.at || 'truong', 'Làm tốt lắm, {TEN}. Đây là phần của con.']]), () => q.post ? this.film(q.post, () => this.advance(q)) : this.advance(q), q.rw); },
   advance(q) {
     P.q++; P.qp = 0; this.give(q.rw); sfx('level'); const n = curQ(); placeQ(1); if (n?.t === 'boss' && W.map.boss && goMap(n) === W.map.id && !foes.some(f => f.id === W.map.boss && !f.dead)) { spawnBoss(W.map.boss, W.map.w - 330, W.map.tier); shake(.5); sfx('roar'); } ev('x'); save(); const go = () => { if (n && n.t !== 'talk' && n.t !== 'find') this.scene(n.say, () => this.quest()); this.quest(); };
     if (!n) return this.scene([['ni', 'Hết chuyện rồi, nhưng đường vẫn còn dài. Đi đâu nữa không sư phụ?']], () => this.banner('Hoàn thành cốt truyện', '#ffd23f')); n.ch !== q.ch ? this.chapter(n.ch, go) : go();

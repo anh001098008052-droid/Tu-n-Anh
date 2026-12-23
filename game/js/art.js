@@ -31,6 +31,8 @@ function hueCv(n, o) {
   const D = x.getImageData(0, 0, w, h), d = D.data, A = o[0] * Math.PI / 180, cs = Math.cos(A), sn = Math.sin(A), sa = o[1] ?? 1, va = o[2] ?? 1, L = [.3, .59, .11];
   const M = [L[0] + cs * (1 - L[0]) - sn * L[0], L[1] - cs * L[1] - sn * L[1], L[2] - cs * L[2] + sn * (1 - L[2]), L[0] - cs * L[0] + sn * .143, L[1] + cs * (1 - L[1]) + sn * .14, L[2] - cs * L[2] - sn * .283, L[0] - cs * L[0] - sn * (1 - L[0]), L[1] - cs * L[1] + sn * L[1], L[2] + cs * (1 - L[2]) + sn * L[2]];
   for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = d[i], g = d[i + 1], b = d[i + 2]; if (o[4]) { const [q, z] = hsv(r, g, b); if (q < 235 || q > 335 || z < .16) continue; } const l = r * .3 + g * .59 + b * .11; let q = [r * M[0] + g * M[1] + b * M[2], r * M[3] + g * M[4] + b * M[5], r * M[6] + g * M[7] + b * M[8]]; const t = o[3] && hex3(o[3]); for (let j = 0; j < 3; j++) { let z = (l + (q[j] - l) * sa) * va; if (t) z = z * (.35 + .65 * t[j] / 255); d[i + j] = z; } }
+  /* o[5]: phần trên của ảnh (tính theo chiều cao) đổi tóc nâu thành tóc bạc, giữ nét viền và da */
+  if (o[5]) { const src = x.createImageData(w, h); x.clearRect(0, 0, w, h); x.drawImage(im, 0, 0); src.data.set(x.getImageData(0, 0, w, h).data); const e = src.data; for (let i = 0; i < e.length; i += 4) { const Y = (i / 4 / w | 0) / h; if (!e[i + 3] || Y > o[5]) continue; const [a, s, v] = hsv(e[i], e[i + 1], e[i + 2]); if (a < 13 || a > 48 || s < .22 || Y > .385 && (i / 4 % w) > w * .43) continue; const k = Math.min(1, Math.max(0, (.66 - v) / .1)) * Math.min(1, Math.max(0, (v - .13) / .08)) * Math.min(1, (o[5] - Y) / .03); if (!k) continue; const g = Math.min(1, .5 + v * .85) * 255; d[i] = lerp(d[i], g * .95, k); d[i + 1] = lerp(d[i + 1], g * .96, k); d[i + 2] = lerp(d[i + 2], g * 1.02, k); } }
   x.putImageData(D, 0, 0); return c;
 }
 function texOf(key, make) {
@@ -53,8 +55,8 @@ const MOBA = {
   hon2: ['wisp', 1.3, [72, 1.2, .85]], soi2: ['wolf', 1.2, [28, 1.8, .6]], daV: ['golemL', 1.8, [255, 1, 1.1]], mat: ['droneW', 1.1, [60, 2, .75]],
 };
 const BOSSA = { cuachua: ['crabR', 1.25, [205, 1.1, 1.15]], namvuong: ['shroomP', 1.45], golem: ['golemL', 1.75], thosan: ['ninja', 2.05] };
-const NPCA = { truong: 'elder', shop: 'coman', ren: 'ninja', tai: 'karate', vu: 'havu', suong: ['coman', [190, 1, 1.12]], da: ['coman', [285, 1.1, .85]], oc: ['coman', [150, 1.2, 1.05]], an: ['coman', [335, 1.35, 1.06]] };
-const lookKey = {}; for (const k in NPCA) if (NPCS[k]) NPCS[k].look.art = [].concat(NPCA[k])[0], NPCS[k].look.dye = Array.isArray(NPCA[k]) ? NPCA[k][1] : null; BOSSES.thosan.look.art = 'ninja';
+const NPCA = { truong: 'elder', shop: 'coman', ren: 'ninja', tai: 'karate', vu: 'havu', suong: ['coman', [190, 1, 1.12]], da: ['coman', [285, 1.1, .85]], oc: ['coman', [150, 1.2, 1.05]], lua: ['coman', [12, .85, 1.08, null, null, .5]], canh: ['elder', [-14, .75, 1.12]], an: ['coman', [335, 1.35, 1.06]] };
+const lookKey = {}; for (const k in NPCA) if (NPCS[k]) NPCS[k].look.art = [].concat(NPCA[k])[0], NPCS[k].look.dye = Array.isArray(NPCA[k]) ? NPCA[k][1] : null; BOSSES.thosan.look.art = 'ninja'; for (const [k, h, c] of [['kenken', 'ken', '#7a2430'], ['bangde', 'bang', '#5a78d0'], ['hacdieu', 'hac', '#5a1f6a'], ['longvuong', 'long', '#1fa89a'], ['voanh', 'voanh', '#5a2aa8']]) for (const L of [BOSSES[k].look, NPCS[k]?.look]) if (L) { L.hat = h; L.cape = c; }
 const mobKey = {}; for (const k in MOBS) mobKey[MOBS[k][1] + MOBS[k][2] + MOBS[k][3]] = MOBA[k]; for (const k in BOSSA) if (BOSSES[k].kind) mobKey[BOSSES[k].kind + BOSSES[k].c1 + BOSSES[k].c2] = BOSSA[k];
 /* từ ngoại hình của nhân vật suy ra tấm tranh */
 function artOf(L) {
@@ -138,9 +140,9 @@ makeMob = function (kind, a, b) {
 
 /* ---------- Ảnh chân dung ---------- */
 portrait = function (L, key, full) {
-  if (!ART.on) return face3(L, key, full); const A = artOf(L), k = 'pa' + A.key + (full ? 'F' : faceHD ? 'H' : ''); if (icCache[k]) return icCache[k]; const src = texOf(A.key, A.make).cv, w = full ? 400 : faceHD ? 460 : 260, h = full ? 460 : faceHD ? 460 : 260, c = cvOf(w, h), x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  if (!ART.on) return face3(L, key, full); const A = artOf(L), k = 'pa' + A.key + (L.hat || '') + (full ? 'F' : faceHD ? 'H' : ''); if (icCache[k]) return icCache[k]; const src = texOf(A.key, A.make).cv, w = full ? 400 : faceHD ? 460 : 260, h = full ? 460 : faceHD ? 460 : 260, c = cvOf(w, h), x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
   if (A.n) { const W0 = src.width, H0 = src.height; if (full) { const s = Math.min(w / W0, h / H0); x.drawImage(src, (w - W0 * s) / 2, h - H0 * s, W0 * s, H0 * s); } else if (faceHD) { const s = Math.min(w / W0, h / H0); x.drawImage(src, (w - W0 * s) / 2, h - H0 * s, W0 * s, H0 * s); } else { const z = H0 * .5, cx = W0 * (L.art === 'ninja' ? .52 : L.art === 'elder' ? .44 : .52); x.drawImage(src, cx - z / 2, 0, z, z, 0, 0, w, h); } }
-  else { const [hx, hy] = HEADS[A.b][0]; if (full) x.drawImage(src, hx - 170, 118, 298, 342, 0, 0, 400, 460); else { const z = faceHD ? 330 : 188; if (faceHD) x.drawImage(src, hx - 210, Math.max(0, hy - 170), 400, 400, 0, 0, w, h); else x.drawImage(src, hx - z / 2 - 14, hy - z * .64, z, z, 0, 0, w, h); } }
+  else { const [hx, hy] = HEADS[A.b][0], ht = (X, Y, z) => { if (!L.hat) return; x.save(); x.scale(w / z, w / z); x.translate(-X, -Y); HA['h_' + L.hat].d(x, 0); x.restore(); }; if (full) { x.drawImage(src, hx - 170, 118, 298, 342, 0, 0, 400, 460); ht(hx - 170, 118, 298); } else { const z = faceHD ? 330 : 188; if (faceHD) x.drawImage(src, hx - 210, Math.max(0, hy - 170), 400, 400, 0, 0, w, h); else x.drawImage(src, hx - z / 2 - 14, hy - z * .64, z, z, 0, 0, w, h); if (faceHD) ht(hx - 210, Math.max(0, hy - 170), 400); else ht(hx - z / 2 - 14, hy - z * .64, z); } }
   return icCache[k] = c.toDataURL();
 };
 

@@ -1,7 +1,8 @@
-/* CỐT TRUYỆN: 7 chương, mỗi chương là một chuỗi nhiệm vụ chính.
+/* CỐT TRUYỆN: 9 chương, mỗi chương là một chuỗi nhiệm vụ chính.
+   {cin: 'tên'} giữa các dòng thoại chiếu một đoạn phim (js/film.js). Khóa 'phim': dòng chỉ hiện khi phim tắt (0) hoặc bật (1). post = phim chiếu sau khi xong nhiệm vụ.
    Dòng thoại: ['ai', 'lời'] hoặc 'lời dẫn'. ['?', khóa, [[nhãn, [dòng...]], ...]] là lựa chọn, lưu vào P.ch[khóa].
    ['ai', 'lời', khóa, n] chỉ hiện khi đã chọn phương án n; ['', 'lời dẫn', khóa, n] cũng vậy. Khóa 'race' xét theo tộc (lam, luc, xich).
-   nw: 1 = nhiệm vụ thêm ở bản 3, dùng để chuyển bản lưu cũ.
+   nw: 1 = nhiệm vụ thêm ở bản 3, nw: 2 = thêm ở bản 4, dùng để chuyển bản lưu cũ.
    Mỗi nhiệm vụ: say = lúc nhận (hoặc lúc gặp mặt với talk/find), end = lúc xong, at = NPC trả nhiệm vụ, auto = xong tại chỗ.
    {TEN} tên người chơi, {DT} tên đệ tử, {LANG} làng quê, {H1..H3} bản đồ quê, {BH} boss quê. */
 const RW = (t, o = {}) => ({ tn: Math.round(F.mobTn(t) * 9), gold: Math.round(F.mobGold(t) * 24), ...o });
@@ -10,6 +11,8 @@ const CAST = {
   suong: { n: 'Bé Sương', c: '#9fe0ff', look: { skin: '#e6f0fa', hair: 'long', hairC: '#a8d4f0', top: '#5a8ad8', pants: '#e6f4ff', belt: '#ffffff', boot: '#3a5a98', eye: '#2f58a0' } },
   da: { n: 'Minh Dạ', c: '#d7b0ff', look: { skin: '#f0cfa8', hair: 'long', hairC: '#3a2a4a', top: '#5a3a8a', pants: '#2a2040', belt: '#ffd23f', boot: '#2a2040', eye: '#4a2a6a' } },
   oc: { n: 'Bà Ốc', c: '#7df0d8', look: { skin: '#9fd8c8', hair: 'bun', hairC: '#f0fff8', top: '#d8708a', pants: '#2a6a7a', belt: '#ffe9b0', boot: '#1f4a5a', eye: '#1f4a5a', staff: '#ffb0a0' } },
+  lua: { n: 'Lúa', c: '#ffd9a0', sc: .8, look: { skin: '#f0cfa8', hair: 'bun', hairC: '#eef0fa', top: '#c89a4a', pants: '#5a4632', belt: '#fff1e0', boot: '#5a4632', eye: '#6a4a2a' } },
+  canh: { n: 'Người canh sao', c: '#cfe0ff', look: { skin: '#f0cfa8', hair: 'bun', hairC: '#5a4a3c', top: '#4a6a9a', pants: '#2a3450', belt: '#ffe9b0', boot: '#2a3450', eye: '#2a3450' } },
   an: { n: 'Bé An', c: '#ffc2d6', sc: .8, look: { skin: '#f6d8b8', hair: 'bun', hairC: '#3a2a4a', top: '#d84a4a', pants: '#fff1e0', belt: '#ffffff', boot: '#7a3a3a', eye: '#4a2a6a' } },
 };
 CAST.suong.sc = .8;
@@ -61,7 +64,7 @@ const CHAPTERS = [
       ['truong', 'Giờ con đủ sức rồi. {BH} ở cuối {H3}. Khi nó vận sức, vòng tròn trên đất sẽ báo cho con biết chỗ phải tránh.']], end: [
       'Viên ngọc lăn ra, ấm như vừa được ai nắm. Trong đó có tiếng một đứa trẻ thì thầm: "Đừng ước."', ['me', 'Già có nghe thấy không?'], ['truong', 'Nghe thấy gì? ...Thôi, đưa ngọc đây ta cất.']] },
     { id: 'a11', n: 'Đứa trẻ không nhà', d: 'Nói chuyện với Già Làng.', t: 'talk', rw: { tn: 3200, gold: 2000, pet: 1 }, say: [
-      'Sáng hôm sau, có một đứa trẻ ngồi trước cổng làng. Không ai biết nó từ đâu tới. Chân nó không dính chút bụi nào.',
+      { cin: 'c_ni' }, 'Không ai biết đứa trẻ từ đâu tới. Chân nó không dính chút bụi nào.',
       ['ni', 'Sư phụ! Con chờ sư phụ mãi.'], ['me', 'Ta quen nhau à?'], ['ni', 'Chưa. Nhưng con biết sư phụ. Sư phụ là người nằm ngủ giữa đồng mà không sợ.'],
       ['truong', 'Nó nằng nặc đòi theo con học võ. Ta... ta không từ chối được. Con nhận nó làm đệ tử đi.'],
       ['me', 'Sao già nhìn nó như nhìn ma vậy?'], ['ni', 'Ông ơi, giọng ông con nghe rồi. Lâu lắm rồi, ông đọc tên sư phụ to ơi là to.'], ['truong', 'Trẻ con nói linh tinh. Phi thuyền sửa xong rồi. Có tin một đội quân đang đào ngọc ở Thiết Tinh, hai thầy trò tới đó xem.']] },
@@ -75,7 +78,7 @@ const CHAPTERS = [
       ['vu', 'Hôm trước cậu rủ tôi đi cùng. Tôi nghĩ về câu đó suốt ba ngày. Bực thật.', 'vu1', 0], ['vu', 'Cậu bảo ngọc không phải để săn. Vậy đi với tôi, tôi cho cậu xem vì sao tôi săn.', 'vu1', 1],
       ['vu', 'Và cậu dắt theo... trẻ con?'], ['ni', 'Con là đệ tử. Con biết đấm.'],
       ['vu', 'Phía trước là Phố Đổ Nát. Ngày xưa gọi là Phố số 9. Nhà tôi ở tầng ba, cửa sổ xanh.'],
-      ['vu', 'Mười hai năm trước, một buổi trưa, bầu trời tắt đúng một ngôi sao. Rồi cả phố không còn ai. Tôi sống vì hôm đó trốn học.'],
+      ['vu', 'Mười hai năm trước, một buổi trưa, bầu trời tắt đúng một ngôi sao. Rồi cả phố không còn ai. Tôi sống vì hôm đó trốn học.'], { cin: 'c_pho' },
       ['vu', 'Tôi săn ngọc để ước họ trở về. Giờ cậu biết rồi. Đừng cản tôi.'],
       ['?', 'vu2', [['Tôi sẽ giúp cậu', [['vu', 'Cậu còn chưa hỏi cái giá.'], ['me', 'Cái giá nào?'], ['vu', 'Không có gì. Đi thôi.']]], ['Điều ước có giá của nó', [['vu', 'Tôi biết. Tôi trả được.'], ['ni', 'Nếu người trả không phải là chị thì sao?'], 'Hạ Vũ nhìn đứa trẻ rất lâu, không trả lời.']]]]] },
     { id: 'b3', n: 'Thử thách tháp', d: 'Vượt tầng 5 Tháp Vô Tận.', t: 'tower', c: 5, rw: { tn: 36000, gold: 7000, da: 12, gem: 8 }, say: [
@@ -119,7 +122,7 @@ const CHAPTERS = [
       ['ni', 'Nhìn xuống băng đi sư phụ.'], 'Dưới mặt hồ là hàng nghìn người đang ngủ. Tay họ nắm tay nhau.'] },
     { id: 'c5', n: 'Ký ức trong băng', d: 'Thu ký ức băng từ quái ở Hồ Gương.', t: 'collect', map: 'bang2', it: 'ký ức băng', c: 14, p: .5, auto: 1, rw: RW(7.4, { da: 15 }), say: [
       ['me', 'Mỗi linh hồn mang một mảnh ký ức. Ghép lại xem chuyện gì đã xảy ra.']], end: [
-      'Các mảnh ghép lại. Một trận dịch. Một vị vua trẻ quỳ bên giường em gái. Một giọng nói dịu dàng: "Cứ giữ họ như vậy. Rồi ta sẽ cho ngươi một điều ước."',
+      { cin: 'c_bang' }, 'Các mảnh ghép lại. Một trận dịch. Một vị vua trẻ quỳ bên giường em gái. Một giọng nói dịu dàng: "Cứ giữ họ như vậy. Rồi ta sẽ cho ngươi một điều ước."',
       ['ni', 'Bé Sương là em gái của vua.'], ['me', 'Giọng nói đó cũng chính là kẻ đã nói với Kền Kền.']] },
     { id: 'c6', n: 'Cửa cung', d: 'Hạ quái ở Cung Hàn Nha.', t: 'kill', map: 'bang3', c: 30, auto: 1, rw: RW(8, { tri: 1 }), say: [
       ['ni', 'Sư phụ có thấy con lạ không? Càng gần ngọc, tay con càng sáng.'], ['?', 'ni1', [['Con là con thôi', [['ni', 'Vâng. Con cũng nghĩ thế. Con chỉ muốn nghe sư phụ nói.']]], ['Con giấu ta chuyện gì?', [['ni', 'Con không giấu. Con không nhớ. Khi nào nhớ con sẽ nói với sư phụ đầu tiên.']]]]]], end: [
@@ -143,7 +146,7 @@ const CHAPTERS = [
       ['ren', 'Ông ấy kể rồi hả? Kể hết chưa?'], ['me', 'Già ước cho làng sống. Rồi mưa xuống.'],
       'Bác Đe đặt búa xuống. Lần đầu tiên lò rèn im tiếng.',
       ['ren', 'Ông ấy không ước cho làng đâu con. Ta đứng ngay sau lưng, ta nghe rõ từng chữ. Ông ấy ước cho một đứa trẻ. Mưa chỉ là để đứa ấy có nước uống.'],
-      ['ren', 'Đứa ấy bốn tuổi. Cha mẹ nhường hết phần nước cho nó rồi mất trước nó hai hôm. Đêm đó nó tắt thở trên tay ông. Ông đọc tên nó ba lần, cho Rồng Mây nghe thật rõ.'],
+      ['ren', 'Đứa ấy bốn tuổi. Cha mẹ nhường hết phần nước cho nó rồi mất trước nó hai hôm. Đêm đó nó tắt thở trên tay ông. Ông đọc tên nó ba lần, cho Rồng Mây nghe thật rõ.'], { cin: 'c_dan' },
       ['me', '...Bác đừng nói tên ra.'], ['ren', 'Ừ. Con biết tên ấy rồi mà.'],
       'Vậy là ngôi sao gọi đúng tên bạn, vì nó đã nghe cái tên ấy từ mười hai năm trước.',
       ['?', 'ten', [['Vậy Phố số 9 tắt vì con', [['ren', 'Vì một ông già không chịu nổi việc chôn thêm một đứa trẻ. Con lúc ấy có biết gì đâu.'], ['ren', 'Nhưng ta biết con sẽ không nghe lọt câu đó. Nên cầm lấy búa, gõ với ta một lúc đi.']]], ['Con không xin được sống như thế', [['ren', 'Không ai xin được sinh ra cả. Có điều đã sống rồi thì sống cho ra tiếng.'], 'Bác gõ một nhát vào đe. Tiếng ngân rất dài, giống tiếng người thở.']]]],
@@ -190,7 +193,7 @@ const CHAPTERS = [
       ['hacdieu', 'Nó viết sai chính tả hai lỗi. Con bé này.'],
       ['hacdieu', 'Còn ngươi... ta biết ngươi là ai. Mười hai năm ta tìm cách ghét ngươi. Mà ngươi lại đi nhặt vở cho em ta.'], ['hacdieu', 'Cái bóng của ta bảo ngươi biết chỗ sai. Nói đi.', 'da1', 0], ['me', 'Anh tắt hết sao để không ai mất em gái nữa. Nhưng An đâu có muốn trời tối.', 'da1', 0], ['hacdieu', 'Cái bóng của ta kể, ngươi hỏi ai sẽ soi đường về. Con bé sợ tối. Ta quên mất. Sao ta lại quên được.', 'da1', 1]] },
     { id: 'd8', n: 'Để phần cơm', d: 'Nói chuyện với Già Làng.', t: 'talk', rw: { tn: 4e9, gold: 2000000, gem: 77 }, say: [
-      'Đêm ấy, có một người đứng ngoài cổng làng rất lâu. Rồi cửa nhà Già Làng mở ra. Không ai nghe họ nói gì. Chỉ thấy mâm cơm có thêm một cái bát.',
+      { cin: 'c_com' }, ['', 'Đêm ấy, có một người đứng ngoài cổng làng rất lâu. Rồi cửa nhà Già Làng mở ra.', 'phim', 0], 'Sáng hôm sau, trên mâm cơm nhà Già Làng có ba cái bát. Một cái để không, sạch và khô.',
       ['truong', 'Các vì sao đã sáng lại, con ạ. Ta tưởng thế là xong.'], ['ni', 'Chưa xong đâu ông. Trên trời vẫn còn một vết nứt. Con nghe gió lùa qua đó.'],
       ['truong', 'Đêm qua biển rút ra xa. Dưới đáy có ánh sáng lạ. Phi thuyền giờ lặn được tới Hải Tinh rồi. Nếu có ai biết về vết nứt, thì đó là Long Vương.']] },
   ] },
@@ -214,8 +217,8 @@ const CHAPTERS = [
       ['me', 'Phải thắng thì ông ấy mới chịu nghe.']] },
     { id: 'e7', n: 'Điều ước đầu tiên', d: 'Nói chuyện với Long Vương ở Long Cung.', t: 'find', who: 'longvuong', map: 'hai3', x: .8, rw: RW(12, { gem: 25 }), say: [
       ['longvuong', 'Ngươi đánh như kẻ đang trả nợ. Được. Ta kể.'],
-      ['longvuong', 'Thuở đầu trời có tám ngôi sao. Người canh sao đời thứ nhất có một đứa con ốm nặng. Rồng Mây thương tình, ban cho ông ta điều ước đầu tiên của thế gian.'],
-      ['longvuong', 'Đứa bé sống. Ngôi sao thứ tám cháy hết. Chỗ nó từng đứng thành một cái lỗ, và cái lỗ ấy biết đói.'], ['me', 'Một người già. Một đứa trẻ sắp chết. Giống hệt làng con.'], ['longvuong', 'Phải. Nó chỉ có đúng một câu chuyện, và nó kể đi kể lại cho đến khi có người dừng.'],
+      ['longvuong', 'Thuở đầu trời có tám ngôi sao. Người canh sao đời thứ nhất có một đứa con ốm nặng. Rồng Mây thương tình, ban cho ông ta điều ước đầu tiên của thế gian.'], { cin: 'c_khoai' },
+      ['longvuong', 'Đứa bé sống. Ngôi sao thứ tám cháy hết. Chỗ nó từng đứng thành một cái lỗ, và cái lỗ ấy biết đói. Còn ánh sáng của nó vỡ làm mười màu, rơi khắp nơi. Người đời nhặt được, gọi là mười hệ.'], ['me', 'Một người già. Một đứa trẻ sắp chết. Giống hệt làng con.'], ['longvuong', 'Phải. Nó chỉ có đúng một câu chuyện, và nó kể đi kể lại cho đến khi có người dừng.'],
       ['longvuong', 'Nó không có mặt nên gọi là Vô Ảnh. Nó tìm người đang đau, nói bằng giọng dịu dàng nhất, dỗ họ ước. Mỗi ngôi sao cháy, nó lớn thêm một chút.'],
       ['me', 'Kền Kền. Băng Đế. Minh Dạ. Hạ Vũ. Và cả Già Làng.'], ['longvuong', 'Và sắp tới là ngươi. Nó sẽ hỏi ngươi về đứa trẻ kia.'],
       ['?', 'long', [['Tôi sẽ không ước', [['longvuong', 'Ai cũng nói thế khi chưa mất gì.']]], ['Tôi không biết nữa', [['longvuong', 'Ngươi là người đầu tiên trả lời thật. Có lẽ lần này sẽ khác.']]]]]] },
@@ -226,7 +229,7 @@ const CHAPTERS = [
       ['me', 'Con chưa cảm ơn già. Con cũng chưa giận xong. Hai thứ đó con để cạnh nhau được không?'], ['truong', 'Được. Ta cũng để thế mười hai năm nay.'],
       ['truong', 'Đi thôi. Lần này ta đi cùng con. Cả nó nữa. Cả làng.']] },
   ] },
-  { n: 'Vết nứt trên trời', d: 'Không thể thắng nó bằng một điều ước. Chỉ có thể thắng bằng cách thôi ước.', q: [
+  { n: 'Vết nứt trên trời', d: 'Muốn vá trời thì phải có kim, và một sợi chỉ không đứt.', q: [
     { id: 'f1', n: 'Lên Biển Mây', d: 'Hạ quái ở Biển Mây.', t: 'kill', map: 'troi1', c: 60, auto: 1, rw: RW(12, { gem: 25, gear: ['giay', 11, 3] }), say: [
       ['ni', 'Đây là nhà cũ của con. Sư phụ đi khẽ thôi, mây dễ thức giấc lắm.'], ['me', 'Con có nhớ nhà không?'], ['ni', 'Có. Nhưng ở đây không ai nấu khoai.']], end: [
       ['hacdieu', 'Ngươi chậm quá. Ta dọn xong nửa kia rồi.']] },
@@ -237,8 +240,49 @@ const CHAPTERS = [
     { id: 'f3', n: 'Sợi sáng', d: 'Thu sợi sáng từ quái ở Biển Mây.', t: 'collect', map: 'troi1', it: 'sợi sáng', c: 20, p: .5, at: 'ren', rw: RW(12, { da: 40 }), say: [
       ['ni', 'Sợi nào ấm là sợi thật. Sợi lạnh là của nó giăng ra đấy.']], end: [
       ['ren', 'Mang cho ta chỉ, còn kim thì ta rèn từ gì đây?'], ['ren', 'À. Ta còn giữ mảnh sao đầu tiên con mang tới. Hóa ra ta để dành ba mươi năm tay nghề cho đúng hôm nay.'], 'Tiếng búa vang suốt đêm. Lần này bác Đe không dặn ai giữ bí mật.'] },
+  ] },
+  { n: 'Mười màu của Khoai', d: 'Ngôi sao thứ tám không mất. Nó chỉ bị chia nhỏ, và được giữ ấm ở mười nơi.', q: [
+    { id: 'h1', nw: 2, n: 'Chỉ trắng', d: 'Nói chuyện với Bác Đe ở lò rèn.', t: 'talk', at: 'ren', rw: RW(12, { da: 30, gem: 15 }), say: [
+      'Trời chưa sáng. Cây kim đã xong, nằm nguội trên đe. Dưới chân bác Đe là một đống chỉ đứt.',
+      ['ren', 'Xâu bảy lần, đứt cả bảy. Con nhìn sợi chỉ này đi. Nó bạc phếch. Nó quên mất mình từng màu gì rồi.'],
+      ['truong', 'Long Vương nói ánh sáng của ngôi sao thứ tám vỡ làm mười màu. Ta cứ tưởng mười hệ là để đánh nhau.'], ['me', 'Con cũng tưởng thế. Con đánh nhau bằng hệ {HE} suốt từ hồi rời làng.'],
+      ['ren', 'Tay con ám màu {HE} rồi đấy. Đứng gần cái gì lâu thì giống cái đó.'], 'Bác Đe tháo cây búa cũ khỏi móc treo. Dưới lớp gỉ có một vệt vàng ấm.',
+      ['ren', 'Màu Kim ở đây này. Ông nội ta để lại cho cha ta, cha ta để lại cho ta. Tưởng để dành cho con trai. Thôi, cầm lấy.'],
+      ['?', 'bua', [['Bác giữ lại một mảnh đi', [['ren', 'Ừ nhỉ. Cái cán thì sao trời dùng làm gì. Ta giữ cái cán.']]], ['Con sẽ trả bác bằng cả bầu trời', [['ren', 'Nói nghe kêu lắm. Trả ta bữa cơm là được rồi.']]]]],
+      ['ren', 'Còn chín màu nữa. Đừng tìm ở chỗ người ta đánh nhau. Tìm ở chỗ người ta giữ ấm cho nhau.']] },
+    { id: 'h2', nw: 2, n: 'Hai màu chạm nhau', d: 'Gây phản ứng giữa hai hệ. Đánh quái bằng một hệ, rồi đánh tiếp bằng chiêu hệ khác (phím Q đổi bộ chiêu).', t: 'rx', c: 12, auto: 1, rw: RW(12, { gem: 20, tri: 1 }), say: [
+      ['ni', 'Sư phụ, màu đứng một mình thì im re. Hai màu chạm nhau mới kêu. Con nghe được.'], ['me', 'Kêu như thế nào?'], ['ni', 'Băng với lửa thì xèo. Đất với gió thì ù. Sét với vàng thì keng. Sư phụ thử đi, con ngồi nghe cho.']], end: [
+      ['ni', 'Con ghép được rồi. Mười hai tiếng, nghe liền nhau thì thành tiếng cười.'], ['me', 'Của ai?'], ['ni', 'Của anh Khoai.'], 'Đứa trẻ nói câu đó rất tự nhiên, như nhắc tới một người anh đi làm xa.'] },
+    { id: 'h3', nw: 2, n: 'Màu của bếp', d: 'Gặp Hạ Vũ ở Phố Đổ Nát.', t: 'find', who: 'vu', map: 'thiet2', x: .5, rw: RW(12, { hat: 20, gem: 15 }), say: [
+      'Bếp nhà Hạ Vũ vẫn đỏ. Nồi canh trên đó đã cạn từ mười hai năm trước.',
+      ['vu', 'Lửa này mẹ tôi nhóm trưa hôm đó. Tôi về châm củi mỗi tháng một lần. Tôi cứ tưởng nó cháy được là nhờ tôi chăm.'], ['ni', 'Nó cháy vì nó là màu Hỏa của anh Khoai. Nhưng nó ở lại là nhờ chị chăm.'],
+      ['?', 'bep', [['Tôi chỉ xin một mồi lửa thôi', [['vu', 'Ừ. Lửa thì chia mãi không hết, có mà ngốc mới giữ một mình. Tôi ngốc mười hai năm rồi.']]], ['Lấy rồi, bếp sẽ tắt chứ?', [['vu', 'Tắt thì tôi nhóm lại. Lần này tôi nhóm. Có gì mà sợ.'], 'Cô nói vậy, nhưng tay cầm que diêm run lắm.']]]],
+      ['kenken', 'Xin lỗi, cửa không khóa. Ta nghe nói các người đi gom màu.'], 'Đại Tá đặt lên bàn một cái điện đài cũ. Nó vẫn kêu rè rè, dù chẳng có pin.',
+      ['kenken', 'Màu Lôi. Điện đài của Đội 3. Đêm nào ta cũng mở nghe tiếng rè cho đỡ vắng.'], ['vu', 'Ông đưa rồi thì đêm nghe gì?'], ['kenken', 'Nghe nói quán chè tầng ba mở cửa tới khuya.'], ['vu', '...Mười giờ đóng. Mười một giờ, nếu ông rửa bát.']] },
+    { id: 'h4', nw: 2, n: 'Đứa trẻ đặt tên cho sao', d: 'Tìm người bóc khoai ở Phế Tích Sao.', t: 'find', who: 'lua', map: 'hu2', x: .3, rw: RW(12.1, { hat: 20, gem: 25 }), say: [
+      'Giữa phế tích có một đứa trẻ tóc bạc trắng ngồi bóc khoai. Vỏ khoai chất thành đống cao hơn cả nó.',
+      ['lua', 'Ngồi đi, đồng nghiệp.'], ['me', 'Đồng nghiệp?'], ['lua', 'Nghề của cậu với tôi là được sống bằng phần của người khác. Tôi làm nghề này lâu hơn cậu một chút. Chừng nghìn năm.'],
+      ['me', 'Bà là con của người canh sao đầu tiên.'], ['lua', 'Tôi là Lúa. Tám ngôi trên trời là tôi đặt tên hết. Ngôi mờ nhất tôi thương nhất, nên lấy tên món tôi thích nhất.'],
+      ['ni', 'Vậy ngôi thứ bảy bà đặt là gì ạ?'], ['lua', 'Ngôi thứ bảy à? Để nhớ xem. {DT}.'], 'Đứa trẻ tròn mắt.', ['ni', 'Nhưng tên đó con tự chọn mà!'], ['lua', 'Ừ. Thì cháu chọn đúng.'],
+      ['me', 'Bà sống với chuyện đó thế nào?'], ['lua', 'Dở lắm. Trăm năm đầu tôi không dám ăn khoai. Trăm năm sau tôi ăn bù. Rồi một hôm tôi nghĩ ra: nó có hỏi tôi sống xứng đáng chưa bao giờ đâu. Nó chỉ hỏi tôi ăn chưa.'],
+      ['?', 'lua', [['Tôi vẫn thấy mình mắc nợ', [['lua', 'Thì cứ nợ. Nhưng người ta nhường mình bữa cơm, thì phải ngồi vào mâm mà ăn. Ai lại nhịn đói để trả nợ cơm bao giờ.']]], ['Tôi mệt vì lúc nào cũng phải xứng đáng', [['lua', 'Vậy nghỉ một hôm đi. Tôi gác hộ. Mai xứng đáng tiếp.'], 'Lần đầu tiên sau rất lâu, bạn ngồi xuống mà không nhìn quanh xem có quái hay không.']]]],
+      ['lua', 'Cha tôi dựng mười ngọn đèn cho Khoai, dọc phế tích này. Tắt lâu rồi. Cậu thắp lại đi, màu nào nhớ nhà sẽ tự tìm về.']] },
+    { id: 'h5', nw: 2, n: 'Mười ngọn đèn', d: 'Thắp mười ngọn đèn ở Phế Tích Sao. Đứng cạnh đèn để thắp.', t: 'lamp', map: 'hu2', c: 10, auto: 1, post: 'c_den', rw: RW(12.2, { gem: 40, da: 30 }), say: [
+      ['lua', 'Đi từ trái sang phải cho đỡ mỏi. Nó không thích đèn đâu, thế nào cũng sai bóng tới dập.'], ['ni', 'Bà ơi, sao bà không tự thắp?'], ['lua', 'Tôi thử nghìn năm rồi. Đèn này chỉ người mắc nợ thắp cho người chưa quen mới cháy.']], end: [
+      ['lua', 'Đủ mười. Lâu lắm rồi tôi mới thấy bóng mình có màu.']] },
+    { id: 'h6', nw: 2, n: 'Mười người giữ màu', d: 'Nói chuyện với Già Làng.', t: 'talk', rw: RW(12.2, { gem: 60, no: 3 }), say: [
+      'Tối hôm đó, sân làng đông chưa từng thấy. Ai cũng cầm theo một thứ, và ai cũng ngại đưa ra trước.',
+      ['shop', 'Hoa mọc trên băng, màu Mộc. Chị tưới nó bằng nước vo gạo, thế mà sống.'], ['oc', 'Con ốc đầu tiên ta nhặt được. Màu Thủy. Trong này là tiếng mẹ ta.'],
+      ['tai', 'Cái còi của tôi. Màu Phong. Thổi nghìn trận rồi, giờ để dành hơi mà thở.'], ['suong', 'Nắm tuyết cuối cùng ạ. Em giữ trong túi mãi mà không tan.'],
+      ['truong', 'Nắm đất chỗ ta tìm thấy {TEN}, màu Thổ. Vừa đủ rộng cho một đứa bốn tuổi nằm.'], ['ni', 'Con thì có sẵn trong tay rồi. Màu Quang. Con cho mượn thôi nhé, con còn phải đi vệ sinh ban đêm.'],
+      'Còn một màu. Mọi người nhìn quanh. Người mặc áo choàng đen vẫn đứng ngoài cổng.', ['hacdieu', 'Ta có màu Ám. Ta nghĩ chắc các người không cần đến nó.'],
+      ['?', 'am', [['Thiếu nó thì sao trời hiện lên bằng gì?', [['hacdieu', '...Ngươi học ở đâu cách nói chuyện khó chịu thế.'], 'Hắn bước qua cổng. Không ai lùi lại.']]  , ['Vào đi, đứng ngoài đó lạnh', [['hacdieu', 'Ta không lạnh.'], ['truong', 'Áo mỏng thế kia mà không lạnh. Vào.'], 'Hắn vào.']]]],
+      { cin: 'c_chi' }, ['', 'Mười màu bện vào nhau thành một sợi. Cả làng chia hai đầu ra kéo. Không đứt.', 'phim', 0],
+      ['lua', 'Ngày xưa cha tôi làm mọi thứ một mình. Giá mà ông ấy biết gọi người.'], ['truong', 'Ta cũng thế. Giờ học vẫn kịp chứ bà?'], ['lua', 'Kịp. Cậu còn trẻ chán.']] },
+  ] },
+  { n: 'Những điều không ước', d: 'Không thể thắng nó bằng một điều ước. Chỉ có thể thắng bằng cách thôi ước.', q: [
     { id: 'f4', n: 'Vườn Sao', d: 'Hạ quái ở Vườn Sao.', t: 'kill', map: 'troi2', c: 70, auto: 1, rw: RW(12.3, { gem: 30 }), say: [
-      ['ni', 'Mỗi cây trong Vườn Sao là một điều ước đã thành thật. Cây nào cũng đẹp. Cây nào dưới gốc cũng có một cái tên.']], end: [
+      ['hacdieu', 'Kim có rồi, chỉ có rồi. Giờ chỉ còn mỗi việc đi tới chỗ nó.'], ['ni', 'Mỗi cây trong Vườn Sao là một điều ước đã thành thật. Cây nào cũng đẹp. Cây nào dưới gốc cũng có một cái tên.']], end: [
       ['voanh', '{TEN}. Ta là người đầu tiên biết tên ngươi. Ta đã dỗ lão già đọc nó lên. Ngươi sống nhờ ta.'], ['voanh', 'Đứa trẻ ấy sắp tắt rồi. Ta có thể giữ nó lại, như đã giữ ngươi. Chỉ cần ngươi ước.'], ['me', 'Giọng ngươi dịu thật.'], ['voanh', 'Vì ta là giọng của ngươi.']] },
     { id: 'f5', n: 'Rìa vết nứt', d: 'Hạ quái ở Vết Nứt.', t: 'kill', map: 'troi3', c: 40, auto: 1, rw: RW(12.5, { tri: 3 }), say: [
       ['ni', 'Sư phụ, nếu con quay về chỗ cũ, vết nứt sẽ khép lại. Một ngôi sao vá một cái lỗ. Tính ra rất lời.'],
@@ -248,6 +292,7 @@ const CHAPTERS = [
       'Nắng trưa. Tầng ba. Có mùi chè đậu và tiếng rao dưới phố. Phố số 9 còn nguyên, đông nghịt người.',
       ['an', 'Anh chị tìm ai? Anh Dạ em sắp tới đón rồi. Em mua được vở bìa đỏ đây này.'],
       ['voanh', 'Đẹp không? Tất cả những người này, đổi lấy một cái tên. Ngươi ước mình chưa từng được cứu, và họ sẽ về nhà.'], ['voanh', 'Đó không phải điều ước ích kỷ. Đó là trả nợ. Ngươi vẫn muốn trả mà, phải không?'],
+      ['?', 'uoc', [['Không', [['voanh', 'Nhìn họ đi rồi hãy nói.']]], ['...Ta ước', [['voanh', 'Ngoan lắm.'], { cin: 'c_toi' }, ['', 'Bạn thấy cánh đồng không có ai nằm. Một ngôi sao nhỏ rơi xuống, gọi tên bạn, đợi tới sáng, rồi tắt.', 'phim', 0], ['me', '...Không. Nó sẽ đợi ta. Nó sẽ đợi cả đêm.'], ['voanh', 'Ngươi rút lại điều ước? Chưa ai rút lại bao giờ!'], ['ni', 'Sư phụ! Con ở ngoài này! Con đang nắm tay sư phụ đây!']]]]],
       ['?', 'an', [['Hỏi bé An: em có muốn thế không?', [['an', 'Em viết trong vở rồi mà. Em không ước gì cả. Ước nào cũng lấy của ai đó.'], ['an', 'Anh chị đừng trả em bằng cách đó. Em không đòi.']]], ['Bước tới cửa sổ, nhắm mắt lại', ['Trong túi bạn, con ốc của Bà Ốc khẽ rung. Một giọng bé gái đọc bài văn, vấp đúng hai chỗ sai chính tả.', ['an', 'Ơ, giọng em mà. Vậy em ở trong đó, chứ không ở đây.'], ['an', 'Anh chị giữ em cẩn thận quá. Cảm ơn nhé.']]]]],
       ['an', 'Nhờ anh chị nói với anh Dạ: em hết sợ tối rồi. Ở đây nhìn đâu cũng thấy sao.'],
       'Căn phòng tan ra như đường trong nước. Cánh cửa sổ xanh khép lại sau cùng, rất nhẹ.',
@@ -258,14 +303,14 @@ const CHAPTERS = [
       'Rồi có tiếng bước chân sau lưng bạn. Rất nhiều bước chân.',
       ['kenken', 'Có người đã nghe hết danh sách của ta rồi. Đội 3, giải tán. Các cậu được nghỉ.', 'ken', 0], ['kenken', 'Cửa ngục ta mở hết rồi, tội ta ta nhận rồi. Đội 3, giải tán. Các cậu được nghỉ.', 'ken', 1], ['bangde', 'Ta đã không phải thức họ dậy một mình. Vậy là đủ. Ta thôi giữ họ lại.', 'bang', 0], ['bangde', 'Đêm qua ta đã ngủ, lần đầu sau ba nghìn mùa trăng. Ta thôi giữ họ lại.', 'bang', 1], ['vu', 'Nhà tôi ở tầng ba, cửa sổ xanh. Tôi nhớ được, vậy là đủ.'],
       ['me', 'An nhắn anh: con bé hết sợ tối rồi. Ở đó nhìn đâu cũng thấy sao.'], ['hacdieu', '...An, anh cười rồi đây. Em nhìn xem.'], ['truong', 'Ta nợ một ngôi sao. Ta không xin tha nữa. Ta xin nhớ.'], ['me', 'Tôi sống bằng phần của cả một khu phố. Tôi không ước trả lại. Tôi sẽ sống cho đàng hoàng.'],
-      'Mỗi người buông ra một điều ước. Bác Đe xâu chúng vào sợi chỉ. Mũi kim đi qua bầu trời, từng mũi, từng mũi một.', ['voanh', 'Ấm quá. Hóa ra... các ngươi gọi cái này là...'], 'Vết nứt khép lại trước khi nó nói hết câu.'] },
+      { cin: 'c_va' }, ['', 'Mỗi người buông ra một điều ước. Bác Đe xâu chúng vào sợi chỉ mười màu. Mũi kim đi qua bầu trời, từng mũi, từng mũi một.', 'phim', 0], ['voanh', 'Ấm quá. Hóa ra... các ngươi gọi cái này là...', 'phim', 0], 'Vết nứt khép lại trước khi nó nói hết câu.'] },
     { id: 'f7', n: 'Câu hỏi của Rồng', d: 'Gặp Rồng Mây ở Vết Nứt.', t: 'find', who: 'rong', map: 'troi3', x: .78, rw: RW(12.6, { gem: 100 }), say: [
       ['rong', 'Ta đã nghe nghìn năm điều ước. Lần đầu tiên có người mang tới đây bảy điều không ước.'], ['rong', 'Ngôi sao nhỏ, bầu trời đã lành. Con không cần quay về nữa. Con muốn làm gì?'],
       ['ni', 'Con muốn hỏi sư phụ đã.'],
       ['?', 'ket', [['Về nhà thôi, có khoai nướng', [['ni', 'Khoai thật ạ? Không phải động cơ cháy chứ?'], 'Rồng Mây cười. Cả bầu trời rung lên những đốm sáng.']], ['Con lớn rồi, con tự chọn đi', [['ni', 'Vậy con chọn làm người. Đêm nào nhớ nhà, con sẽ ngước lên nhìn.'], ['rong', 'Và nhà sẽ nhìn lại con.']]]]]] },
     { id: 'f8', n: 'Bầu trời đủ sao', d: 'Nói chuyện với Già Làng.', t: 'talk', rw: RW(12.6, { gem: 177 }), say: [
-      'Phố số 9 có người dọn về ở. Đầu phố dựng một tấm bia, trên đó không có chữ "mất", chỉ có tên và món mỗi người thích ăn.', 'Băng Tinh có mùa xuân. Bé Sương ngủ một mạch bốn ngày, dậy đòi ăn hai bát phở.',
-      'Mỗi sáng thứ bảy, một ông Đại Tá già ra quảng trường đọc một danh sách. Bây giờ có rất nhiều người đứng nghe.',
+      { cin: 'c_ket' }, ['', 'Phố số 9 có người dọn về ở. Đầu phố dựng một tấm bia, trên đó không có chữ "mất", chỉ có tên và món mỗi người thích ăn.', 'phim', 0], ['', 'Băng Tinh có mùa xuân. Bé Sương ngủ một mạch bốn ngày, dậy đòi ăn hai bát phở.', 'phim', 0],
+      ['', 'Mỗi sáng thứ bảy, một ông Đại Tá già ra quảng trường đọc một danh sách. Bây giờ có rất nhiều người đứng nghe.', 'phim', 0],
       ['truong', 'Minh Dạ nhận dạy lớp vỡ lòng rồi. Nó bắt bọn trẻ viết văn, đề nào cũng là "Điều em không cần phải ước".'],
       ['truong', 'Còn con. Ta vẫn chưa biết mình làm đúng hay sai. Nhưng sáng nào thấy con chạy qua cổng, ta cũng đọc tên con một lần, nhỏ thôi.'], ['ni', 'Sư phụ, khoai sắp chín rồi! Mà thiếu khoai!']] },
   ] },
@@ -284,11 +329,11 @@ const CHAPTERS = [
       ['ni', 'Sư phụ nhìn kìa. Có con sói chạy theo mùi phở, vẫy đuôi.']] },
     { id: 'g4', nw: 1, n: 'Người gác hết ca', d: 'Tìm Bé Sương ở Đèo Tuyết Trắng.', t: 'find', who: 'suong', map: 'bang1', x: .4, rw: RW(12.6, { gem: 30 }), say: [
       ['suong', 'Anh chị ơi! Em ngủ dậy rồi nè. Em mơ thấy có người gác thay em.'], ['ni', 'Bạn ngủ có ngon không?'], ['suong', 'Ngon. Tỉnh dậy anh trai em ngồi ngủ gật ngay cạnh giường. Vương miện rơi xuống đất luôn.'],
-      ['suong', 'Bạn từng là sao thật à? Vậy tối nay ai gác trời?'], ['ni', 'Bảy anh chị của mình. Mình xin nghỉ phép dài hạn.'], 'Hai đứa trẻ ngồi đếm mùa trăng. Lần này chúng đếm xuôi.']},
+      ['suong', 'Bạn từng là sao thật à? Vậy tối nay ai gác trời?'], ['ni', 'Bảy anh chị của mình. Mình xin nghỉ phép dài hạn.'], 'Hai đứa trẻ ngồi đếm mùa trăng. Lần này chúng đếm xuôi.'] },
     { id: 'g5', nw: 1, n: 'Buổi tập của thầy Dạ', d: 'Đấu với Hắc Diệu ở Đền Thất Tinh.', t: 'boss', boss: 'hacdieu', c: 1, auto: 1, rw: RW(12.6, { gem: 50, star: 1 }), say: [
       ['hacdieu', 'Bọn trẻ trong lớp hỏi ta với ngươi ai mạnh hơn. Ta bảo chuyện đó không quan trọng.'], ['hacdieu', 'Chúng nó không tin. Nên ra đền đi. Đánh thật, nhưng đừng đánh vào mặt, mai ta có tiết.']], end: [
       ['hacdieu', 'Được rồi, được rồi. Ta sẽ bảo chúng là ta nhường.'], ['hacdieu', 'Hồi trước ngươi bảo làng ta. Hôm qua ta đổi biển tên nhà rồi, ghi đúng như thế.', 'hac', 0], ['hacdieu', 'Ngươi vẫn chưa tha cho ta à? Tốt. Cứ sang trông chừng, nhớ mang theo trà.', 'hac', 1], 'Trên đường về, hai người đi ngang tường tháp. Bên dưới dòng "Thầy nợ An một que kem" có thêm một nét gạch, và một que kem vẽ bằng phấn.']},
-    { id: 'g6', nw: 1, n: 'Điều em không cần phải ước', d: 'Nghe {DT} đọc bài văn ở nhà Già Làng.', t: 'talk', rw: RW(12.6, { gem: 277 }), say: [
+    { id: 'g6', nw: 1, n: 'Điều em không cần phải ước', d: 'Nghe {DT} đọc bài văn ở nhà Già Làng.', t: 'talk', post: 'c_tam', rw: RW(12.6, { gem: 277 }), say: [
       ['truong', 'Suỵt. Nó đứng lên rồi kìa.'],
       ['ni', 'Bài văn: Điều em không cần phải ước.'], ['ni', 'Em không cần ước có nhà, vì sư phụ em bảo về nhà thôi, có khoai nướng.', 'ket', 0], ['ni', 'Em không cần ước được lớn, vì sư phụ em bảo em lớn rồi, tự chọn đi.', 'ket', 1],
       ['ni', 'Em không cần ước được là em, vì có lần tay em phát sáng, sư phụ bảo: con là con thôi.', 'ni1', 0], ['ni', 'Em không cần ước nhớ ra mọi thứ, vì có lần em quên, sư phụ hỏi, rồi đợi em nhớ.', 'ni1', 1],
@@ -304,6 +349,8 @@ CHAPTERS.forEach((c, i) => { c.i = i; c.a = QUESTS.length; c.q.forEach((q, k) =>
 const OLDQ = ['a1', 'a2', 'a3', 'a4', 'a6', 'a8', 'a9', 'a10', 'a11', 'b1', 'b3', 'b4', 'b7', 'b9', 'c1', 'c3', 'c4', 'c7', 'c9', 'd1', 'd3', 'd5', 'd7', 'd8', 'e1', 'e3', 'e6', 'e8', 'f1'];
 /* bản lưu 53 nhiệm vụ: bỏ các nhiệm vụ mới ra thì đúng thứ tự cũ */
 const OLD53 = QUESTS.filter(q => !q.nw).map(q => q.id);
+/* bản lưu 62 nhiệm vụ: chưa có chương Mười màu của Khoai */
+const OLD62 = QUESTS.filter(q => q.nw !== 2).map(q => q.id);
 /* bản đồ mở khi tới nhiệm vụ nào */
 for (const [ids, q] of [['lam1 luc1 xich1', 'a2'], ['lam2 luc2 xich2', 'a6'], ['lam3 luc3 xich3', 'a9'], ['thiet1', 'b1'], ['thiet2', 'b4'], ['thiet3', 'b6'], ['bang1', 'c1'], ['bang2', 'c4'], ['bang3', 'c6'], ['hu1', 'd1'], ['hu2', 'd4'], ['hu3', 'd7'], ['hai1', 'e1'], ['hai2', 'e3'], ['hai3', 'e5'], ['troi1', 'f1'], ['troi2', 'f4'], ['troi3', 'f5']]) ids.split(' ').forEach(m => { MAPS[m].need = QI[q]; });
 
@@ -332,8 +379,8 @@ const PEOPLE = [
   ['me', 'Là bạn', [['', 'Ngủ quên giữa đồng trong đêm bảy sao rơi. Mồ côi từ năm hạn hán, lớn lên ở nhà Già Làng.'], ['c10', 'Đứa trẻ bốn tuổi được gọi tên trong điều ước mười hai năm trước. Một khu phố đã tắt để người này được thở.'], ['f9', 'Không trả lại mạng sống, vì không ai đòi. Chọn nhớ, và sống cho đàng hoàng.']]],
   ['ni', 'Đệ tử', [['a11', 'Đứa trẻ ngồi trước cổng làng, chân không dính bụi. Biết đấm. Thích khoai nướng.'], ['c6', 'Càng gần ngọc, tay càng sáng. Nói là không nhớ mình từ đâu tới.'], ['d6', 'Viên ngọc thứ bảy. Thấy bạn ngủ ngon quá nên thử làm người một hôm.'], ['f7', 'Bầu trời đã lành, không cần quay về nữa. Đang tập cao bằng cái cổng làng.']]],
   ['truong', 'Người canh sao cuối cùng', [['a1', 'Già Làng, người nuôi bạn khôn lớn. Biết nhiều chuyện về Thất Tinh Ngọc hơn mức một ông già làng nên biết.'], ['c9', 'Người thắp đàn đêm hạn hán. Thầy của Minh Dạ. Mười hai năm không ngủ được.'], ['c10', 'Không ước cho làng. Ước cho một đứa trẻ, và đọc tên nó ba lần.'], ['f8', 'Sáng nào cũng đọc tên bạn một lần, nhỏ thôi.']]],
-  ['ren', 'Thợ rèn', [['a5', 'Nghe được tiếng sao trong một mảnh vụn. Giữ một lời hứa đã lâu.'], ['c10', 'Đứng sau lưng Già Làng đêm ấy, nghe rõ từng chữ của điều ước.'], ['f3', 'Rèn cây kim vá trời từ mảnh sao đầu tiên bạn mang tới.']]],
-  ['vu', 'Thợ săn ngọc', [['a7', 'Cầm súng ngược. Nói là đi một mình quen rồi.'], ['b2', 'Người sống sót của Phố số 9, vì hôm đó trốn học. Săn ngọc để ước cả phố trở về.'], ['d6', 'Hạ súng trước một đứa trẻ, sau mười hai năm đi tìm.'], ['g2', 'Chủ quán chè tầng ba, cửa sổ xanh. Bậc thang thứ tư vẫn kêu.']]],
+  ['ren', 'Thợ rèn', [['a5', 'Nghe được tiếng sao trong một mảnh vụn. Giữ một lời hứa đã lâu.'], ['c10', 'Đứng sau lưng Già Làng đêm ấy, nghe rõ từng chữ của điều ước.'], ['f3', 'Rèn cây kim vá trời từ mảnh sao đầu tiên bạn mang tới.'], ['h1', 'Đưa cây búa ba đời cho bầu trời. Giữ lại cái cán.']]],
+  ['vu', 'Thợ săn ngọc', [['a7', 'Cầm súng ngược. Nói là đi một mình quen rồi.'], ['b2', 'Người sống sót của Phố số 9, vì hôm đó trốn học. Săn ngọc để ước cả phố trở về.'], ['d6', 'Hạ súng trước một đứa trẻ, sau mười hai năm đi tìm.'], ['h3', 'Chia mồi lửa của mẹ cho bầu trời, rồi tự tay nhóm lại bếp.'], ['g2', 'Chủ quán chè tầng ba, cửa sổ xanh. Bậc thang thứ tư vẫn kêu.']]],
   ['kenken', 'Đội trưởng đội 3', [['b6', 'Chỉ huy đội quân máy. Mỗi cỗ máy mang một cái tên người.'], ['b8', 'Mất cả đội trong một buổi trưa nghỉ phép. Vẫn điểm danh mỗi ngày.'], ['f6', 'Đã cho đội 3 giải tán. Mỗi sáng thứ bảy đọc danh sách ở quảng trường, và có người nghe.']]],
   ['suong', 'Người gác giấc ngủ', [['c2', 'Cô bé thức canh cả hành tinh. Đếm tới ba nghìn mùa trăng rồi quên.'], ['c5', 'Em gái của Băng Đế.'], ['g4', 'Đã ngủ một giấc dài. Đang đếm lại từ đầu, lần này đếm xuôi.']]],
   ['bangde', 'Vua của mùa đông', [['c6', 'Đóng băng cả hành tinh để không ai phải chết.'], ['c8', 'Dịch bệnh hết lâu rồi. Chỉ có nỗi sợ là chưa hết.'], ['g3', 'Học cách nhờ người khác giúp. Khó hơn đánh nhau.']]],
@@ -342,6 +389,7 @@ const PEOPLE = [
   ['an', 'Chủ quyển vở bìa đỏ', [['d4', 'Em gái Minh Dạ. Trong bài văn, em viết: em không ước gì cả.'], ['f9', 'Hết sợ tối rồi. Ở đó nhìn đâu cũng thấy sao.']]],
   ['oc', 'Người bán bài hát', [['e2', 'Bán những con ốc giữ tiếng của người đã khuất. Không bao giờ hỏi giá trước.']]],
   ['longvuong', 'Người canh biển', [['e5', 'Canh ngọc từ trước khi có làng. Từng tin loài người đúng một lần.'], ['e7', 'Kẻ duy nhất còn nhớ trời từng có tám ngôi sao.']]],
+  ['lua', 'Đứa trẻ được cứu đầu tiên', [['h4', 'Người đặt tên cho tám ngôi sao. Sống bằng phần của ngôi mờ nhất, đã nghìn năm.'], ['h6', 'Không làm một mình nữa.'], ['g6', 'Đếm đủ tám, rồi yên tâm đi ngủ.']]],
   ['voanh', 'Chỗ trống', [['b8', 'Một giọng nói rất dịu, biết tên từng người lính đã mất.'], ['e7', 'Cái lỗ mà ngôi sao thứ tám để lại. Nó tìm người đang đau, dỗ họ ước.'], ['f6', 'Đã được vá lại bằng những điều ước mà mọi người buông ra.']]],
 ];
 /* ---------- Nhật ký người canh sao đời đầu: mỗi vùng đất giấu một trang ---------- */

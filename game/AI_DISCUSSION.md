@@ -1,3 +1,6 @@
+## 24/12 — Tinh linh
+Thêm Kỳ Lân Đồng xich3, Ngọc Điệp lam3, Hươu Liên Hoa luc3, Thỏ Nguyệt bang3. Vẽ bằng lớp Canvas, dùng lại cơ chế kỹ năng, không thêm ảnh ngoài. Đã dựng 12 mẫu, chỉnh cánh tránh mắt. Node tlFix 30 ca, 10 vùng riêng, check.cjs và test.cjs đạt. Cần thử bắt, kích hoạt chiêu và xem lưới 10 thú trên điện thoại, đo FPS. Không phát hành.
+
 ## 24/12 — Lò Rèn Cổ / tránh né lần 2
 Sau khi đi đủ 95 đơn vị khỏi tâm búa, nút nhiệm vụ chuyển sang Giữ vị trí và không gọi dodge. Vào lại vòng thì báo né. Không khóa điều khiển riêng. Sáu đoạn giữa bảy nhịp, đồng hồ phản công làm tròn lên. CSS gốc, không đổi tài nguyên hay lưu. Node kiểm tra 7 vị trí × 2 trạng thái hồi, trước gọi dodge 14 lần, sau 6 lần trong vùng, 0 ngoài. check.cjs và test.cjs đạt. Ước tính chữ có đệm dọc 390×844 từ 192 xuống 150px, ngang 844×390 từ 180 xuống 142px khi ra ngoài. Thiếu Chromium nên chưa xác nhận ảnh, FPS, chạm thật. Chờ kiểm tra hệ băng PR #1. Chưa nghiệm thu.
 

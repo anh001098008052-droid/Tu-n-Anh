@@ -7,6 +7,10 @@ const SPIRITS = {
   set: { n: 'Lôi Tước', e: ['Sét Con', 'Lôi Tước', 'Lôi Phượng'], c: ['#fff6a0', '#ffd02e', '#e8931c', '#6b3a10', '#fffbe0', '#8a4af0'], ps: 'crit', at: 'thiet2', sk: 'Thiên Lôi', cd: 15, d: 'Giáng sét xuống 5 quái gần nhất, làm choáng.' },
   bang: { n: 'Băng Cú', e: ['Tuyết Mi', 'Băng Cú', 'Tuyết Nguyệt Cú'], c: ['#ffffff', '#bfe6fb', '#7fb0e8', '#2c4a86', '#ffffff', '#2f9ae8'], ps: 'gold', at: 'bang2', sk: 'Đóng Băng', cd: 18, d: 'Đóng băng mọi quái xung quanh trong 2,5 giây.' },
   sao: { n: 'Tinh Miêu', e: ['Sao Đêm', 'Tinh Miêu', 'Ngân Hà Miêu'], c: ['#d9b8ff', '#8a5ae0', '#5230a8', '#251252', '#f2e6ff', '#ffd23f'], ps: 'exp', at: 'hu2', sk: 'Mưa Sao Băng', cd: 17, d: 'Sao băng quét ngang màn, đánh mọi quái phía trước.' },
+  lanDo:{n:'Kỳ Lân Đồng',e:['Đốm Đồng','Kỳ Lân Đồng','Kim Lân Nhật Thực'],c:['#fff5aa','#ff7144','#ad1857','#481438','#ffe5bc','#ffe83b'],ps:'dmg',at:'xich3',sk:'Hỏa Ấn',cd:16,d:'Gọi sáu quả cầu lửa.',art:'lua'},
+  diepNgoc:{n:'Ngọc Điệp',e:['Cánh Sương','Ngọc Điệp','Điệp Hậu Lưu Ly'],c:['#c7ffff','#25dfde','#4251cf','#19245e','#e7ffff','#ffd060'],ps:'ki',at:'lam3',sk:'Kén Lưu Ly',cd:20,d:'Hồi 25% KI và tạo khiên.',art:'nuoc'},
+  huouSen:{n:'Hươu Liên Hoa',e:['Nụ Sen','Hươu Liên Hoa','Lộc Thần Xuân Vũ'],c:['#fff8cd','#ff95bb','#bd438e','#642852','#fff8ed','#11ac8f'],ps:'hp',at:'luc3',sk:'Mưa Hoa',cd:18,d:'Hồi 18% máu cho bạn và trị thương cho đệ tử.',art:'la'},
+  thoTrang:{n:'Thỏ Nguyệt',e:['Bông Trăng','Thỏ Nguyệt','Ngọc Thố Thiên Hà'],c:['#ffffff','#bea8ff','#6743b6','#332463','#fffaff','#43edff'],ps:'exp',at:'bang3',sk:'Vũ Tinh',cd:17,d:'Gọi chín sao băng xuyên địch.',art:'sao'},
 };
 const TL_EVO = [0, 15, 35], TL_MAX = 60;
 
@@ -24,6 +28,22 @@ function spLayer(id, st, k) {
   const star = (r, f, w = 5) => { let d = ''; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .5 : r; d += (i ? 'L' : 'M') + (Math.cos(a) * q).toFixed(1) + ' ' + (Math.sin(a) * q).toFixed(1); } sh(d + 'Z', f, w); };
   const fin = () => { const p = sh('M0 6C-26 4-52-10-72-40C-54-38-50-42-46-48C-52-60-54-70-52-84C-22-72 2-44 10-8Z', lg(-84, 6, '#e8fdff', A, B)); inn(p, () => { x.strokeStyle = D + '90'; x.lineWidth = 3; x.beginPath(); x.moveTo(4, 0); x.lineTo(-64, -36); x.moveTo(6, -4); x.lineTo(-48, -76); x.stroke(); }); };
   if (k === 'glow') { const g = x.createRadialGradient(160, 170, 10, 160, 170, 150); g.addColorStop(0, B + (st > 2 ? 'c8' : '90')); g.addColorStop(.45, B + '38'); g.addColorStop(1, B + '00'); x.fillStyle = g; x.fillRect(-60, -40, 460, 460); }
+  const form=SPIRITS[id].art;
+  if(form && k==='tail'){
+    if(id==='thoTrang')el(93,207,26,25,rg(93,207,30,W,B,D),4);
+    else for(let i=0;i<=st;i++)at(110,210,-2+i*.41,.68+i*.09,()=>leaf(92,19,i%2?A:B));
+  }
+  if(form && (k==='wingF'||k==='wingB')){
+    const back=k==='wingB';
+    at(back?147:111,back?154:176,back?.46:0,.62+.14*st,()=>{
+      if(id==='diepNgoc'){
+        sh('M0 0Q-99 44 -90 -16Q-136 -133 -65 -95Q-14 -69 0 0Z',lg(-100,16,A,B,D));
+        sh('M-5 -3Q-90 -22 -91 -82Q-39 -74 -5 -3Z',D,2);
+        el(-69,-57,12,17,A,3,-.6);el(-62,-4,10,9,W,2);
+      }else if(id==='lanDo')at(0,0,-.37,.92,flame);
+      else for(let i=0;i<3;i++)at(0,0,-1.74+i*.46,1,()=>leaf(58+i*11,17,i===1?W:B));
+    });
+  }
   if (k === 'tail') {
     if (id === 'lua') { const n = st === 1 ? [0] : st === 2 ? [-.42, .3] : [-1, -.5, .12, .62]; for (const a of n) at(108, 206, a - .1, st > 2 ? .98 : 1, flame); }
     if (id === 'nuoc') { const p = sh('M118 214C92 226 62 222 48 200C38 182 48 164 62 166C58 178 62 190 76 192C94 194 104 184 116 176Z', lg(160, 226, A, B, D)); at(56, 172, -.35, st > 1 ? .8 : .56, fin); if (st > 2) at(58, 180, -1.15, .7, fin); }
@@ -43,6 +63,12 @@ function spLayer(id, st, k) {
     x.filter = 'none';
   }
   if (k === 'body') {
+    if(form)for(const side of [-1,1])at(158+side*34,135,side*.32,1,()=>{
+      if(id==='thoTrang'){el(0,-39,20,57,lg(-94,11,A,B),5);el(0,-42,9,39,'#ffb2dc')}
+      if(id==='lanDo')sh('M-20 0Q3 -28 -8 -74Q31 -41 14 0Z',lg(-74,0,W,'#ffc341',D));
+      if(id==='huouSen'){sh('M-8 0L-9 -23L-32 -41L-29 -51L-9 -39L0 -77L9 -70L5 -33L24 -49L29 -39L8 -17L8 0Z','#ffda8c',3);at(side*15,-4,side*1.2,1,()=>leaf(48,18,'#49e1b4'))}
+      if(id==='diepNgoc'){sh('M-4 0Q-9 -46 15 -56Q-4 -34 4 0Z',O,2);el(15,-56,9,9,I,3)}
+    });
     const ear = (X, Y, r, s, d, i) => at(X, Y, r, s, () => { sh(d, lg(-70, 0, B, D)); x.fillStyle = i; x.beginPath(); x.moveTo(-12, -8); x.lineTo(-3, -46); x.lineTo(14, -8); x.fill(); });
     if (id === 'lua') { const d = 'M-24 6C-24-24-16-52-4-74C12-54 24-28 26 4Z'; ear(118, 132, -.42, 1, d, '#ffe2c0'); ear(190, 126, .3, 1.02, d, '#ffe2c0'); }
     if (id === 'sao') { const d = 'M-26 8C-26-18-18-42-6-58C12-44 24-22 26 6Z'; ear(118, 134, -.4, 1, d, '#ffb8e8'); ear(190, 128, .32, 1, d, '#ffb8e8'); }
@@ -109,7 +135,7 @@ function upSpirit(dt) {
 }
 /* tuyệt kỹ: tự tung khi có lợi */
 function spSkill(q, t) {
-  const id = P.tl.on, R = SPIRITS[id], C = R.c, c = P1, pow = ST.dmg * tlHit(q); if (id === 'la' && c.hp > ST.hp * .7) return false; if (id === 'nuoc' && c.ki > ST.ki * .7 && c.hp > ST.hp * .75) return false; if (id === 'bang' && Math.abs(t.x - c.x) > 230) return false;
+  const R = SPIRITS[P.tl.on], id = R.art || P.tl.on, C = R.c, c = P1, pow = ST.dmg * tlHit(q); if (id === 'la' && c.hp > ST.hp * .7) return false; if (id === 'nuoc' && c.ki > ST.ki * .7 && c.hp > ST.hp * .75) return false; if (id === 'bang' && Math.abs(t.x - c.x) > 230) return false;
   say(spr.x, spr.y + 34, R.sk, C[0], 1); E.circle(spr.x, spr.y, C[1], 52, .7); E.flash(spr.x, spr.y, C[1], 90, .3); spr.joy = 1; sfx('up'); const L = foes.filter(f => !f.dead && Math.abs(f.x - c.x) < 330).sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x));
   if (id === 'lua') for (let i = 0; i < 6; i++) after(.2 + i * .13, () => { const f = pick(L.filter(alive)) || { x: c.x + c.dir * rnd(60, 220), y: gnd(c.x), h: 30 }, X = f.x + rnd(-24, 24); shoot({ pet: 1, x: X - 90, y: f.y + 330, vx: 250, vy: -900, r: 10, dmg: pow * .9, pierce: 3, life: .6, c: '#ff8a3c', fire: 1 }); });
   if (id === 'nuoc') { c.ki = Math.min(ST.ki, c.ki + ST.ki * .25); c.shL = 1; c.shC = C[1]; if (!(c.shield > 0)) { c.shield = 4; const m = new T3.Mesh(gBall, energyMat(C[1], 10, 1.8)); m.scale.setScalar(48 * S); fx(m, 4, (k, f) => { if (c.shield <= 0) f.t = 99; m.position.set(c.x * S, (c.y + 34) * S, 0); m.rotation.y = G.time * .5; m.material.uniforms.a.value = Math.min(1, (1 - k) * 6) * .7; }); } E.wave(c.x, c.y + 34, C[1], 90, .4); say(c.x, c.y + 96, '+25% KI', '#8fe6ff'); }

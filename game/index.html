@@ -40,6 +40,54 @@
 <div id="load"><div><h1>Thất Tinh<br>Truyền Kỳ</h1><p>Đang dựng thế giới…</p></div></div>
 <noscript>Trò chơi cần JavaScript.</noscript>
 
+<style>
+@media(max-width:960px),(pointer:coarse){
+#hud #quick{display:grid;place-items:center;width:44px;height:44px;background:#081624cc;border:1px solid #a9e7ff77;border-radius:14px;color:white;font:24px Arial;pointer-events:auto}
+#hud #top{z-index:8;gap:6px}
+#hud #top:not(.opened) :is(#nav,#cash){display:none}
+#hud #top.opened{background:#081624f5;border-radius:15px;padding:0 0 10px;max-height:80dvh;overflow:auto;pointer-events:auto}
+#hud #top.opened #nav{position:static;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px}
+#hud #nav button{width:76px;height:58px;background:#20334d;border:1px solid #7094aa;box-shadow:none}
+#hud #nav button *{font-size:12px}
+#hud #cash{flex-direction:row;padding:4px}
+#hud #top.opened #mapb{display:none}
+#hud #mapb{position:absolute;top:0;right:50px;width:122px;border:1px solid #97dced88;border-radius:12px;background:#0a192adb}
+#hud #mapb span{justify-content:center;padding:2px;font-size:12px}
+#hud #mapb b{display:none}
+#hud #mini{height:32px;width:100%}
+#hud #track{top:calc(102px + var(--st));max-width:min(330px,85vw);min-height:44px;padding:4px 10px;background:linear-gradient(90deg,#071424ed,#07142488);border:0;border-left:2px solid #ffce77;border-radius:4px;box-shadow:none}
+#hud #track>*{font:600 13px/17px system-ui;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#hud #buffs{top:calc(150px + var(--st))}
+
+#hud #boss{top:calc(10px + var(--st));width:25vw;left:56%}
+@media(max-width:370px){#hud #me{transform:scale(.76);transform-origin:left top}}
+@media(orientation:portrait),(max-width:740px){#hud #buffs{top:calc(150px + var(--st))}
+#hud #mapb{top:50px;right:0;width:100px}
+#hud #track{max-width:calc(100vw - 142px)}
+#hud:has(#boss:not([hidden])) #track{top:calc(156px + var(--st))}#hud:has(#boss:not([hidden])) #buffs{top:calc(202px + var(--st))}#hud #boss{top:calc(100px + var(--st));width:46vw;left:32%}
+}
+}
+</style>
+<script>
+(()=>{
+ const top=document.querySelector('#top'), btn=document.createElement('button')
+ btn.id='quick';btn.type='button';
+ top.prepend(btn)
+ function show(open){
+   top.classList.toggle('opened',open)
+   btn.textContent=open?'×':'⊞'
+   btn.setAttribute('aria-expanded',String(open))
+   btn.setAttribute('aria-label',open?'Đóng menu':'Mở menu')
+ }
+
+ const media=matchMedia('(max-width:960px),(pointer:coarse)')
+ function sync(){btn.style.display=media.matches?'grid':'none';show(false)}
+ sync();media.addEventListener('change',sync)
+ btn.onclick=()=>show(!top.classList.contains('opened'))
+ document.addEventListener('click',e=>{if(!btn.contains(e.target)&&top.classList.contains('opened'))show(false)},true)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')show(false)})
+})()
+</script>
 <script src="vendor/three.bundle.js"></script>
 <script src="js/config.js"></script>
 <script src="js/enhcfg.js"></script>

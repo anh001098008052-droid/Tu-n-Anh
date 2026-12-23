@@ -1,6 +1,6 @@
 # Mức sẵn sàng thương mại
 
-Đánh giá ngày 23/12/2026. **Kết luận: chưa đủ điều kiện phát hành thương mại.** Ba việc chặn: quyền với 108 ảnh, chưa có máy chủ, chưa có hồ sơ pháp lý.
+Đánh giá ngày 23/12/2026. **Kết luận: chưa đủ điều kiện phát hành thương mại.** Ba việc chặn: quyền với 108 ảnh, game chưa nối vào máy chủ, chưa có hồ sơ pháp lý.
 
 ## 1. Bảng trạng thái
 
@@ -13,10 +13,10 @@
 | Tệp gốc nhân vật và script dựng | Đạt | |
 | Quyền với hình ảnh | **Chặn** | Thay hoặc chứng minh quyền cho 108 ảnh; xác nhận 20 mục |
 | Tên game, nhãn hiệu | Chưa làm | Tra cứu nhãn hiệu "Thất Tinh Truyền Kỳ" |
-| Máy chủ, tài khoản, cơ sở dữ liệu | **Chặn** | Chưa có dòng mã nào |
-| Trang quản trị, phân quyền, xác thực đa yếu tố | Chưa có | Bảng quản trị hiện tại chỉ là công cụ thử trong máy người chơi |
-| Cửa hàng, thanh toán | Chưa có | Chỉ làm Sandbox cho tới khi chủ dự án duyệt |
-| Chính sách bảo mật, điều khoản, phân loại tuổi | Chưa có | Cần luật sư duyệt |
+| Máy chủ, tài khoản, cơ sở dữ liệu | Bản nền móng ở `server/`, 17 bài kiểm thử đạt | **Chặn:** game chưa gọi API, phần thưởng đánh quái chưa được kiểm chứng, chưa có kiểm tra bảo mật độc lập |
+| Trang quản trị, 5 vai trò, xác thực hai bước, nhật ký | Đã có ở `server/public/admin` | Chưa chạy trên máy chủ thật |
+| Cửa hàng, thanh toán | Sandbox: 7 sản phẩm ngoại hình, chỉ có dữ liệu | Chưa có hình ảnh sản phẩm, chưa hiện trong game. Thanh toán thật bị khóa trong mã và trong cơ sở dữ liệu |
+| Chính sách bảo mật, điều khoản, phân loại tuổi | Có bản nháp `server/docs/PHAP_LY_BAN_NHAP.md` | Luật sư duyệt; chưa có xác minh tuổi và giới hạn giờ chơi |
 | Android, iOS, PC | Chưa có | Bản Web chạy được trên trình duyệt di động |
 | Đo FPS trên máy thật | Chưa có | Cần ít nhất một máy Android tầm trung, một iPhone, một PC |
 
@@ -47,7 +47,7 @@ Cổng API ── Authentication (tài khoản, phiên, đa yếu tố cho quả
       ├── Equipment         trang bị, cường hóa, quay số ở máy chủ
       ├── Payment           Sandbox, xác nhận qua webhook có chữ ký
       └── Admin Dashboard   5 vai trò, nhật ký thao tác không xóa được
-PostgreSQL ── sao lưu hằng ngày, thử khôi phục hằng tháng ── giám sát, cảnh báo
+Cơ sở dữ liệu (SQLite lúc thử, PostgreSQL khi đông) ── sao lưu hằng ngày, thử khôi phục hằng tháng ── giám sát, cảnh báo
 ```
 
 Nên bắt đầu bằng **một** máy chủ chia mô-đun như trên, chưa tách thành nhiều dịch vụ. Tách sớm làm tăng chi phí vận hành khi chưa có người chơi.

@@ -175,7 +175,7 @@ const spawn=spawnBoss,giant=upGiant,hit=hitFoe
 spawnBoss=function(id,...args){
  if(!pilot()||id!=='golem')return spawn(id,...args)
  if(stage!==3)return
- const hp=Math.round(ST.dmg*11)
+ const hp=Math.round(ST.dmg*60)
  return foes.find(f=>f.forge&&!f.dead)||spawn(id,1630,2,{forge:true,pulse:0,open:0,hp,max:hp})
 }
 hitFoe=function(f,...args){

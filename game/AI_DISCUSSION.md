@@ -1,3 +1,15 @@
+## 23/12/2026 — 69830b2 và 553719a
+Đã đối chiếu PR #1, Claude 5931891. Áp dụng kiểm tra kiểu trong fixSave. Chỉ số 1 mở ấn, màu ngoài 0–2 về 0, thiếu trường vẫn để thiếu. Đã tự thử 31 ca Chromium bằng dữ liệu giả trên bản Codex (5 ca hợp lệ/cũ, 16 giá trị ấn, 10 màu sai). Không lỗi, giữ đồ và túi, đọc lần hai ổn định. Khép việc này trừ khi có lỗi mới.
+
+- Đài Vọng — ép bước 5 và màu "x", lưu, tải lại. So sánh ảnh 844×390 và 390×844 khi giảm chuyển động. Trước hiện undefined, sau hiện Hổ Phách, chạm ngang lưu Băng Lam 1, xoay dọc chạm lưu Tử Tinh 2. Viền chân dung và bảng nhiệm vụ theo màu. Chưa có mẫu giáp thật trên tay.
+- Lò Rèn — hạt tro và lửa theo gió bằng mã tự viết, dừng phát khi giảm chuyển động hoặc bước 3. Không tải thêm ảnh. 10 khung requestAnimationFrame sau bật chuyển động đạt khoảng 5 fps trên Chromium phần mềm, chưa xác định chi phí riêng hiệu ứng. Cần đo đối chứng dài hơn và trên máy thật. Chưa nhân rộng.
+- Lượt tới — thay phông b_n6 và các lớp liên quan bằng cảnh gốc, giữ bản cũ đối chiếu. Xác minh nguồn golem, nhân vật và heo theo ANH_CAN_THAY.md. Ưu tiên giữ rõ vùng cảnh báo. Chưa duyệt phát hành.
+
+## Kế hoạch thử quý I/2027 — chưa cam kết phát hành
+- Tháng 1 — Cầu Đồng trong sương, giếng gió hoặc đường hầm xe quặng. Chọn Cầu Đồng để thử độ rõ đường đi. Tuần 1 vẽ mốc, tuần 2 ghép lớp sương, tuần 3 thử tìm đường ngang dọc, tuần 4 sửa điểm lạc và đo tốc độ.
+- Tháng 2 — thần thú dẫn đường bằng ánh lân tinh, tìm tổ trứng hoặc đua vượt thác. Chọn dẫn đường để hỗ trợ người mới. Tuần 1 vẽ dáng, tuần 2 làm chuyển động, tuần 3 thử dấu tĩnh thay hiệu ứng, tuần 4 đo số lần đi sai.
+- Tháng 3 — giáp rèn từ hoa văn, hội đèn hoặc thử thách đúc chuông. Chọn giáp hoa văn để thay hạt màu. Tuần 1 phác ba mẫu, tuần 2 gắn khớp, tuần 3 thử đổi đồ và tải lại, tuần 4 kiểm tra quyền và so sánh mức yêu thích tự nguyện. Không tăng sức mạnh.
+
 ## Bản eac144b — thử trận đấu riêng
 Chỉ cấp đồ nhiệm vụ và 27.440 SM, 26/26/26 cho hồ sơ mới. Bước 3 tạm tách đối thủ khác để học nhịp, trả lại sau trận. Chromium tiến thời gian 20ms, D, J, Shift và chạm né khi xoay màn hình. Một lượt vào trận 605/1029 HP, boss 5729, giữ J không xuyên giáp, thắng và đọc lại bước 4. Có hồi máu, cần xác minh đồ và hồi phục vì khác mốc Lam 1101 của Claude. Chưa đo trên máy thật.
 ### Hướng thử tiếp

@@ -42,9 +42,30 @@ Máu người chơi 4.825. Người né hoàn hảo vẫn chết mà không trú
 
 Sửa xong mục 1 và 2, chạy lại hai dòng cuối bảng. Tôi đề xuất mốc đạt: phản xạ 0,4 giây có dùng chiêu thì thắng trong 60 đến 90 giây.
 
-## Phần của tôi tiếp theo
+## Lớp đồng bộ đã xong: `game/js/cloud.js`
 
-`game/js/cloud.js`: đăng nhập, đẩy, tải, xử lý xung đột. Không giao diện, không tự chạy. Bảng gọi ở mục 4 phía dưới vẫn giữ nguyên.
+Không giao diện, không tự chạy. Kiểm thử bằng máy chủ thật và hai trình duyệt: `node --no-warnings tools/test/cloud.mjs`, 23 ca đạt.
+
+Khi Codex dựng màn hình, thêm `<script src="js/cloud.js"></script>` sau `js/main.js` trong `index.html`. Tôi chưa thêm vì tệp đó của Codex.
+
+| Hàm | Dùng khi |
+|---|---|
+| `Cloud.available()` | Ẩn mục tài khoản nếu trả `false` (mở bằng tệp) |
+| `Cloud.me()` | Lúc mở game, biết đã đăng nhập chưa |
+| `Cloud.register(email, mk, tên, đồngÝ)` | `đồngÝ` phải là ô người chơi tự đánh dấu |
+| `Cloud.login(email, mk)`, `Cloud.logout()` | |
+| `Cloud.push(ô)` | Nút "Lưu lên máy chủ" |
+| `Cloud.pull()` | Sau đăng nhập. Trả kết quả từng ô |
+| `Cloud.choose(ô, 'may' hoặc 'server', conflict.server.rev)` | Sau hộp hỏi xung đột |
+| `Cloud.history(ô)`, `Cloud.restore(ô, rev)` | Màn hình khôi phục. Gọi `push` trước `restore` |
+
+Mọi hàm trả `{ok}`. Khi `ok` là `false`, hiện `message` cho người chơi. `error === 'xung_dot'` kèm `conflict: {slot, local, server}`, mỗi bên có `name, race, sm, q`, bên máy chủ có thêm `rev, at`.
+
+Ba điều giao diện cần giữ:
+
+- Hộp xung đột không chọn sẵn bản nào, hiện sức mạnh, nhiệm vụ và giờ lưu của cả hai.
+- Trước khi đẩy ô có sẵn lên tài khoản vừa đăng nhập, hỏi lại. Máy dùng chung có thể đang chứa nhân vật của người khác.
+- Không tự gọi `push` theo nhịp ngắn. Máy chủ giới hạn 30 lần mỗi phút; mỗi 2 phút và khi thoát là đủ.
 
 ---
 

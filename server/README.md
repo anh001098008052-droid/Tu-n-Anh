@@ -42,7 +42,7 @@ Mất `ADMIN_ENC_KEY` thì mọi nhân sự phải gắn lại mã. Mất `HASH_
 
 ## Chưa có
 
-- Game chưa gọi API. Phần thưởng đánh quái chưa được máy chủ kiểm chứng, nên hiện chỉ quản trị viên mới cộng được tiền và đồ trên máy chủ.
+- Đã có lớp đồng bộ `game/js/cloud.js`, chưa có màn hình đăng nhập nên người chơi chưa dùng được. Phần thưởng đánh quái chưa được máy chủ kiểm chứng, nên hiện chỉ quản trị viên mới cộng được tiền và đồ trên máy chủ.
 - Chưa gửi email xác minh hay quên mật khẩu (cần dịch vụ gửi thư).
 - Chưa xác minh tuổi, giới hạn giờ chơi.
 - Cơ sở dữ liệu là SQLite có sẵn trong Node (Node còn ghi là tính năng thử nghiệm), chạy một máy. Hợp cho thử nghiệm kín. Đông người chơi thì chuyển PostgreSQL.

@@ -458,7 +458,7 @@ update=function(dt){
 <script>
 (()=>{
  const render=UI.p_nv
- let gear=false
+ let gear=true
  UI.p_nv=function(){
   const html=render.call(this)
   if(P.race!=='lam')return html
@@ -488,5 +488,35 @@ update=function(dt){
 #win .kbo button.on .sk:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #8cfff5;animation:wave18 1.45s ease-out infinite;pointer-events:none}
 }
 </style>
+<style>#win .wn .hero.cover.gear canvas{display:block;width:100%;height:clamp(295px,58dvh,580px);object-fit:contain;padding-bottom:60px;box-sizing:border-box}#win .wn .hero.cover.gear>button{bottom:auto;top:6px;right:5px}</style>
+<script>
+(()=>{
+const draw=UI.draw
+UI.draw=function(...args){
+ const out=draw.apply(this,args),img=document.querySelector('#win .cover.gear img')
+ if(!img||!RI||matchMedia('(prefers-reduced-motion: reduce)').matches)return out
+ const h=makeHero(lookForGear())
+ if(!h.v3){h.dispose();return out}
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d'),sc=new T3.Scene(),cam=new T3.PerspectiveCamera(26,.8,.1,50),sun=new T3.DirectionalLight('#fff',2.1)
+ cv.width=384;cv.height=480;sun.position.set(-2,3,4);sc.add(sun,new T3.HemisphereLight('#dfe8ff','#7a5a90',1.35),h.root)
+ cam.position.set(0,1.27,5.95);cam.lookAt(0,1.15,0)
+ let last=0,t=0;h.dir=1
+ const pose=dt=>h.pose({state:'idle',t,atk:1,sp:0,front:0},dt)
+ for(let i=0;i<15;i++)pose(.033)
+ h.idle(1)
+ function tick(now){
+ if(!cv.isConnected||$('win').hidden){h.dispose();return}
+ if(!document.hidden&&now-last>=32){
+ let dt=Math.min(.08,(now-last)/1000);last=now;t+=dt
+ try{pose(dt);if(RI.domElement.width!==384||RI.domElement.height!==480)RI.setSize(384,480,false)
+ RI.render(sc,cam);ctx.clearRect(0,0,384,480);ctx.drawImage(RI.domElement,0,0);cv.dataset.frame=String(Math.round(t*1000))}
+ catch(e){cv.replaceWith(img);h.dispose();console.warn(e);return}
+ }
+ requestAnimationFrame(tick)
+ }
+ img.replaceWith(cv);requestAnimationFrame(tick);return out
+}
+})()
+</script>
 </body>
 </html>

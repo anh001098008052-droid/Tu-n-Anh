@@ -41,7 +41,7 @@ function calc() {
 }
 /* đủ 5 món cùng bậc: +10% HP, KI, sát thương */
 const fullSet = () => { const L = CORE.map(k => P.eq[k]); return L.every(g => g && g.tier === L[0].tier); };
-let ST = null; const recalc = () => { ST = calc(); if (P1) { P1.hp = Math.min(P1.hp, ST.hp); P1.ki = Math.min(P1.ki, ST.ki); } };
+let ST = null; const recalc = () => { ST = calc(); if (P1) { P1.hp = Math.min(P1.hp, ST.hp); P1.ki = Math.min(P1.ki, ST.ki); for (const f of foes) if (f.goc && !f.dead && f.hp === f.max) f.hp = f.max = sanMau(f); } };
 const petStat = () => { const k = Math.sqrt(1 + P.pet.sm / 900), up = P.pet.sm > 4e6 ? 1.25 : 1; return { hp: 110 * k * up, dmg: 10 * k * up }; };
 function curLook() { let L = { ...RACES[P.race].look }; if (P.skin) L = { ...L, ...SKINS[P.skin].look }; if (P.eq.gang) L.glove = TIER_C[P.eq.gang.tier]; if (P.eq.ao && P.eq.ao.tier > 2 && !P.skin) L.plate = TIER_C[P.eq.ao.tier]; if (P1?.fuse > 0 && P.pet) { const q = RACES[P.pet.race]; L.hairC = q.up.hairC; L.hairK = 1.15; L.cape = L.cape || q.look.top; L.plate = L.plate || '#ffd23f'; L.belt = '#ffd23f'; } if (P.eq.vk) L.vk = [lookVk(), lookSt()]; if (P.eq.mu) L.mu = [P.eq.mu.tier]; if (P.eq.ao) L.va = [P.eq.ao.tier]; if (P.eq.vk2) L.kh = [P.eq.vk2.tier]; if (P.eq.giay) L.gi = [P.eq.giay.tier]; if (P.eq.canh) L.cw = [P.eq.canh.tier, P.eq.canh.rar, enhSt(enhLv('canh'))]; if (P.eq.ao) L.ar = enhSt(enhLv('ao')); { const th = {}; let n = 0; for (const s of GODP) { const t = P.eq[s]?.th; if (t && !(P.skin && /ao|quan|gang|giay/.test(s))) { th[s] = t; n++; } } if (n) { const T = godTop(); if (T[1] > 5) th.hal = T[0]; L.th = th; if (th.ao) { delete L.plate; if (P.race !== 'lam') { L.top = GODS[th.ao].s; L.plate = GODS[th.ao].p; } } if (th.quan && P.race !== 'lam') L.pants = GODS[th.quan].q; if (th.canh) L.cw = [th.canh, 9, enhSt(enhLv('canh'))]; } } if (P1?.form > 0) { L.hairC = RACES[P.race].up.hairC; L.hairK = 1.2; } return L; }
 const heroKey = () => 'full' + P.race + P.skin + (P1.form > 0) + (P1.fuse > 0) + ['gang', 'ao', 'mu', 'vk2', 'giay'].map(k => P.eq[k]?.tier ?? '-') + JSON.stringify([GODP.map(s => P.eq[s]?.th), lookVk(), lookSt(), P.eq.vk && 1, P.eq.canh?.tier, P.eq.canh?.rar, enhSt(enhLv('canh')), enhSt(enhLv('ao'))]);
@@ -114,7 +114,7 @@ function rebirth(race) { P.re++; const n = newSave(race, P.name, P.slot); for (c
 /* quái ngoài bản đồ: có tỉ lệ ra Tinh Anh */
 function wild(id, x, t) { if (P.q < 3 || Math.random() > (night > .5 ? .12 : .06)) return spawnMob(id, x, t); const f = spawnMob(id, x, t, { big: 1.5, hp: 6, hpx: 9, elite: 1 }); f.n = 'Tinh Anh ' + f.n; f.dmg *= 1.6; f.m.mat.u.uRim.value.set('#ffd23f'); f.m.mat.u.uRimK.value = 1.5; return f; }
 /* MÁU QUÁI. trau: hệ số theo bậc bản đồ, vùng đầu tăng nhiều, vùng cuối vốn đã dai nên tăng ít.
-   san: máu ít nhất, tính bằng số lần sát thương của người chơi, để mặc đồ thần vẫn phải đánh vài đòn. Vùng đầu để sàn thấp, cho người chơi thấy mình mạnh lên. Tính lại ở đòn đầu tiên vì người chơi có thể vừa đổi đồ.
+   san: máu ít nhất, tính bằng số lần sát thương của người chơi, để mặc đồ thần vẫn phải đánh vài đòn. Vùng đầu để sàn thấp, cho người chơi thấy mình mạnh lên. Quái chưa bị đánh thì recalc() tính lại khi người chơi đổi đồ; không đổi máu giữa đòn, vì ngọc hút máu đo theo máu quái vừa mất.
    Tháp Vô Tận và Võ Đài có thang máu riêng nên không đụng. */
 const TRAU = { dau: 1.8, max: 2.4, min: 1, thuong: 1.25, san: t => clamp(4 + t * 1.5, 4, 16), boss: t => 100 + t * 12 };
 const trau = t => t < 1 ? TRAU.dau : clamp(TRAU.max - (t - 1) * .16, TRAU.min, TRAU.max), sanMau = f => Math.max(f.goc, ST ? ST.dmg * f.san : 0);
@@ -134,7 +134,7 @@ function spawnPet() { if (pet) { pet.m.dispose(); pet = null; } if (P1.fuse > 0 
 /* ---------- Sát thương ---------- */
 const atkPow = i => ST.dmg * SKILLS[P.race][i].mul * (1 + .13 * (P.sk[i] - 1)) * (P1.form > 0 ? SKILLS[P.race][4].mul + .04 * (P.sk[4] - 1) : 1) * (P.buff.no > 0 ? 1.6 : 1) * (P1.counter > 0 ? 1.35 : 1);
 function hitFoe(f, dmg, o = {}) {
-  if (f.dead) return; if (f.goc && f.hp === f.max) f.hp = f.max = sanMau(f); if (ADM.one) dmg = f.max * 3; if (!o.pet) { P1.chain = (P1.chain || 0) + 1; P1.chainT = 2.6; dmg *= 1 + Math.min(.15, P1.chain * .003); if (tower?.b.life) P1.hp = Math.min(ST.hp, P1.hp + dmg * tower.b.life / 100); } const crit = !o.pet && Math.random() * 100 < ST.crit; dmg = Math.max(1, Math.round(dmg * rnd(.9, 1.1) * (crit ? 1.9 : 1))); f.hp -= dmg; f.hurt = .16; f.flash = 1; f.aggro = 6;
+  if (f.dead) return; if (ADM.one) dmg = f.max * 3; if (!o.pet) { P1.chain = (P1.chain || 0) + 1; P1.chainT = 2.6; dmg *= 1 + Math.min(.15, P1.chain * .003); if (tower?.b.life) P1.hp = Math.min(ST.hp, P1.hp + dmg * tower.b.life / 100); } const crit = !o.pet && Math.random() * 100 < ST.crit; dmg = Math.max(1, Math.round(dmg * rnd(.9, 1.1) * (crit ? 1.9 : 1))); f.hp -= dmg; f.hurt = .16; f.flash = 1; f.aggro = 6;
   if (!f.boss && o.kb !== 0) { f.vx = (o.dir || Math.sign(f.x - P1.x) || 1) * (o.kb || 90); } const y = f.y + f.h * .6;
   say(f.x, f.y + f.h + 12, fmt(dmg), crit ? '#ffd23f' : o.pet ? '#8fe6ff' : '#ffffff', crit ? 1 : 0); E.hit(f.x - Math.sign(f.x - P1.x) * f.r * .5, y, o.c || '#ffe28a', crit); sfx(crit ? 'crit' : 'hit'); if (crit) { shake(.12); }
   if (!o.pet && !P1.target) P1.target = f; if (f.hp <= 0) killFoe(f);

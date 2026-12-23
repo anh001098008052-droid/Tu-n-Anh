@@ -11,6 +11,7 @@ const { chromium } = require('playwright'), path = require('path'), G = path.res
     choi(2, 0); enterMap('lam1'); let f = thuong(); T('người mới: 3 đến 6 lần sát thương', f.max / ST.dmg >= 3 && f.max / ST.dmg <= 6, (f.max / ST.dmg).toFixed(1)); T('lên chỉ số thì hạ nhanh hơn', (() => { const a = f.goc / ST.dmg; P.st.dmg = 4; recalc(); return f.goc / ST.dmg < a; })());
     choi(16, 2); enterMap('lam3'); f = thuong(); T('đúng bậc 2: ít nhất 7 lần sát thương', f.max / ST.dmg >= 6.9, (f.max / ST.dmg).toFixed(1));
     const cu = f.max; for (const k of GODP) P.eq[k] = mkGod(k, 'long', 11); recalc(); hitFoe(f, ST.dmg, { kb: 0 }); T('vừa mặc đồ thần: đòn đầu không hạ được', !f.dead && f.max > cu * 5, fmt(f.max)); const m1 = f.max; hitFoe(f, ST.dmg * .1, { kb: 0 }); T('đang đánh dở thì máu tối đa giữ nguyên', f.max === m1);
+    { const q = thuong(), h0 = q.hp; hitFoe(q, 100, { kb: 0 }); T('đòn đầu trừ đúng sát thương, không đổi máu tối đa', q.max === h0 && h0 - q.hp > 0 && h0 - q.hp < 400, fmt(h0 - q.hp)); }
     const tn = P.tn; hitFoe(f, 1e13, { kb: 0 }); T('hạ xong có thưởng', f.dead && P.tn > tn);
     let e = mkElite('oc', P1.x + 200, 2, 1); T('Tinh Anh dai hơn quái thường', e.max > m1 * 2, (e.max / ST.dmg).toFixed(0) + ' lần');
     const B = spawnBoss('cuachua', P1.x + 300, 2); T('boss không chết sau vài đòn khi mặc đồ thần', B.max / ST.dmg > 100, (B.max / ST.dmg).toFixed(0) + ' lần');

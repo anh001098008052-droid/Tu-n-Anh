@@ -147,6 +147,7 @@ body:has(#beat:not([hidden])) #track,body:has(#beat:not([hidden])) #buffs{displa
 #beat[data-phase="warn"]{background:#702322;color:white!important;border-color:#ffbb85}
 #beat[data-phase="counter"]{background:#074b48;color:white!important;border-color:#85ffe6}
 #beat[data-phase]::after{content:"";display:block;height:3px;margin-top:4px;border-radius:3px;background:linear-gradient(90deg,currentColor var(--fill),#ffffff29 0)}
+#beat:not([data-phase])::after{content:attr(title);display:block;font:500 10px/16px system-ui;color:#ffe2b5;padding-bottom:5px;background:radial-gradient(circle at var(--pos) 50%,#fff 2px,transparent 3px) bottom/100% 5px no-repeat,linear-gradient(90deg,#ffc878 var(--pos),#78adbf66 0) center bottom 1px/100% 2px no-repeat}
 #beat:active{transform:scale(.97)}
 #hud .bars{background:#071828b8;border:0;box-shadow:none}
 #hud #stick{opacity:.65}
@@ -240,8 +241,16 @@ btn.onclick=()=>{
  else if(stage===4){
  if(clock>=3||tries>=2)advance(5,'Cửa lò mở. Em gái trao ấn Đồng Vọng.')
  else{tries++;toast('Đợi nhịp 7 hoặc thử lại')}
- }else{P.tint=((P.tint||0)+1)%3;save()}
+ }else{
+  if(!P.forgeSeal){
+   if(Math.abs(P1.x-2080)>95)return toast('Tìm ấn bên phải lò, tại Đài Vọng')
+   P.forgeSeal=1;P.forgeHue=0
+  }else P.forgeHue=((P.forgeHue||0)+1)%3
+  persist();toast('Giáp tay • '+seals[P.forgeHue]+' • Chỉ đổi ngoại hình')
+ }
 }
+const seals=['Hổ Phách','Băng Lam','Tử Tinh'], hues=['#ffb459','#75edff','#cd96ff']
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const oldUpdate=update
 update=function(dt){
  oldUpdate(dt)
@@ -253,7 +262,21 @@ update=function(dt){
  let d=goal()-P1.x,str=desc[stage]
  if(stage>0&&stage<4)str+=Math.abs(d)>110?'  '+(d>0?'→':'←')+' '+Math.ceil(Math.abs(d)/10):stage===3?' • Đánh':' • Nhặt'
  if(stage===4)str=tries>=2?'Hỗ trợ • Gõ đe':clock>=3?'✦ GÕ NGAY • 7':str+'  '+(1+Math.floor(clock*2))+'/7'
- if(stage===5&&(fx-=dt)<0){fx=.16;burst(P1.x+P1.dir*27,P1.y+42,['#ffb459','#75edff','#cd96ff'][P.tint||0],3,2)}
+ if(stage===5){
+  const n=P.forgeHue||0,c=hues[n],dx=2080-P1.x
+  str=P.forgeSeal?'Giáp • '+seals[n]+' ↻':Math.abs(dx)<=95?'Nhận ấn Đài Vọng':'Đài Vọng '+(dx>0?'→ ':'← ')+Math.ceil(Math.abs(dx)/10)
+  if(!reduce.matches&&(fx-=dt)<=0){
+   fx=.12
+   if(!P.forgeSeal)burst(2080,gnd(2080)+48,c,3,3)
+   else{
+    burst(P1.x+P1.dir*27,P1.y+42,c,2,2)
+    if(spr)for(let i=0;i<2;i++){
+     const a=G.time*3+i*Math.PI
+     part(spr.x+26*Math.cos(a),spr.y+12*Math.sin(a),{life:.36,size:.15,c,k:1.5,z:.3})
+    }
+   }
+  }
+ }
  const boss=foes.find(f=>f.forge&&!f.dead)
  if(stage===3&&boss&&(boss.open||boss.pulse))str=boss.open?'✦ Phản công!':(1+Math.floor(boss.pulse*2))+'/7 • '+(boss.pulse>=2?'NÉ NGAY':'Đợi vòng đỏ')
  if(stage===3&&boss&&(boss.open||boss.pulse)){
@@ -266,7 +289,14 @@ update=function(dt){
  }else if(btn.dataset.phase)delete btn.dataset.phase
  if(pending)str+=' • Chưa lưu'
  const story=['01  /  NHỊP LỬA THỨ BẢY','02  /  CÁNH CỬA CÂM','03  /  TÍN HIỆU','04  /  KẺ GIỮ LÒ','05  /  LỜI HỒI ĐÁP','06  /  ĐỒNG VỌNG'][stage]
- if(btn.dataset.story!==story)btn.dataset.story=story
+ const label=stage===5&&P.forgeSeal?'ĐỒNG VỌNG • ĐỔI SẮC':story
+ if(btn.dataset.story!==label)btn.dataset.story=label
+ const route=['Cổng lò','Đe nứt','Cầu đồng','Tim lò','Đài Vọng']
+ const site=[130,510,1060,1630,2080]
+ const dest=stage===5?4:Math.min(stage,3)
+ const hint=route[dest]+'  ·  '+(dest+1)+'/5'
+ if(btn.title!==hint)btn.title=hint
+ btn.style.setProperty('--pos',Math.min(100,100*P1.x/W.map.w)+'%')
  if(btn.textContent!==str)btn.textContent=str
  btn.style.color=stage===4&&clock>=3?'#7fffea':'#ffe2a1'
 }

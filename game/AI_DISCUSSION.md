@@ -1,3 +1,6 @@
+## 24/12 — Thú cưỡi thử
+Túi đồ > Thú cưỡi, bốn dạng cuối linh thú dùng chung hình, tốc độ +15%, miễn phí trong forgePilot2. Mô phỏng Node đổi cả bốn, hạ cánh, rời cảnh và trả về nhánh cũ đạt. Cần kiểm tra tiếp xúc chân, hướng quay và chạm thực tế. Chưa cài plugin ngoài.
+
 ## 24/12 — Tinh linh
 Thêm Kỳ Lân Đồng xich3, Ngọc Điệp lam3, Hươu Liên Hoa luc3, Thỏ Nguyệt bang3. Vẽ bằng lớp Canvas, dùng lại cơ chế kỹ năng, không thêm ảnh ngoài. Đã dựng 12 mẫu, chỉnh cánh tránh mắt. Node tlFix 30 ca, 10 vùng riêng, check.cjs và test.cjs đạt. Cần thử bắt, kích hoạt chiêu và xem lưới 10 thú trên điện thoại, đo FPS. Không phát hành.
 

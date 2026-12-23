@@ -135,6 +135,37 @@
 <script src="js/myth.js"></script>
 <script src="js/main.js"></script>
 <script>
+(()=>{
+const rides={rideLan:'lanDo',rideDiep:'diepNgoc',rideLoc:'huouSen',rideTho:'thoTrang'}
+for(const [id,key] of Object.entries(rides)){
+ const r=SPIRITS[key]
+ MOUNTS[id]={n:r.e[2],d:'Cưỡi thử • Bay nhanh hơn 15%',sp:15,gem:0}
+}
+const oldIcon=icon,step=mountStep,end=endFx
+icon=function(id,...args){return Object.hasOwn(rides,id)?spPic(rides[id],3,false):oldIcon(id,...args)}
+let rider
+function off(){if(rider){rider.b.off();rider=null}}
+endFx=function(...args){off();return end(...args)}
+mountStep=function(dt){
+ const c=P1,id=P.mount
+ if(!Object.hasOwn(rides,id)){off();return step(dt)}
+ if(hac)hacOff()
+ if(mountM){scene.remove(mountM);mountM=null}
+ if(c.dead||c.on||!(c.fly>0||(rider&&c.air>.1))){off();return false}
+ if(!rider||rider.id!==id||!rider.b.root.parent){
+  off()
+  rider={id,b:spBody(rides[id],3),sx:c.dir,t:0,joy:0,atk:0,gr:1.65}
+  scene.add(rider.b.root)
+ }
+ const o=rider
+ o.t+=dt;o.dir=c.dir;o.x=c.x+5*c.dir;o.y=c.y-26;o.vx=c.vx;o.vy=c.vy
+ spPose(o,dt)
+ o.b.root.position.z=-.12
+ return true
+}
+})()
+</script>
+<script>
 if(new URLSearchParams(location.search).get("thu")==="lo-ren"){
 document.body.insertAdjacentHTML("beforeend",`
 <style>
@@ -192,6 +223,7 @@ boot=function(){
  let s=existing||newSave('lam','Tuấn',slot)
  s.slot=slot;s.thu=1;s.map='xich3';if(!existing){s.sm=27440;s.tn=0;s.st={hp:26,ki:26,dmg:26}};s.cn.p0=1
  stage=s.forgeBeatV1||0
+ s.mounts=[...new Set([...(s.mounts||[]),'rideLan','rideDiep','rideLoc','rideTho'])]
  run(s)
  if(!existing){
   for(let i=0;i<QI.a10;i++)if(QUESTS[i].rw.gear)UI.give({gear:QUESTS[i].rw.gear})

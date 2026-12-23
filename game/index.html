@@ -168,6 +168,11 @@ body #beat{background:linear-gradient(100deg,#07121ff5,#132433de);border:1px sol
 #beat::before{content:attr(data-story);display:block;font:700 10px/1.5 system-ui;letter-spacing:1.2px;color:#91e6ed}
 #beat[data-phase]::before{display:none}
 body #beat[data-phase]{font-variant-numeric:tabular-nums}
+body #beat[data-phase="clear"]{background:#103855;border-color:#77dfff;color:#defaff!important}
+body #beat[data-phase]::after{height:5px}
+body #beat:is([data-phase="wait"],[data-phase="warn"],[data-phase="clear"])::after{
+ mask-image:repeating-linear-gradient(90deg,#000 0 calc(100% / 6 - 2px),transparent calc(100% / 6 - 2px) calc(100% / 6))
+}
 body #beat[data-phase="warn"]{background:#721d25;color:#fff;border-color:#ffbb84}
 body #beat[data-phase="counter"]{background:#06443f;color:#fff;border-color:#6fffe2}
 @media(max-height:480px){body #beat{font-size:13px;padding:6px 12px}}
@@ -245,11 +250,16 @@ function advance(n,msg){
  stage=n;clock=0;toast(msg,'good');burst(P1.x,P1.y+45,'#ffd370',24,8)
 }
 killFoe=function(f){let ok=pilot()&&f.forge&&stage===3&&f.id==='golem'&&f.boss&&!f.dead&&W.map.id==='xich3';prev(f);if(ok)advance(4,'Giọng bên kia cửa: Gõ tiếng thứ bảy, em sẽ đáp lại!')}
+// Same horizontal boundary as the hammer impact. Jumping is temporary.
+function outsideHammer(f){return Number.isFinite(f.mark)&&Math.abs(P1.x-f.mark)>=95}
 function goal(){return [130,510,1060,foes.find(f=>f.forge&&!f.dead)?.x||1630,P1.x,P1.x][stage]}
 btn.onclick=()=>{
  if(!pilot()||UI.pause||P1.dead)return
  const target=foes.find(f=>f.forge&&!f.dead)
- if(stage===3&&target?.pulse>=2)return dodge()
+ if(stage===3&&target?.pulse>=2){
+  if(outsideHammer(target))return
+  return dodge()
+ }
  if(!stage)return advance(1,'Bác Đe: Nhịp cuối tắt rồi. Cháu gái ta vẫn ở dưới lò!')
  if(stage<4&&Math.abs(goal()-P1.x)>110){toast('Đi theo mũi tên đến gần mục tiêu');return}
  if(stage===1)advance(2,'Vết búa từ bên trong… Có người đang gõ cửa!')
@@ -360,17 +370,18 @@ update=function(dt){
  }
  const boss=foes.find(f=>f.forge&&!f.dead)
  if(stage===3&&boss&&(boss.open||boss.pulse)){
-  const phase=boss.open?'counter':boss.pulse>=2?'warn':'wait'
+  const phase=boss.open?'counter':boss.pulse<2?'wait':outsideHammer(boss)?'clear':'warn'
   if(btn.dataset.phase!==phase)btn.dataset.phase=phase
   const left=boss.open?boss.open/2.4:boss.pulse/3
   btn.style.setProperty('--fill',Math.round(left*100)+'%')
   if(phase==='wait')str='Nhịp '+(1+Math.floor(boss.pulse*2))+'/7 • Chờ'
-  if(phase==='warn'){
+  if(phase==='warn'||phase==='clear'){
    const remaining=(Math.max(1,Math.ceil((3-boss.pulse)*10-1e-8))/10).toFixed(1)
    str='NÉ • Nhịp 7 sau '+remaining+'s'
-   if(P1.dodgeCd>0||P1.cast||P1.ki<ST.ki*.04)str='Ra khỏi vòng • '+remaining+'s'
+   if(phase==='clear')str='Giữ vị trí • '+remaining+'s'
+   else if(P1.dodgeCd>0||P1.cast||P1.ki<ST.ki*.04)str='Ra khỏi vòng • '+remaining+'s'
   }
-  if(phase==='counter')str='Đánh • '+boss.open.toFixed(1)+'s'
+  if(phase==='counter')str='Đánh • '+(Math.ceil(boss.open*10-1e-8)/10||.1).toFixed(1)+'s'
  }else if(btn.dataset.phase)delete btn.dataset.phase
  if(pending)str+=' • Chưa lưu'
  const story=['01  /  NHỊP LỬA THỨ BẢY','02  /  CÁNH CỬA CÂM','03  /  TÍN HIỆU','04  /  KẺ GIỮ LÒ','05  /  LỜI HỒI ĐÁP','06  /  ĐỒNG VỌNG'][stage]

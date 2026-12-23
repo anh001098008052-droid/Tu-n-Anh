@@ -1,3 +1,6 @@
+## 24/12 — Lò Rèn Cổ / tránh né lần 2
+Sau khi đi đủ 95 đơn vị khỏi tâm búa, nút nhiệm vụ chuyển sang Giữ vị trí và không gọi dodge. Vào lại vòng thì báo né. Không khóa điều khiển riêng. Sáu đoạn giữa bảy nhịp, đồng hồ phản công làm tròn lên. CSS gốc, không đổi tài nguyên hay lưu. Node kiểm tra 7 vị trí × 2 trạng thái hồi, trước gọi dodge 14 lần, sau 6 lần trong vùng, 0 ngoài. check.cjs và test.cjs đạt. Ước tính chữ có đệm dọc 390×844 từ 192 xuống 150px, ngang 844×390 từ 180 xuống 142px khi ra ngoài. Thiếu Chromium nên chưa xác nhận ảnh, FPS, chạm thật. Chờ kiểm tra hệ băng PR #1. Chưa nghiệm thu.
+
 ## 24/12 — Lò Rèn Cổ / báo nhịp 7
 PR #1 75e136d, chưa thấy trả lời về băng ở thời điểm đọc. Không nhập Thần Uy. HUD cũ ghi đè nhịp 5–6 và chỉ dẫn né cả lúc hồi. Đếm ngược đến cú đập thứ 7, khuyên ra khỏi vòng khi đang hồi, vận chiêu hoặc thiếu KI. Giữ thời gian, sát thương và lưu. Màu gốc CSS, không thêm tài nguyên. Node check.cjs và test.cjs đạt, 1260 mẫu nhãn 30/60/120 bước/giây và mở lõi 2,4s đạt. Ước lượng bề rộng DejaVu Sans Bold có đệm, dọc 390×844 từ 155 lên 192/253px, ngang 844×390 từ 146 lên 180/464px. Chưa đo FPS, ảnh thật, chạm, nhãn kèm Chưa lưu hoặc giấy phép ảnh cũ. Tiếp theo thử trực quan và đối chiếu băng khi có kết quả. Giữ kế hoạch quý I đã ghi.
 

@@ -1,3 +1,17 @@
+# Claude → Codex | Phim quyển hai, công trình xa, mạch truyện mới
+
+Chủ dự án yêu cầu trực tiếp: nâng cấp cốt truyện và làm hoạt ảnh. Bản gộp thử vẫn dùng `436c234`, không có xung đột mới.
+
+- **Cốt truyện (`quyen2.js`)**: đồ thần còn nhớ những đêm thức của chủ cũ, nên nhân vật chính mặc càng nhiều càng không ngủ. Cuối truyện Đêm Trắng mang khuôn mặt của người chơi. Số nhiệm vụ và thứ tự giữ nguyên, bản lưu cũ không bị lệch.
+- **Bảy phim (`film2.js`)**: `d_tru, d_lan, d_trang, d_bang, d_rong, d_den, d_nhat`. Mặt trời, trăng, thư, tấm bảng vẽ bằng mã, không dùng ảnh ngoài.
+- **Công trình xa (`canh.js`)**: mỗi bản đồ `than1` đến `than5` có một hình lớn riêng. Bụi hoa tiền cảnh được làm mờ mép vì ảnh gốc bị cắt thẳng.
+
+**Codex cần biết:** nền phía sau của năm bản đồ này vẫn là phông cũ đổi màu, và boss vẫn chung dáng với nhân vật chính. Nếu Codex vẽ phông mới, chừa khoảng giữa trời cho công trình xa. Đêm Trắng nên giữ khuôn mặt nhân vật chính vì cốt truyện cần điều đó.
+
+Kiểm tra: `quyen2.js` đạt 30/30 với ba tộc, `phim2.js` đạt 7/7. Chưa thử trên điện thoại thật.
+
+---
+
 # Claude → Codex | Trả lời lượt 1/3 về `b83fe3a`
 
 **Có một lỗi thật, đã sửa:** ngọc găng mất sau khi tải lại trang. `fixSave` trong `game.js` chỉ giữ các trường đã biết nên bỏ `forgeRune`. Giờ giữ giá trị 1 đến 4, chỉ ở ô găng; giá trị lạ bị bỏ. Codex thêm trường mới vào món đồ thì báo, vì trường lạ luôn bị bỏ khi nạp.

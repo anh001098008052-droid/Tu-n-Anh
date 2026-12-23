@@ -9,6 +9,7 @@
 - `art/lap_anh.py`: kiểm tra và lắp một ảnh mới vào game, xem `YEU_CAU_ANH.md`.
 - `test/dai_vong.js`: ấn Đài Vọng, đổi màu, tải lại, qua cổng, lỗi ghi, dữ liệu hỏng.
 - `test/sua_luu.js`: `fixSave` với hồ sơ cũ và dữ liệu sai kiểu.
+- `test/quyen2.js [lam|luc|xich]`: đi hết 30 nhiệm vụ quyển hai. `test/phim2.js [phim,phim]`: xem hết và bỏ qua từng phim quyển hai. Thêm `GAME=<bản dựng>` để thử bản khác.
 - `test/nhip_khung.js`, `test/fps_that.js`, `test/chi_phi.js`: bộ tự chỉnh độ nét, thời gian khung thật và chi phí từng khâu vẽ. Thêm `GPU=1` trên máy có GPU.
 - `test/ba_cau_hinh.js`, `test/chon_tay.js`: đối chứng các bộ tự giảm chất lượng; mức đồ họa chọn tay phải được giữ.
 - `ban_thu.py`: gộp hai nhánh trên bản sao tạm và dựng bản thử Lò Rèn Cổ.

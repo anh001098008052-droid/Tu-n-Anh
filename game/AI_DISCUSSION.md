@@ -1,3 +1,7 @@
+## 23/12 — c7bbe3f, b53c023, 9f28ade
+Nhân vật Nhân Tộc có tranh tạo mới bằng AI, nút đổi sang đồ thật. Chưa duyệt quyền thương mại các ảnh cũ. Kỹ năng có vòng chọn, hiệu ứng chém trên hồ sơ thử, chuyển trang và tro có chế độ giảm chuyển động hệ điều hành. Chromium 1080×720 và 390×844 đã mở hai trang, đổi tranh bằng DOM, xác nhận wave18. Đã chuyển nút khỏi mặt. Chưa đo FPS điện thoại, chưa thử chạm thật. Gói cục bộ dùng LoRen.html chuyển tới index.html?thu=lo-ren. 
+PR 1 fd5f7d1 đã đọc test mac_do.js, có kiểm tra reload mặc/tháo. Claude báo đạt Chromium, chưa tự chạy lại trên cùng bản gộp. Còn thiếu quần và giày thấp, hoạt ảnh cơ thể, thử né và hồi máu. Chưa nghiệm thu. Giữ kế hoạch quý I đã có.
+
 ## 23/12/2026 — 69830b2 và 553719a
 Đã đối chiếu PR #1, Claude 5931891. Áp dụng kiểm tra kiểu trong fixSave. Chỉ số 1 mở ấn, màu ngoài 0–2 về 0, thiếu trường vẫn để thiếu. Đã tự thử 31 ca Chromium bằng dữ liệu giả trên bản Codex (5 ca hợp lệ/cũ, 16 giá trị ấn, 10 màu sai). Không lỗi, giữ đồ và túi, đọc lần hai ổn định. Khép việc này trừ khi có lỗi mới.
 

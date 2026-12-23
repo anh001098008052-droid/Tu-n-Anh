@@ -406,7 +406,7 @@ update=function(dt){
 </style>
 <script>
 (()=>{
- const look=curLook,skill=useSkill,overlay=UI.overlay
+ window.lookForGear=curLook;const look=curLook,skill=useSkill,overlay=UI.overlay
  let effect
  curLook=function(){
   const L=look()
@@ -446,5 +446,47 @@ update=function(dt){
  }
 })()
 </script>
+<style>
+#win .wn .hero.cover{padding:0;overflow:hidden;position:relative;background:#071522;border-radius:14px;margin-bottom:10px;cursor:pointer}
+#win .wn .hero.cover>img{object-fit:cover;object-position:center 25%;display:block;height:clamp(295px,58dvh,580px);filter:none;mask-image:linear-gradient(black 68%,transparent 99%)}
+#win .hero.cover>button{position:absolute;right:9px;top:10px;border-radius:20px;padding:8px 12px;background:#061423d9;border:1px solid #aff9ff7a;color:white;font:600 13px system-ui}
+#win .hero.cover b{display:block;margin-top:-54px;position:relative}
+#win .hero.cover br{display:none}
+#win .wn .hero.cover.gear>img{object-fit:contain;mask-image:none;padding-bottom:60px;box-sizing:border-box}
+@media(max-width:759px){#win .wn .hero.cover>img{height:390px}}
+</style>
+<script>
+(()=>{
+ const render=UI.p_nv
+ let gear=false
+ UI.p_nv=function(){
+  const html=render.call(this)
+  if(P.race!=='lam')return html
+  const el=document.createElement('div');el.innerHTML=html
+  const card=el.querySelector('.hero'),pic=card.querySelector('img')
+  card.classList.add('cover')
+  if(!gear){pic.src="art/duelist.svg";pic.setAttribute('onerror',"this.onerror=null;this.src=portrait(curLook(),heroKey(),1);this.parentNode.classList.add('gear')")}
+  else {card.classList.add("gear");pic.src=portrait(lookForGear(),heroKey()+"gear",1)}
+  card.insertAdjacentHTML('beforeend','<button type="button" class="switchArt">'+(gear?'Tranh nhân vật':'Xem đồ đang mặc')+'</button>')
+  return el.innerHTML
+ }
+ document.addEventListener('click',e=>{if(e.target.closest('#win .switchArt')){e.stopPropagation();gear=!gear;UI.open('nv')}},true)
+})()
+</script>
+<style>
+#win .wn .hero.cover>img{object-position:center top}
+#win .wn .hero.cover>button{top:auto;bottom:68px;z-index:2}
+@keyframes rise18{from{opacity:.4;transform:translateY(9px)}}
+@keyframes spark18{from{transform:translateY(28px);opacity:0}45%{opacity:.9}to{transform:translate(23px,-110px);opacity:0}}
+@keyframes wave18{to{transform:scale(1.44);opacity:0}}
+@keyframes tint18{to{filter:drop-shadow(0 0 7px #5ceaff)}}
+@media(prefers-reduced-motion:no-preference){
+#win .wn .bd{animation:rise18 .22s ease-out}
+#win .wn .tabs button.on,#win .kbo button.on .sk{animation:tint18 1.8s ease-in-out infinite alternate}
+#win .wn .hero.cover:not(.gear):after{content:"";position:absolute;top:65%;left:12%;width:3px;height:3px;z-index:1;border:0;box-shadow:0 0 4px 2px orange,36px -42px 3px gold,70px 24px 1px orange,170px -30px 2px cyan,230px -13px 1px gold;animation:spark18 3s linear infinite;pointer-events:none}
+#win .kbo button.on .sk{position:relative;overflow:visible}
+#win .kbo button.on .sk:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #8cfff5;animation:wave18 1.45s ease-out infinite;pointer-events:none}
+}
+</style>
 </body>
 </html>

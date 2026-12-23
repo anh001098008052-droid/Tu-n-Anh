@@ -1,4 +1,4 @@
-/* CỐT TRUYỆN: 9 chương, mỗi chương là một chuỗi nhiệm vụ chính.
+/* CỐT TRUYỆN: quyển một 9 chương ở đây, quyển hai 5 chương ở quyen2.js, mỗi chương là một chuỗi nhiệm vụ chính.
    {cin: 'tên'} giữa các dòng thoại chiếu một đoạn phim (js/film.js). Khóa 'phim': dòng chỉ hiện khi phim tắt (0) hoặc bật (1). post = phim chiếu sau khi xong nhiệm vụ.
    Dòng thoại: ['ai', 'lời'] hoặc 'lời dẫn'. ['?', khóa, [[nhãn, [dòng...]], ...]] là lựa chọn, lưu vào P.ch[khóa].
    ['ai', 'lời', khóa, n] chỉ hiện khi đã chọn phương án n; ['', 'lời dẫn', khóa, n] cũng vậy. Khóa 'race' xét theo tộc (lam, luc, xich).
@@ -340,9 +340,10 @@ const CHAPTERS = [
       ['ni', 'Sư phụ em từng được một khu phố nhường cho phần sống. Sư phụ không trả lại được, nên sư phụ đem chia. Em được một phần. Chị Vũ được một phần. Con sói cũng được.'],
       ['ni', 'Em nghĩ điều ước là khi mình muốn mà không ai giúp. Còn khi có người giúp thì nó gọi là việc nhà.'], ['ni', 'Hết ạ.'],
       'Không ai vỗ tay ngay. Minh Dạ cúi xuống trang giấy rất lâu, rồi viết bằng mực đỏ: "Sai chính tả hai lỗi. Mười điểm."',
-      ['truong', 'Đời này con đi hết đường rồi, {TEN}. Nếu muốn đi lại từ đầu, mạnh hơn và gian nan hơn, cứ đến nói với ta.'], ['ni', 'Sư phụ, sư phụ khóc à?'], ['me', 'Khói.'], ['ni', 'Khói thổi hướng kia mà.']] },
+      ['ni', 'Sư phụ, sư phụ khóc à?'], ['me', 'Khói.'], ['ni', 'Khói thổi hướng kia mà.']] },
   ] },
 ];
+CHAPTERS.push(...quyen2(RW)); CHAPTERS.slice(-5).forEach(c => c.q.forEach(q => { q.nw = 3; }));
 const QUESTS = [], QI = {};
 CHAPTERS.forEach((c, i) => { c.i = i; c.a = QUESTS.length; c.q.forEach((q, k) => { q.ch = i; q.k = k; QI[q.id] = QUESTS.length; QUESTS.push(q); }); c.b = QUESTS.length; });
 /* bản lưu cũ (28 nhiệm vụ) chuyển sang vị trí tương ứng */
@@ -350,9 +351,9 @@ const OLDQ = ['a1', 'a2', 'a3', 'a4', 'a6', 'a8', 'a9', 'a10', 'a11', 'b1', 'b3'
 /* bản lưu 53 nhiệm vụ: bỏ các nhiệm vụ mới ra thì đúng thứ tự cũ */
 const OLD53 = QUESTS.filter(q => !q.nw).map(q => q.id);
 /* bản lưu 62 nhiệm vụ: chưa có chương Mười màu của Khoai */
-const OLD62 = QUESTS.filter(q => q.nw !== 2).map(q => q.id);
+const OLD62 = QUESTS.filter(q => !(q.nw > 1)).map(q => q.id);
 /* bản đồ mở khi tới nhiệm vụ nào */
-for (const [ids, q] of [['lam1 luc1 xich1', 'a2'], ['lam2 luc2 xich2', 'a6'], ['lam3 luc3 xich3', 'a9'], ['thiet1', 'b1'], ['thiet2', 'b4'], ['thiet3', 'b6'], ['bang1', 'c1'], ['bang2', 'c4'], ['bang3', 'c6'], ['hu1', 'd1'], ['hu2', 'd4'], ['hu3', 'd7'], ['hai1', 'e1'], ['hai2', 'e3'], ['hai3', 'e5'], ['troi1', 'f1'], ['troi2', 'f4'], ['troi3', 'f5']]) ids.split(' ').forEach(m => { MAPS[m].need = QI[q]; });
+for (const [ids, q] of [['lam1 luc1 xich1', 'a2'], ['lam2 luc2 xich2', 'a6'], ['lam3 luc3 xich3', 'a9'], ['thiet1', 'b1'], ['thiet2', 'b4'], ['thiet3', 'b6'], ['bang1', 'c1'], ['bang2', 'c4'], ['bang3', 'c6'], ['hu1', 'd1'], ['hu2', 'd4'], ['hu3', 'd7'], ['hai1', 'e1'], ['hai2', 'e3'], ['hai3', 'e5'], ['troi1', 'f1'], ['troi2', 'f4'], ['troi3', 'f5'], ['than1', 'i2'], ['than2', 'j1'], ['than3', 'k1'], ['than4', 'l1'], ['than5', 'm2']]) ids.split(' ').forEach(m => { MAPS[m].need = QI[q]; });
 
 /* ---------- Phụ tuyến: mỗi người một chuỗi, mở dần theo cốt truyện ---------- */
 const SIDES = {

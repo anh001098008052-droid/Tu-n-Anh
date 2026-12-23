@@ -144,6 +144,7 @@ const PLANETS = {
   hu: { n: 'Hư Không', c: '#b060e8', maps: ['hu1', 'hu2', 'hu3'] },
   hai: { n: 'Hải Tinh', c: '#22b8b0', maps: ['hai1', 'hai2', 'hai3'] },
   troi: { n: 'Thiên Không', c: '#ffd9f0', maps: ['troi1', 'troi2', 'troi3'] },
+  than: { n: 'Bốn Góc Trời', c: '#ffc85a', maps: ['than1', 'than2', 'than3', 'than4', 'than5'] },
 };
 const MAPS = {
   lam0: { n: 'Làng Gió Biển', th: 'village_lam', w: 1720, village: 1 },
@@ -172,6 +173,11 @@ const MAPS = {
   troi1: { n: 'Biển Mây', th: 'cloud', w: 2800, tier: 12, mobs: ['maytho', 'sao2'] },
   troi2: { n: 'Vườn Sao', th: 'garden', w: 2800, tier: 12.3, mobs: ['sao2', 'bongV'] },
   troi3: { n: 'Vết Nứt', th: 'rift', w: 2600, tier: 12.1, mobs: ['bongV', 'mat'], boss: 'voanh' },
+  than1: { n: 'Đỉnh Không Đêm', th: 'nhat', w: 2800, tier: 12.4, mobs: ['maytho', 'sao2'], boss: 'kimo' },
+  than2: { n: 'Ải Trăng Đứng', th: 'nguyet', w: 2800, tier: 12.5, mobs: ['soi2', 'hon2'], boss: 'nguyet' },
+  than3: { n: 'Bãi Sấm', th: 'sam', w: 2800, tier: 12.6, mobs: ['mat', 'daV'], boss: 'loichan' },
+  than4: { n: 'Khúc Sông Mây', th: 'song', w: 2800, tier: 12.7, mobs: ['ca', 'cuaB', 'caD'], boss: 'thanhlong' },
+  than5: { n: 'Cổng Trời', th: 'cong', w: 2800, tier: 12.8, mobs: ['bongV', 'maytho'], boss: 'demtrang' },
   hu3: { n: 'Đền Thất Tinh', th: 'temple', w: 2600, tier: 10.4, mobs: ['daV', 'hon2'], boss: 'hacdieu' },
   thap: { n: 'Tháp Vô Tận', th: 'temple', w: 1300, tower: 1 },
   vodai: { n: 'Võ Đài', th: 'arena', w: 1040, arena: 1 },

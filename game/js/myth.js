@@ -9,11 +9,11 @@ const MYL = [
 const myOn = () => P ? Object.keys(SLOTS).filter(k => P.eq[k]?.rar >= MYR) : [], myUp = n => .14 + Math.min(.26, n * .02);
 const MY = { t: 0, n: 0, L: [], it: [], au: null, hit: 0, w: 1, c: '#ff5a6e', c2: '#ffd0a0', ep: 0 };
 const myCol = L => { const r = Math.max(MYR, ...L.map(k => P.eq[k].rar)); return [RARE[r][1], RARE[r][3]]; };
-const itemTex = g => texOf(`my${g.slot}${g.tier}${g.rar}`, () => GA.cv(g.slot, g.tier, g.rar)), itemSpr = (g, r) => { const m = new T3.Mesh(gQuad, new T3.MeshBasicMaterial({ map: itemTex(g), transparent: true, depthWrite: false, fog: false, side: T3.DoubleSide })), h = new T3.Mesh(gQuad, addMat(starTex(), RARE[g.rar][1])); h.scale.setScalar(2.1); h.position.z = -.02; m.add(h); m.scale.setScalar(r * S); m.renderOrder = 7; h.renderOrder = 6; return m; };
+const itemTex = g => texOf(`my${g.slot}${g.tier}${g.rar}${g.th || ''}`, () => g.th ? godCv(g.slot, g.th) : GA.cv(g.slot, g.tier, g.rar)), itemSpr = (g, r) => { const m = new T3.Mesh(gQuad, new T3.MeshBasicMaterial({ map: itemTex(g), transparent: true, depthWrite: false, fog: false, side: T3.DoubleSide })), h = new T3.Mesh(gQuad, addMat(starTex(), RARE[g.rar][1])); h.scale.setScalar(2.1); h.position.z = -.02; m.add(h); m.scale.setScalar(r * S); m.renderOrder = 7; h.renderOrder = 6; return m; };
 
 /* thẻ chạy ngang màn hình: chân dung, tên đòn, các món đang kích hoạt */
 const myD = document.createElement('div'); myD.id = 'myth'; myD.setAttribute('aria-hidden', 'true'); document.body.append(myD);
-function myCard(h, s, L, c, d) { myD.innerHTML = `<div style="--c:${c};--e:${d}"><img class="f" src="${$('faceImg').src}" alt=""><section><b>${h}</b><p>${s}</p></section><ul>${L.slice(0, 8).map(k => `<li><img src="${icon(k, P.eq[k].tier, P.eq[k].rar)}" alt=""></li>`).join('')}</ul></div>`; myD.className = ''; void myD.offsetWidth; myD.className = 'on'; }
+function myCard(h, s, L, c, d) { myD.innerHTML = `<div style="--c:${c};--e:${d}"><img class="f" src="${$('faceImg').src}" alt=""><section><b>${h}</b><p>${s}</p></section><ul>${L.slice(0, 8).map(k => `<li>${icG(P.eq[k])}</li>`).join('')}</ul></div>`; myD.className = ''; void myD.offsetWidth; myD.className = 'on'; }
 
 function mythGo() {
   const c = P1, L = myOn(), n = L.length; if (!n || MY.t > 0 || c.dead) return false; const [a, b] = myCol(L); Object.assign(MY, { t: MYB.time, n, L, c: a, c2: b, ep: epoch, slam: n >= 5 }); P.my.g = 0; P.my.n = (P.my.n || 0) + 1;

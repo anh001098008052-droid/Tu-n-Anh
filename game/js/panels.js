@@ -90,7 +90,7 @@ Object.assign(UI, {
   q_ach() { return `<p class="hint">Đã nhận ${Object.keys(P.ach).length}/${ACHS.length} thành tựu.</p>${ACHS.map((a, i) => ({ a, i, v: a[3](P), d: P.ach[a[0]] })).sort((x, y) => (x.d ? 2 : x.v >= x.a[4] ? 0 : 1) - (y.d ? 2 : y.v >= y.a[4] ? 0 : 1)).map(({ a, i, v, d }) => `<div class="row"><div><b>${a[1]}</b><s style="--c:${ACH_C}"><i style="transform:scaleX(${Math.min(1, v / a[4])})"></i></s><p>${a[2]} <em>${fmt(Math.min(v, a[4]))}/${fmt(a[4])}</em></p></div>${d ? '<span class="up" style="flex:none">Đã nhận</span>' : `<button class="bt" data-ach="${i}" ${v >= a[4] ? '' : 'disabled'}>${a[5]} hồng ngọc</button>`}</div>`).join('')}`; },
   /* ---------- Túi đồ ---------- */
   p_tui() {
-    const t = this.bt || 'do'; return `<div class="lv">${[['do', 'Trang bị'], ['vat', 'Vật phẩm'], ['ao', 'Trang phục'], ['cuoi', 'Thú cưỡi']].map(([k, n]) => `<button data-bt="${k}" class="${k === t ? 'on' : ''}" style="--c:var(--gold)">${n}</button>`).join('')}</div>${this['b_' + t]()}`;
+    const t = this.bt || 'do'; return `<div class="lv">${[['do', 'Trang bị'], ['than', 'Đồ thần'], ['vat', 'Vật phẩm'], ['ao', 'Trang phục'], ['cuoi', 'Thú cưỡi']].map(([k, n]) => `<button data-bt="${k}" class="${k === t ? 'on' : ''}" style="--c:var(--gold)">${n}</button>`).join('')}</div>${this['b_' + t]()}`;
   },
   gcell(g, a, on) { const c = P.eq[g.slot], up = !on && (!c || gearMain(g) > gearMain(c)); return `<button class="gi r${g.rar} ${this.sel === g.id ? 'sel' : ''}" ${a} style="--rc:${RARE[g.rar][1]}" aria-label="${gearName(g)}">${icG(g)}${plusOf(g) ? `<u>+${plusOf(g)}</u>` : ''}${g.lk ? '<s></s>' : ''}<small>${g.tier + 1}</small>${up ? '<b class="ar"></b>' : ''}</button>`; },
   b_do() {

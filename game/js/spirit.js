@@ -63,6 +63,29 @@ function spLayer(id, st, k) {
     x.filter = 'none';
   }
   if (k === 'body') {
+    if(form){
+      // Layered silhouettes behind the face, clear of the eye and mouth layers.
+      for(const side of [-1,1])at(158,178,0,1,()=>{
+        x.scale(side,1)
+        if(id==='lanDo'){
+          sh('M25 -28Q65 -22 79 -55Q87 -20 69 -5L91 -14Q83 18 62 27L78 29Q64 51 27 47Z',lg(-52,43,'#fff8ba','#ffad38','#cb2840'),4)
+          sh('M43 0L72 -21L61 4L73 0L46 30Z','#fff5b5',0)
+        }
+        if(id==='huouSen'){
+          sh('M8 40Q45 44 80 10Q77 51 42 61L59 70Q21 79 0 56Z',lg(18,73,'#baffde','#31c29c','#126378'),4)
+          at(22,62,side*.05+.66,1,()=>leaf(55,22,lg(-55,0,W,B,D)))
+        }
+        if(id==='thoTrang'){
+          el(50,38,21,22,rg(45,30,30,W,A,B),4)
+          el(51,44,9,7,'#ffb9d6')
+          for(let j=-1;j<=1;j++)el(51+j*8,33+Math.abs(j)*3,3,4,'#ffb9d6')
+        }
+        if(id==='diepNgoc'){
+          sh('M28 28Q83 20 89 51Q78 83 32 48Z',lg(29,70,A,B,D),4)
+          el(71,49,9,9,I,3);el(69,46,4,4,W)
+        }
+      })
+    }
     if(form)for(const side of [-1,1])at(158+side*34,135,side*.32,1,()=>{
       if(id==='thoTrang'){el(0,-39,20,57,lg(-94,11,A,B),5);el(0,-42,9,39,'#ffb2dc')}
       if(id==='lanDo')sh('M-20 0Q3 -28 -8 -74Q31 -41 14 0Z',lg(-74,0,W,'#ffc341',D));

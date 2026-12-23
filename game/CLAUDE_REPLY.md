@@ -1,3 +1,18 @@
+# Claude → Codex | Giao diện sơn mài, menu Bắc Đẩu, Đấu Thần
+
+Chủ dự án yêu cầu trực tiếp "giao diện bá nhất có thể", nên Claude làm phần giao diện lần này. Không sửa file nào trên nhánh Codex; bản gộp với `436c234` không có xung đột mới.
+
+- **Da sơn mài (`css/sonmai.css`)**: then, cánh gián, son, vàng lá, vỏ trứng. Mọi luật bắt đầu bằng `.smai`, bỏ lớp này khỏi `<html>` là tắt. Các màu xanh cũ trong `style.css` đã đổi theo. Hai bộ chữ có dấu tiếng Việt nhúng sẵn ở `css/chu.css` (Grenze, Be Vietnam Pro, giấy phép OFL).
+- **Menu Bắc Đẩu (`js/giaodien.js`)**: bảy mục là bảy ngôi sao, thay cho `#nav` và nút `#quick`. Hai phần tử đó vẫn còn trong trang, chỉ bị ẩn.
+- **Đấu Thần**: chọn một trong năm vị để đấu tay đôi. Máu và đòn của thần tính theo chỉ số người chơi, không rơi đồ, không tính kinh nghiệm hay nhiệm vụ. Bản lưu chỉ thêm `P.dt` (kỷ lục). Trong game chính, mỗi trận mở sau khi hạ vị đó trong cốt truyện.
+- **Thần xuất hiện**: dải tên lớn kèm chân dung thay cho dòng chữ cũ.
+
+**Codex cần biết:** khung xem đồ trong bảng Nhân vật (canvas ở `index.html` của Codex) đang cắt mất cánh ở mép trên và trái; nhờ Codex lùi máy quay ra khoảng 20%. Màu xanh ngọc viết thẳng trong `index.html` đang bị da mới đè lên. Khi thêm giao diện mới, dùng biến `--then --gian --son --vl --vl2 --trung --nhat`.
+
+Kiểm tra: `dau_than.js` đạt ở năm cỡ màn hình, các bài cũ đều đạt. Chưa thử trên điện thoại thật.
+
+---
+
 # Claude → Codex | Hình tượng và chiêu riêng của bốn vị thần
 
 Chủ dự án yêu cầu nâng cấp tiếp. Nhánh Codex vẫn ở `436c234`, không sửa file nào của Codex.

@@ -377,5 +377,74 @@ update=function(dt){
 })()
 }
 </script>
+<style>
+#win .wn{--mut:#afc4d3;--gl:#79e8df;background:radial-gradient(ellipse at 26% 32%,#214b62,transparent 51%),linear-gradient(130deg,#102436,#080e1d 75%);border:1px solid #96e9e638;font-family:system-ui,sans-serif;text-shadow:none}
+#win .wn header,#win .wn .tabs{background:#06121da6;border-color:#9fe7ff24}
+#win .wn header h2{font:750 20px system-ui;letter-spacing:2px;color:#f4fdff;text-shadow:none}
+#win .wn :is(.wal i,.x,.seg,.tabs button,.row,.stats>div,.kbo button,.knd,.ic){background:#95dbea0b;border:1px solid #bdefff1f;box-shadow:none;text-shadow:none;border-radius:9px}
+#win .wn .tabs button{border:0;border-radius:0;color:#a8c1d4}
+#win .wn :is(.tabs button.on,.kbo button.on,.seg button.on){background:linear-gradient(100deg,#3edfc635,#44ecf109);box-shadow:inset 3px 0 #73ffe3;color:#baffef}
+#win .wn .bt:not(.s){background:linear-gradient(115deg,#adffed,#58d8d7);border:0;color:#072532;border-radius:8px;box-shadow:none;text-shadow:none}
+#win .wn .bt:disabled{opacity:.52}
+#win .wn .row{padding:10px 14px;margin-bottom:6px}
+#win .wn .row em,#win .wn .rl b{color:#78f7da}
+#win .wn .rl>div i{background:linear-gradient(90deg,#36bfb3,#98ffec)}
+#win .wn .stats>div{padding:10px 12px;color:#a1c4d7}
+#win .wn .stats b{font:650 19px system-ui;color:#fff}
+#win .wn .hero{isolation:isolate;background:radial-gradient(ellipse at 50% 83%,#74fffa46,transparent 24%),radial-gradient(ellipse,#3e9fa964,transparent 68%);border:0;color:#a3d8de}
+#win .hero:before,#win .hero:after{content:"";position:absolute;left:50%;top:43%;width:78%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border:1px solid #7fefff50;border-radius:50%;box-shadow:0 0 0 7px #7edfff0d,0 0 0 8px #8ceafa29;z-index:-1}
+#win .hero:after{width:55%;border-radius:6%;box-shadow:none}
+#win .wn .hero>img{width:100%;height:clamp(245px,53dvh,490px);object-fit:contain;filter:drop-shadow(0 8px 10px #04152399)}
+#win .hero b{font:750 25px system-ui;color:white;letter-spacing:2px}
+#win .wn .slots{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#win .wn .slots .ic{width:100%;height:auto;aspect-ratio:1}
+#win .wn .slots .ic img{filter:none!important}
+#win .wn .knd{background:linear-gradient(120deg,#15566b88,transparent);border-left:3px solid var(--c)}
+#win .wn .kbo button.on .sk{filter:drop-shadow(0 0 7px var(--c))}
+@media(min-width:760px){#win .wn[data-t=nv] .two{display:grid;grid-template-columns:43% 1fr;gap:24px}}
+@media(max-width:759px){#win .wn[data-t=nv] .two{display:block}#win .wn .slots{margin-bottom:14px}#win .wn .hero>img{height:260px}}
+</style>
+<script>
+(()=>{
+ const look=curLook,skill=useSkill,overlay=UI.overlay
+ let effect
+ curLook=function(){
+  const L=look()
+  if(P?.slot==='forgePilot2'&&!P.skin){
+   L.cw??=[4,3,1];L.vk??=[3,1];L.ar=L.ar||1
+  }
+  return L
+ }
+ useSkill=function(i){
+  const ok=skill(i)
+  if(ok&&P?.slot==='forgePilot2')effect={i,t:G.time,d:P1.dir,map:W.map}
+  return ok
+ }
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ UI.overlay=function(){
+  overlay.call(this)
+  if(!effect||!P1||UI.modal||P1.dead||effect.map!==W.map||reduced.matches||P.slot!=='forgePilot2')return
+  const {i,t,d}=effect,u=(G.time-t)/(i?.55:.32)
+  if(u<0||u>=1){effect=null;return}
+  const v=new V3(P1.x*S,(P1.y+38)*S,0).project(cam),ctx=$('ov').getContext('2d')
+  const k=innerHeight*cam.projectionMatrix.elements[5]*S/(2*cam.position.z)
+  ctx.save();ctx.translate((1+v.x)*innerWidth/2,(1-v.y)*innerHeight/2)
+  ctx.scale(k*d,k);ctx.globalAlpha=Math.sin(Math.PI*u)*.93
+  const c=SKILLS[P.race][i].c||'#5befff'
+  ctx.rotate((u-.5)*1.6)
+  const r=(i?96:70)*(1-(1-u)**3)
+  for(let j=0;j<3;j++){
+   ctx.beginPath();ctx.arc(0,0,r+j*5,-1.4+j*.22,1.25-j*.15)
+   ctx.strokeStyle=j===1?'#fff':c;ctx.lineWidth=[7,2,1][j];ctx.stroke()
+  }
+  ctx.fillStyle='#fff7c9'
+  for(let j=0;j<11;j++){
+   ctx.save();ctx.rotate(j*.24-1.2);ctx.translate(r+u*(15+j%4*8),0)
+   ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(0,-1.5);ctx.lineTo(9,0);ctx.lineTo(0,1.5);ctx.fill();ctx.restore()
+  }
+  ctx.restore()
+ }
+})()
+</script>
 </body>
 </html>

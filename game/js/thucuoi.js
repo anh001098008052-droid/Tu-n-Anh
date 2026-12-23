@@ -147,7 +147,7 @@ function thuVet(o, dt, v, C) {
   if (o.D.t !== 'bon') { if (c.on && v > .5 && Math.random() < dt * 12) E.dust(c.x - c.dir * 30, c.y, 1, 2); return; } const b = Math.floor(o.ph * 2); if (b === o.b0) return; o.b0 = b; const X = c.x + c.dir * (b % 2 ? 42 : -38); if (c.on) E.dust(X, c.y, 3, 3); if (MOUNTS[k].vip || !c.on) { E.wave(X, y + 4, C[0], k === 'lan' ? 44 : 34, .3, 1); if (k === 'lan') elBit('lua', X, y + 8, 4, 1.2); else if (k === 'ho') elBit('bang', X, y + 8, 2, 1); }
 }
 /* ---------- Thần lực của thú VIP, chỉ khi đang cưỡi ---------- */
-let thuT = 0; const NIET = { t: 0 };
+let thuT = 0; const NIET = 300; /* giây chờ Niết Bàn; mốc hết chờ nằm trong hồ sơ (P.niet) nên tải lại trang không dùng lại được sớm */
 function thuLuc(k, dt) {
   const c = P1, M = MOUNTS[k], C = M.c; if ((thuT -= dt) > 0 || UI.modal) return; const L = foes.filter(f => !f.dead && f.grow >= 1 && Math.abs(f.x - c.x) < 380 && Math.abs(f.y - c.y) < 420).sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x)), hit = (f, m) => hitFoe(f, ST.dmg * m, { pet: 1, my: 1, c: C[0] }); if (!L.length) { thuT = .2; return; } thuT = M.sk[1];
   if (k === 'ho') { sfx('roar'); shake(.25); say(c.x, c.y + 120, M.sk[0], C[0], 1); for (let i = 0; i < 3; i++) after(i * .09, () => E.wave(P1.x + P1.dir * 50, P1.y + 40, C[i % 2], 220 + i * 50, .5)); L.filter(f => Math.abs(f.x - c.x) < 280).forEach(f => { f.stun = Math.max(f.stun, f.boss ? .4 : 1.3); hit(f, 1.2); }); }
@@ -157,9 +157,11 @@ function thuLuc(k, dt) {
   if (k === 'kiml') { const d = Math.sign(L[0].x - c.x) || c.dir; say(c.x, c.y + 120, M.sk[0], C[0], 1); sfx('beam'); shake(.2); for (let i = 0; i < 16; i++) after(i * .035, () => { const x = P1.x + d * (60 + i * 20), y = P1.y + 60 - i * 3; part(x, y, { vx: d * rnd(6, 11), vy: rnd(-1.5, 1.5), life: rnd(.4, .7), size: rnd(.4, .9), c: pick(['#ffd23f', '#ff8a2c', '#fff3cc']), k: 2.4 }); E.flash(x, y, '#ffd23f', 40 + i * 4, .16); }); after(.2, () => L.filter(f => !f.dead && (f.x - P1.x) * d > -20).forEach(f => { elHit('lua', f.x, f.y + f.h / 2, 60); hit(f, 2.2); })); }
 }
 /* Niết Bàn: chỉ khi phượng hoàng đang được chọn, không dùng trong Đấu Thần và Võ Đài */
-const hitMeT = hitMe; hitMe = function (d, r, o) { const c0 = P1.dead; hitMeT(d, r, o); if (c0 || !P1.dead || P.mount !== 'phg' || NIET.t > G.time || W.map.dau || arena) return; NIET.t = G.time + 300; timers = timers.filter(t => !String(t.f).includes('UI.dead')); P1.dead = 0; P1.hp = ST.hp * .4; P1.inv = 3; G.flash = .7; sfx('level'); sfx('boom'); E.boom(P1.x, P1.y + 40, '#ff7a1e', 260); E.pillar(P1.x, gnd(P1.x), '#ffd23f', 70, 1.2, 520); E.levelUp(P1, '#ff8a3c'); burst(P1.x, P1.y + 40, '#ffd23f', 50, 12); UI.banner('Niết Bàn', '#ffb43a'); foes.forEach(f => { if (!f.dead && Math.abs(f.x - P1.x) < 260) hitFoe(f, ST.dmg * 2, { pet: 1, kb: 260, c: '#ff8a3c' }); }); };
+const hitMeT = hitMe; hitMe = function (d, r, o) { const c0 = P1.dead; hitMeT(d, r, o); if (c0 || !P1.dead || P.mount !== 'phg' || P.niet > Date.now() || W.map.dau || arena) return; P.niet = Date.now() + NIET * 1e3; save(); timers = timers.filter(t => !String(t.f).includes('UI.dead')); P1.dead = 0; P1.hp = ST.hp * .4; P1.inv = 3; G.flash = .7; sfx('level'); sfx('boom'); E.boom(P1.x, P1.y + 40, '#ff7a1e', 260); E.pillar(P1.x, gnd(P1.x), '#ffd23f', 70, 1.2, 520); E.levelUp(P1, '#ff8a3c'); burst(P1.x, P1.y + 40, '#ffd23f', 50, 12); UI.banner('Niết Bàn', '#ffb43a'); foes.forEach(f => { if (!f.dead && Math.abs(f.x - P1.x) < 260) hitFoe(f, ST.dmg * 2, { pet: 1, kb: 260, c: '#ff8a3c' }); }); };
+/* đổi thú giữa lúc bay: dọn con cũ thuộc loại khác trước khi con mới hiện */
+function donThu() { const k = P.mount; if (thu && thu.k !== k) { thuOff(); P1.cuoi = 0; } if (hac && k !== 'hacl' && k !== 'kiml') hacOff(); if (mountM && mountK !== k) { scene.remove(mountM); mountM = null; } }
 /* người ngồi theo lưng thú */
-const upPlayerT = upPlayer; upPlayer = function (dt) { if (P1.epT !== epoch) { P1.epT = epoch; thuOff(); P1.cuoi = 0; } if (thu && thu.k !== P.mount) { thuOff(); P1.cuoi = 0; } upPlayerT(dt); if (thu && P1.m) P1.m.root.position.y += thu.nang + thu.bob; };
+const upPlayerT = upPlayer; upPlayer = function (dt) { if (P1.epT !== epoch) { P1.epT = epoch; thuOff(); P1.cuoi = 0; } donThu(); upPlayerT(dt); if (thu && P1.m) P1.m.root.position.y += thu.nang + thu.bob; };
 /* chỉ số của thú đang chọn */
 const calcT = calc; calc = function () { const o = calcT(), b = MOUNTS[P.mount]?.b; if (b) for (const k in b) { if (k === 'exp' || k === 'gold') o[k] += b[k]; else if (k !== 'crit') o[k] *= 1 + b[k] / 100; } return o; };
 

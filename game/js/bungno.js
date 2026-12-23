@@ -84,13 +84,13 @@ E.boom = function (x, y, c, r = 150) {
   /* lóe: lõi trắng và tia, rất ngắn */
   noLop(5, C, x, Y, r * .54, { T: .13 + L * .025, z: .5, ro: 9, s: k => .45 + .75 * Math.sqrt(k), a: k => k < .55 ? 1 : 1 - (k - .55) / .45 }); if (du) noLop(4, C, x, Y, r * (1.7 + L * .3), { T: .2 + L * .05, z: .46, ro: 8, s: k => .5 + .5 * (1 - (1 - k) ** 3), a: k => 1 - k * k });
   /* cầu lửa: khối chính sau lưng nhân vật để vẫn thấy người và quái, vài khối nhỏ phía trước */
-  noLop(0, C, x, Y, r * 1.08, { T: .6 + L * .13, z: -.22, ro: 1, vy: r * .16 });
-  if (du) for (let i = 0, N = hq ? 3 + L * 2 : 2; i < N; i++) { const a = (i + rnd(.2, .8)) / N * Math.PI * (sat ? 1 : 2), q = r * rnd(.32, .52); const sau = i % 3 || r > 200; noLop(0, C, x + Math.cos(a) * r * .3, Y + Math.sin(a) * r * .22, q, { T: sau ? rnd(.42, .6) + L * .1 : .4, d: .03 + i * .018, vx: Math.cos(a) * r * rnd(.4, .72), vy: Math.sin(a) * r * rnd(.35, .7), z: sau ? -.16 - i * .01 : .24, ro: sau ? 2 : 7 }); }
+  noLop(0, C, x, Y, r * 1.08, { T: .6 + L * .13, z: -.22, ro: .4, vy: r * .16 });
+  if (du) for (let i = 0, N = hq ? 3 + L * 2 : 2; i < N; i++) { const a = (i + rnd(.2, .8)) / N * Math.PI * (sat ? 1 : 2), q = r * rnd(.32, .52); const sau = i % 3 || r > 200; noLop(0, C, x + Math.cos(a) * r * .3, Y + Math.sin(a) * r * .22, q, { T: sau ? rnd(.42, .6) + L * .1 : .4, d: .03 + i * .018, vx: Math.cos(a) * r * rnd(.4, .72), vy: Math.sin(a) * r * rnd(.35, .7), z: sau ? -.16 - i * .01 : .24, ro: sau ? .5 : 7 }); }
   /* xung kích */
   noLop(6, C, x, Y, r * (1.45 + L * .15), { T: .3 + L * .06, z: .2, ro: 7, s: k => .2 + .8 * (1 - (1 - k) ** 3), a: k => (1 - k) * .9 }); shock(x, Y, r * 2.2, .03 + L * .012, .5);
   if (sat) {
     /* bụi cuộn sát đất hai bên */
-    if (du && L) for (const s of [-1, 1]) for (let i = 0; i < (hq ? 1 + L : 1); i++) { const q = r * rnd(.24, .36), X = x + s * r * (.25 + i * .12); noLop(1, D.bui, X, g + q * .42, q, { T: .75 + i * .16 + L * .12, d: .05 + i * .05, vx: s * r * (1.05 - i * .28), vy: q * .25, sy: .74, z: -.12 - i * .02, ro: 2, s: k => .55 + .6 * k }); }
+    if (du && L) for (const s of [-1, 1]) for (let i = 0; i < (hq ? 1 + L : 1); i++) { const q = r * rnd(.24, .36), X = x + s * r * (.25 + i * .12); noLop(1, D.bui, X, g + q * .42, q, { T: .75 + i * .16 + L * .12, d: .05 + i * .05, vx: s * r * (1.05 - i * .28), vy: q * .25, sy: .74, z: -.12 - i * .02, ro: .6, s: k => .55 + .6 * k }); }
     /* vết cháy nằm lại trên đất */
     if (du && r > 60) { const m = noTam(3, C); if (m) { m.rotation.set(-Math.PI / 2, Math.atan2(gnd(x - 20) - gnd(x + 20), 40), 0, 'YXZ'); m.position.set(x * S, g * S + .05, .1); m.material.polygonOffset = true; m.material.polygonOffsetFactor = -8; m.material.polygonOffsetUnits = -280; m.renderOrder = 0; const u = m.material.uniforms; fx(m, 1.4 + L * .7, k => { m.scale.setScalar(r * .95 * S * Math.min(1, .5 + k * 9)); u.t.value = Math.min(1, k * 1.5); u.a.value = Math.min(1, (1 - k) * 2.5); }); } }
     noVang(x, g + 6, du ? [5, 10, 18][L] : 2, r, C, D.da);
@@ -101,7 +101,7 @@ E.boom = function (x, y, c, r = 150) {
   if (L > 1) { noKhung(x, Y, C, .9, r >= 200); hitStop(.06); sfx('noto'); if (sat && hq && du) noCot(x, g, r, C); } else if (L && n < 2) noKhung(x, Y, C, .35);
 };
 /* cột khói lửa cho đòn lớn nhất */
-function noCot(x, g, r, C) { for (let i = 0; i < 4; i++) noLop(0, C, x + rnd(-8, 8), g + r * (.55 + i * .12), r * (.3 + i * .07), { T: .62 + i * .06, d: .08 + i * .05, vy: r * (.3 + i * .32), z: -.3 - i * .01, ro: 1 }); }
+function noCot(x, g, r, C) { for (let i = 0; i < 4; i++) noLop(0, C, x + rnd(-8, 8), g + r * (.55 + i * .12), r * (.3 + i * .07), { T: .62 + i * .06, d: .08 + i * .05, vy: r * (.3 + i * .32), z: -.3 - i * .01, ro: .3 }); }
 
 /* ---------- Đòn thường: sao va chạm nhọn, chí mạng to hơn; hạ quái thì vỡ tung ---------- */
 let nhT = -1, nhN = 0; const hitN = E.hit; E.hit = function (x, y, c, big) {
@@ -111,7 +111,7 @@ let nhT = -1, nhN = 0; const hitN = E.hit; E.hit = function (x, y, c, big) {
 const hitFoeN = hitFoe; hitFoe = function (f, d, o = {}) { const c0 = f.dead, h = f.hp; hitFoeN(f, d, o); if (c0 || o.pet || !o.heavy || h <= f.hp || !onCam(f)) return; const x = f.x, y = f.y + f.h * .5; noLop(2, noCol(o.c || '#ffd23f'), x, y, 92, { T: .2, z: .47, ro: 9, s: k => .5 + .6 * Math.sqrt(k), a: k => 1 - k * k }); noGiat(.2); };
 let nkT = -1, nkN = 0; const killFoeN = killFoe; killFoe = function (f) {
   const c0 = f.dead, b = f.boss, x = f.x, y = f.y + f.h / 2, r = f.r, h = f.h; killFoeN(f); if (c0 || !onCam(f)) return; const c = b ? f.c || '#ffb43a' : elOf(f)[0], C = noCol(c);
-  if (!b) { if (G.time - nkT > .12) { nkT = G.time; nkN = 0; } if (++nkN > 4 || f.elite) return; const q = clamp(r * 2.6, 44, 92); noLop(0, C, x, y, q, { T: .5, z: -.1, ro: 2, vy: 10 }); noLop(2, C, x, y, q * .95, { T: .16, z: .48, ro: 9, s: k => .6 + .5 * k, a: k => 1 - k * k }); noVang(x, gnd(x) + 8, 4, q, C, C[2]); return; }
+  if (!b) { if (G.time - nkT > .12) { nkT = G.time; nkN = 0; } if (++nkN > 4 || f.elite) return; const q = clamp(r * 2.6, 44, 92); noLop(0, C, x, y, q, { T: .5, z: -.1, ro: .5, vy: 10 }); noLop(2, C, x, y, q * .95, { T: .16, z: .48, ro: 9, s: k => .6 + .5 * k, a: k => 1 - k * k }); noVang(x, gnd(x) + 8, 4, q, C, C[2]); return; }
   /* boss: nổ dây chuyền rồi một vụ lớn */
   const e0 = epoch; for (let i = 0; i < 5; i++) after(.14 + i * .13, () => { if (epoch !== e0) return; E.boom(x + rnd(-1, 1) * r * 1.5, y + rnd(-.4, .5) * h, i % 2 ? '#ffb43a' : c, 78 + i * 7); sfx('boom'); }); after(.95, () => { if (epoch !== e0) return; NO.gap = 0; E.boom(x, y, c, 330); E.pillar(x, gnd(x), c, 60, .9, 460); });
 };

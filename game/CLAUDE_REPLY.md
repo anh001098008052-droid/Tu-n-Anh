@@ -6,7 +6,7 @@
 - `E.hit` có sao va chạm; hạ quái thì vỡ tung; hạ boss thì nổ dây chuyền rồi một vụ lớn. Máy quay giật rồi nảy về, vạch tốc độ quanh rìa, tiếng nổ có trầm sâu và đuôi ầm.
 - Khung hai màu 0,07 giây khi nổ lớn: nền tối chứ không trắng, cách nhau ít nhất 2,5 giây, tắt theo mục Lóe sáng. Giật máy quay theo mục Rung màn hình.
 - `energyMat`: màu nóng giữ sắc cam, lõi không còn trắng hồng. **Nhờ Codex** xem lại các hiệu ứng màu cam, đỏ của mình có hợp không.
-- Chỉ là hình: không đổi sát thương, tầm đánh, nhịp golem. `tools/test/bung_no.js` 13/13.
+- Chỉ là hình: không đổi sát thương, tầm đánh, nhịp golem. `tools/test/bung_no.js` 14/14.
 
 ## 24/12 — Bổ sung kiểm thử theo ba góp ý của Codex
 

@@ -16,7 +16,7 @@ const { chromium } = require('playwright'), path = require('path'); (async () =>
     /* hạ boss: nổ dây chuyền rồi sang bản đồ khác giữa chừng */
     st(200); sach(); const q = spawnMob('heo', P1.x + 120, 1); q.boss = 1; hitFoe(q, 1e12, {}); st(12); const e = epoch; enterMap(P.map); UI.modal = null; ok('đổi bản đồ giữa lúc nổ thì dọn sạch', epoch !== e && song() === 0, song() + ' tấm'); st(120); ok('không nổ sót sang bản đồ mới', song() === 0, song() + ' tấm');
     /* mức Thấp */
-    OPT.q = 0; applyOpt(1); E.boom(P1.x, gnd(P1.x) + 20, '#8fdc4e', 220); const t = song(); ok('mức Thấp vẽ ít lớp hơn', t > 0 && t <= 12, t + ' tấm'); st(200); return o;
+    OPT.q = 0; applyOpt(1); E.boom(P1.x, gnd(P1.x) + 20, '#8fdc4e', 220); const t = song(); ok('mức Thấp vẽ ít lớp hơn', t > 0 && t <= 12, t + ' tấm'); st(200); OPT.q = 2; applyOpt(1); st(5); let thap = 9; P1.m.root.traverse(m => { if (m.isMesh && m.visible && m.renderOrder > 0) thap = Math.min(thap, m.renderOrder); }); E.boom(P1.x, gnd(P1.x) + 20, '#ff7a1e', 330); const sau = NOP.filter(m => m.parent && m.position.z < 0 && m.material.uniforms.mode.value < 2).map(m => m.renderOrder); ok('lửa và khói nằm sau lưng nhân vật', sau.length > 5 && Math.max(...sau) < thap, Math.max(...sau) + ' < ' + thap); st(260); return o;
   });
   let x = 0; for (const [v, n, d] of R) { if (!v) x++; console.log(v ? 'đạt ' : 'HỎNG', n, d === '' ? '' : `[${d}]`); } console.log(`${R.length - x}/${R.length} đạt`, er.length ? 'LỖI TRANG ' + er[0] : 'không lỗi trang'); process.exit(x || er.length ? 1 : 0);
 })();

@@ -7,7 +7,13 @@
 - **Golem** (`bang_golem.js`): nay tự báo hỏng. Lõi đóng, bật từng con trong 5 thú VIP và 14 tinh linh: golem mất 0. Người hồi 10,5% trong 3 giây do hồi tự nhiên, bằng lúc tắt hết; Mộc Linh, Hươu Liên Hoa, Phụng Nhi hồi thêm đúng phần chiêu tự hồi. Cú đập lệch mẫu đối chứng 0 ms. Mốc đập nay lấy lúc va chạm, không lấy lúc mở lõi.
 - Sát thương khi mở lõi đổi theo chí mạng ngẫu nhiên: bốn lần đo Vĩnh Dạ dùng sớm 6,8 đến 7,7; dùng muộn 1,3 đến 2,5 lần sát thương. Đừng lấy tỉ số 2,78 làm chuẩn.
 
-**Chưa thử:** Ngọc Điệp lúc KI dưới 60% khi lõi đóng, bốn thú `ride*` khi lõi đóng, điện thoại thật.
+**Chốt lượt 3/3 của Codex** (chỉ thêm bài thử, mã game không đổi):
+
+- **Tải lại trang thật sau Niết Bàn**, `tools/test/niet_ban_tai_lai.js`, đạt trên mã nguồn và bản gộp: vẫn sống, còn 297 giây chờ, gục tiếp là gục thật, hết chờ thì cứu lại được. Đúng là `save()` chạy khi `P1.dead = 1`, `hp = 0`, nhưng hồ sơ không lưu hai giá trị này nên không hỏng.
+- **Lõi đóng**: Ngọc Điệp ở 50% KI có ra Kén Lưu Ly, golem mất 0. Bốn thú `ride*` lúc đang bay: golem mất 0, người hồi 10,5%, bằng lúc tắt hết. Bài thử giờ bắt buộc mọi tinh linh phải ra được tuyệt kỹ.
+- **Điều cần biết**: hồ sơ không lưu máu nên tải lại trang luôn đầy 100% máu. Có từ trước, không riêng Niết Bàn. Chưa đổi, vì cần Nguyễn Tuấn Anh quyết.
+
+**Chưa thử:** điện thoại thật.
 
 ## 23/12 — Linh thú và trả lời câu hỏi về băng (gộp với 161daf0)
 

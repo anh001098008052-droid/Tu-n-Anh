@@ -179,10 +179,18 @@ const original=boot
 boot=function(){
  original()
  if(!titleScene)return
- let s=loadSlot(slot)||newSave('lam','Tuấn',slot)
- s.slot=slot;s.thu=1;s.map='xich3';s.st={hp:48,ki:28,dmg:26};s.cn.p0=1
+ const existing=loadSlot(slot)
+ let s=existing||newSave('lam','Tuấn',slot)
+ s.slot=slot;s.thu=1;s.map='xich3';if(!existing){s.sm=27440;s.tn=0;s.st={hp:26,ki:26,dmg:26}};s.cn.p0=1
  stage=s.forgeBeatV1||0
  run(s)
+ if(!existing){
+  for(let i=0;i<QI.a10;i++)if(QUESTS[i].rw.gear)UI.give({gear:QUESTS[i].rw.gear})
+  for(const g of [...P.bag])if(!P.eq[g.slot]){
+   P.eq[g.slot]=g;P.bag.splice(P.bag.indexOf(g),1)
+  }
+  recalc();P1.hp=ST.hp;P1.ki=ST.ki;save()
+ }
  toast('Nhịp lửa thứ bảy • Chạm bảng dưới thanh máu')
 }
 let pending=false,retry=0
@@ -252,7 +260,30 @@ btn.onclick=()=>{
 const seals=['Hổ Phách','Băng Lam','Tử Tinh'], hues=['#ffb459','#75edff','#cd96ff']
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const oldUpdate=update
+let waiting=[],arenaEpoch
+function isolateDuel(){
+ if(arenaEpoch!==epoch){waiting=[];arenaEpoch=epoch}
+ if(pilot()&&stage===3&&!tower&&!arena){
+  for(let i=foes.length-1;i>=0;i--){
+   const f=foes[i]
+   if(f.forge||f.dead)continue
+   f.m.root.visible=false
+   if(P1.target===f)P1.target=null
+   waiting.push(foes.splice(i,1)[0])
+  }
+ }else if(waiting.length){
+  for(const f of waiting){f.m.root.visible=true;foes.push(f)}
+  waiting=[]
+ }
+}
+const originalMap=enterMap
+enterMap=function(...args){
+ foes.push(...waiting);waiting=[]
+ return originalMap(...args)
+}
+
 update=function(dt){
+ if(P&&P1)isolateDuel()
  oldUpdate(dt)
  let active=P?.slot===slot&&W.map.id==='xich3'&&!UI.modal&&!P1.dead
  btn.hidden=!active;if(!active)return

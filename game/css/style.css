@@ -395,3 +395,7 @@ body:has(#boss:not([hidden]):not(:empty)) #radio{top:calc(122px + var(--st))}@me
 @media(max-width:760px){.gods .gc{grid-template-columns:minmax(0,1fr)}.gods figure{position:static;max-width:260px;margin:0 auto}.gods .gi8{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* điện thoại nằm ngang: lời của boss và bảng mách nước không đè nhau */
 @media(max-height:480px) and (min-width:601px){body:has(#radio:not([hidden])) .touch #toasts,body.touch:has(#radio:not([hidden])) #toasts{width:236px}#toasts div{font-size:14px}}
+
+/* màu phim của quyển hai: chiều tà và trắng đêm */
+#cv.fchieu{filter:sepia(.38) saturate(1.5) hue-rotate(-14deg) brightness(.97)}#cv.ftrang{filter:saturate(.3) brightness(1.06) contrast(1.05)}#cv.fque{filter:saturate(.8) brightness(.86) contrast(1.1) hue-rotate(6deg)}
+#cv.fchieu{transition:filter 3.5s}

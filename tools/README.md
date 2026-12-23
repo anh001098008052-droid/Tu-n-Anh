@@ -4,4 +4,4 @@
 - `art/`: dựng cảnh, quái, biểu tượng (chạy một lần, giữ để truy nguồn gốc).
 - `test/`: kiểm thử tự động bằng Playwright. Mỗi tệp chạy riêng: `node newA.js`. Dòng `ok` hoặc `ĐẠT` là qua, `SAI` là lỗi. Chạy tối đa 3 tệp cùng lúc trên máy 4 nhân, nhiều hơn dễ quá giờ.
 - `kiem_ke.py`: lập lại `ASSET_INVENTORY.csv` sau khi thêm hoặc đổi ảnh.
-- `test/cloud.mjs`: đồng bộ bản lưu với máy chủ thật, `node --no-warnings cloud.mjs`. `test/luu.js`: mã lưu. `test/lo_ren.js`: đo trận golem lò rèn.
+- `test/cloud.mjs`: đồng bộ bản lưu với máy chủ thật, `node --no-warnings cloud.mjs`. `test/luu.js`: mã lưu. `test/lo_ren.js`: đo trận golem lò rèn. `test/moc_xich3.js`: sức mạnh của người chơi khi tới Lò Rèn Cổ.

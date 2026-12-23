@@ -14,5 +14,5 @@ export async function boot(extra = {}) {
     const a = await call('POST', '/admin/api/vao', { email: role + '@vidu.test', password: 'mat-khau-rat-dai' }), c = await call('POST', '/admin/api/ma', { ticket: a.b.ticket, code: totpAt(a.b.secret, Math.floor(Date.now() / 30000)) });
     const h = { cookie: c.ck[0].split(';')[0], 'x-csrf': c.b.csrf }; return { secret: a.b.secret, h, perms: c.b.perms, go: (m, p, b) => call(m, p, b, { h }), act: (act, b) => call('POST', '/admin/api/lam', { act, reason: 'kiểm thử tự động', ...b }, { h }) };
   };
-  return { cfg, db, port: app.srv.address().port, call, nguoi, nhansu, close: () => { app.srv.closeAllConnections(); app.srv.close(); db.close(); } };
+  return { cfg, db, srv: app.srv, port: app.srv.address().port, call, nguoi, nhansu, close: () => { app.srv.closeAllConnections(); app.srv.close(); db.close(); } };
 }

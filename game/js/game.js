@@ -167,7 +167,7 @@ function useSkill(i) {
   if (SKX[sk.t]) return SKX[sk.t]({ sk, i, c, t, pow, go, dm });
   if (sk.t === 'melee') {
     go(); c.atk = 0; c.combo++; sfx('swing'); const reach = sk.range;
-    if (t && distTo(t) > reach * .6 && distTo(t) < 230) { const tx = t.x - c.dir * (t.r + reach * .45), ty = Math.max(gnd(tx), t.y + (t.fly || t.y > gnd(t.x) + 20 ? -8 : 0)); c.dash = { x: tx, y: ty, t: .13 }; E.ghost(c, sk.c, .26); after(.06, () => E.ghost(c, sk.c, .22)); }
+    if (t && distTo(t) > reach * .6 && distTo(t) < 230) { const tx = t.x - c.dir * (t.r + reach * .45), ty = Math.max(gnd(tx), t.y + (t.fly || t.y > gnd(t.x) + 20 ? -8 : 0)); c.dash = { x: tx, y: ty, t: .13 }; E.ghost(c, sk.c, .26); after(.06, () => E.ghost(c, sk.c, .22)); } else if (c.on && !t && !keys.left && !keys.right) c.vx += c.dir * 150;
     if (P.race === 'luc') after(.06, () => thrust(c, reach, HE[P.he].c));
     after(.1, () => { if (P.race !== 'luc') E.slash(c.x + c.dir * 16, c.y + 36, c.dir, HE[P.he].c, (c.combo % 3 === 0 ? 66 : 48) * (P.race === 'xich' ? 1.22 : 1)); if (c.combo % 3 === 0) { E.wave(c.x + c.dir * 46, c.y + 36, sk.c, 70, .3); shake(.12); } let n = 0; foes.forEach(f => { if (!f.dead && n < 3 && Math.abs(f.y + f.h / 2 - c.y - 34) < 40 + f.h / 2 && (f.x - c.x) * c.dir > -f.r - 8 && Math.abs(f.x - c.x) - f.r < reach) { n++; hitFoe(f, pow * (n > 1 ? .6 : 1), { c: HE[P.he].c, el: P.he, dir: c.dir, kb: c.combo % 3 === 0 ? 190 : 60 }); } }); if (P.race === 'xich') spark(c.x + c.dir * 34, c.y + 36, HE[P.he].c, 7, 12, { a: c.dir > 0 ? 0 : Math.PI, w: .8, g: -4 }); });
     return true;
@@ -238,14 +238,14 @@ function update(dt) {
   dayNight(P.time); ambient(dt, camS.x, P1.y); stepFx(dt); stepParts(dt);
 }
 function upPlayer(dt) {
-  const c = P1; c.t += dt; for (let i = 0; i < 32; i++) c.cds[i] = Math.max(0, c.cds[i] - dt); c.inv -= dt; c.hurt -= dt; c.shield -= dt; c.regen = (c.regen || 0) - dt; c.regenK = (c.regenK || 0) - dt; c.atk = Math.min(1, c.atk + dt * 3.4);
+  const c = P1; c.t += dt; for (let i = 0; i < 32; i++) c.cds[i] = Math.max(0, c.cds[i] - dt); c.inv -= dt; c.hurt -= dt; c.shield -= dt; c.regen = (c.regen || 0) - dt; c.regenK = (c.regenK || 0) - dt; c.atk = Math.min(1, c.atk + dt * 2.7);
   c.dodge = (c.dodge || 0) - dt; c.dodgeCd = (c.dodgeCd || 0) - dt; c.counter = (c.counter || 0) - dt; if (c.chain > 0 && (c.chainT -= dt) <= 0) c.chain = 0; c.fuseCd = (c.fuseCd || 0) - dt; if (c.fuse > 0 && (c.fuse -= dt) <= 0) endFuse(); if (c.fuse > 0 && Math.random() < dt * 14) part(c.x + rnd(-22, 22), c.y + rnd(0, 60), { vy: 2, life: .6, size: .16, c: '#ffd23f', z: rnd(-.3, .5) });
   if (c.form > 0 && (c.form -= dt) <= 0) endForm(); c.auraFx?.tick(); if (c.castT > 0 && (c.castT -= dt) <= 0) c.cast = null; const u = c.m.mat.u.uFlash; u.value = Math.max(0, u.value - dt * 5);
   let ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + stick.x, up = keys.up || stick.y > .45, down = keys.down || stick.y < -.5; ix = clamp(ix, -1, 1); const go = P1.go; ix = goStep(ix, dt);
   if (P.auto && !go && !c.dead && !UI.modal) { const a = autoPlay(dt); if (!ix && !up) { ix = a.ix; up = a.up; } } if (c.dead || c.cast || c.hurt > 0 || UI.modal) { ix = 0; up = false; }
   if (!P.auto && keys.atk && !UI.modal && !c.dead) useSkill(0);
   c.rnT = c.on && Math.abs(ix) > .8 && c.atk >= 1 && !(c.hurt > 0) && ix * c.vx > 0 ? (c.rnT || 0) + dt : c.on ? 0 : c.rnT || 0; const v = 205 * (c.form > 0 ? 1.2 : 1) * (1 + .18 * qs(clamp((c.rnT - 1.1) / .5, 0, 1))); if (Math.abs(ix) > .15 && c.atk > .55) c.dir = Math.sign(ix); const fly = !c.on && up && c.air > .22 && c.ki > 0;
-  if (c.hurt <= 0) c.vx += (ix * v * (fly ? 1.35 * (P.mount ? 1 + MOUNTS[P.mount].sp / 100 : 1) : 1) - c.vx) * (1 - Math.exp(-dt * (fly ? 6 : !c.on ? 5.5 : Math.abs(ix) < .1 ? 9 : ix * c.vx < 0 ? 10 : 11))); else c.vx *= Math.exp(-dt * 4.5);
+  if (c.hurt <= 0) c.vx += (ix * v * (fly ? 1.35 * (P.mount ? 1 + MOUNTS[P.mount].sp / 100 : 1) : 1) - c.vx) * (1 - Math.exp(-dt * (fly ? 6 : !c.on ? 5.5 : Math.abs(ix) < .1 ? 13 : ix * c.vx < 0 ? 17 : 17))); else c.vx *= Math.exp(-dt * 4.5);
   if (c.on) { c.air = 0; c.dj = 0; c.jp = 0; } else c.air += dt; if (up && !c.held && (c.on || !c.jp && c.air < .1)) { c.vy = 335; c.on = false; c.held = 1; c.jp = 1; sfx('jump'); E.dust(c.x, c.y); } else if (up && !c.held && !c.on && !c.dj && !P.mount && !c.sl) { c.dj = 1; c.held = 1; c.air = -.14; c.vy = 345; c.flip = 1; sfx('jump'); const a = RACES[P.race].up.aura; E.ring(c.x, c.y + 6, a, 46, .3, 1); spark(c.x, c.y + 8, a, 9, 9, { a: -1.57, w: 1.1, g: 0 }); } if (!up) c.held = 0;
   if (fly) { c.vy += (150 - c.vy) * Math.min(1, dt * 7); if (!P.mount) c.ki -= ST.ki * .025 * dt; c.fly = .15; if (Math.random() < .5) part(c.x, c.y + 6, { vy: -2, life: .35, size: .2, c: RACES[P.race].up.aura, k: 1.4, z: rnd(-.1, .1) }); } else c.fly = (c.fly || 0) - dt;
   if (c.cast && !c.on) c.vy = 0; else if (!fly) c.vy -= 820 * dt * (down ? 1.8 : 1); if (down && !keys.atk && c.on && c.y > gnd(c.x) + 5) { c.y -= 12; c.on = false; }

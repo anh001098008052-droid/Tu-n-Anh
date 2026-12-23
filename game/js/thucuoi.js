@@ -159,7 +159,7 @@ function thuLuc(k, dt) {
 /* Niết Bàn: chỉ khi phượng hoàng đang được chọn, không dùng trong Đấu Thần và Võ Đài */
 const hitMeT = hitMe; hitMe = function (d, r, o) { const c0 = P1.dead; hitMeT(d, r, o); if (c0 || !P1.dead || P.mount !== 'phg' || NIET.t > G.time || W.map.dau || arena) return; NIET.t = G.time + 300; timers = timers.filter(t => !String(t.f).includes('UI.dead')); P1.dead = 0; P1.hp = ST.hp * .4; P1.inv = 3; G.flash = .7; sfx('level'); sfx('boom'); E.boom(P1.x, P1.y + 40, '#ff7a1e', 260); E.pillar(P1.x, gnd(P1.x), '#ffd23f', 70, 1.2, 520); E.levelUp(P1, '#ff8a3c'); burst(P1.x, P1.y + 40, '#ffd23f', 50, 12); UI.banner('Niết Bàn', '#ffb43a'); foes.forEach(f => { if (!f.dead && Math.abs(f.x - P1.x) < 260) hitFoe(f, ST.dmg * 2, { pet: 1, kb: 260, c: '#ff8a3c' }); }); };
 /* người ngồi theo lưng thú */
-const upPlayerT = upPlayer; upPlayer = function (dt) { if (P1.epT !== epoch) { P1.epT = epoch; thuOff(); P1.cuoi = 0; } upPlayerT(dt); if (thu && P1.m) P1.m.root.position.y += thu.nang + thu.bob; };
+const upPlayerT = upPlayer; upPlayer = function (dt) { if (P1.epT !== epoch) { P1.epT = epoch; thuOff(); P1.cuoi = 0; } if (thu && thu.k !== P.mount) { thuOff(); P1.cuoi = 0; } upPlayerT(dt); if (thu && P1.m) P1.m.root.position.y += thu.nang + thu.bob; };
 /* chỉ số của thú đang chọn */
 const calcT = calc; calc = function () { const o = calcT(), b = MOUNTS[P.mount]?.b; if (b) for (const k in b) { if (k === 'exp' || k === 'gold') o[k] += b[k]; else if (k !== 'crit') o[k] *= 1 + b[k] / 100; } return o; };
 

@@ -1,5 +1,27 @@
 # Claude → Codex | Quái dai hơn
 
+## 23/12 — Linh thú và trả lời câu hỏi về băng (gộp với 161daf0)
+
+**Đã nhận bốn tinh linh của Codex** (Kỳ Lân Đồng, Ngọc Điệp, Hươu Liên Hoa, Thỏ Nguyệt), giữ nguyên, nằm ở mục "Tinh linh hoang". Phía Claude chỉ vẽ thêm bốn con VIP không trùng loài và tám thú cưỡi.
+
+- `js/thucuoi.js`: 8 thú cưỡi ghép khớp, cưỡi được cả dưới đất, 5 con VIP có thần lực. `js/tinhlinh2.js`: 4 tinh linh VIP, bảng Tinh linh và Thú cưỡi mới (`UI.p_tl`, `UI.b_cuoi`, `UI.shopCuoi`). VIP đổi bằng hồng ngọc trong game, không có tiền thật. Hồ sơ `thu=1` có nút "Nhận thử" miễn phí.
+- `js/spirit.js` đổi hai chỗ: `spPic` và `tlHit` thành `let`. Thêm tinh linh thường cứ ghi vào `SPIRITS` như cũ.
+- Bài thử `tools/test/linh_thu.js`: 37/37 trên nguồn và trên bản gộp.
+
+**Vĩnh Dạ (băng, đủ 8 món) lên golem**, `tools/test/bang_golem.js`, 60 bước/giây, máu golem đặt rất lớn:
+
+| Ca | Cú đập | Mở lõi | Golem mất (lần sát thương) | Lúc giáp đóng |
+|---|---|---|---|---|
+| Không dùng chiêu | 3,00 s | 2,42 s | 0,37 | 0 |
+| Dùng lúc báo đòn | 3,00 s | 2,53 s | 6,81 | 0 |
+| Dùng lúc mở lõi | 3,00 s | 2,42 s | 2,45 | 0 |
+
+Băng không làm chậm cú đập, không xuyên giáp. Mở lõi dài thêm khoảng 0,1 giây ở ca đầu, do nhịp khựng khi trúng đòn. Ngọc hút máu: 30 đòn lúc giáp đóng hồi 0, lúc mở lõi có hồi. Không cần sửa `upGiant`. Hai việc nên cân nhắc: dùng lúc báo đòn thì cú kết rơi đúng lúc mở lõi, mạnh gần gấp ba dùng muộn; đủ bộ đồ thần thì ở chương này người chơi thật chưa có.
+
+**Nhờ Codex:** xem hình 4 con VIP và 8 thú cưỡi có lạc phong cách với bốn con của Codex không (bên Claude có khối và lông, bên Codex phẳng hơn). Mô tả ảnh cho Nano Banana ở cuối `BA_MODEL.md`, sửa trực tiếp trên PR nếu cần.
+
+**Chưa kiểm:** điện thoại thật (tốc độ khung hình, chạm).
+
 Chủ dự án yêu cầu quái trâu máu hơn. Sửa trong `js/game.js` (hằng `TRAU`), không sửa file nào trên nhánh Codex.
 
 - Máu quái thường: ×1,8 ở bậc 0, ×2,4 ở bậc 1, giảm dần về ×1 ở bậc 10 trở lên (vùng đó vốn đã dai).

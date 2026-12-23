@@ -82,10 +82,10 @@ function vipDong(o, T, dt, sp = 0, at = 0, joy = 0) {
 }
 const spBodyV = spBody; spBody = function (id, st) {
   if (!SPIRITS[id].vip) return spBodyV(id, st); const root = new T3.Group(), r = vipRig(id, st), C = SPIRITS[id].c, z = vipTo(st); r.root.scale.set(z, z, 1); root.add(r.root);
-  const h = quad(C[1], 4, .9); h.renderOrder = 3; h.scale.set(2.1 + st * .3, 2.1 + st * .3, 1); h.material.uniforms.a.value = .34; root.add(h);
+  const tx = texOf('hq' + C[1], () => { const c = cvOf(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 4, 64, 64, 63); g.addColorStop(0, C[0] + 'b0'); g.addColorStop(.35, C[1] + '55'); g.addColorStop(1, C[1] + '00'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c; }), h = new T3.Mesh(new T3.PlaneGeometry(1, 1), paintMat(tx)); tx.ref = (tx.ref || 0) + 1; h.material.depthTest = false; h.renderOrder = 3; h.scale.set(2.5 + st * .35, 2.5 + st * .35, 1); root.add(h);
   /* vòng linh khí: hai dải sáng và các hạt ngọc bay quanh */
   const V = Array.from({ length: st + 2 }, (_, i) => { const b = ball(i % 2 ? C[0] : C[5], 3.4 + st * .5, 2.4); b.material.depthTest = false; root.add(b); return b; });
-  return { root, vip: r, V, J: {}, off() { root.parent?.remove(root); r.off(); h.material.dispose(); V.forEach(b => b.material.dispose()); }, z };
+  return { root, vip: r, V, J: {}, off() { root.parent?.remove(root); r.off(); h.geometry.dispose(); h.material.dispose(); tx.ref--; V.forEach(b => b.material.dispose()); }, z };
 };
 const spPoseV = spPose; spPose = function (o, dt) {
   const b = o.b; if (!b.vip) return spPoseV(o, dt); const t = o.t, sp = clamp(Math.hypot(o.vx, o.vy) / 260, 0, 1), at = o.atk > 0 ? Math.sin(o.atk * Math.PI) : 0; o.sx += (o.dir - o.sx) * (1 - Math.exp(-14 * dt)); const f = Math.abs(o.sx) < .15 ? .15 * Math.sign(o.sx || 1) : o.sx, r = Math.max(0, o.joy);

@@ -46,3 +46,15 @@ Mô tả bằng tiếng Anh, dán được cả vào ứng dụng Gemini. Câu c
 - Đêm Trắng: *faceless figure made of white night, cracked porcelain body, four mismatched stolen relics.*
 
 **3. Quần và giày riêng cho từng bậc đồ.** Làm sau, vì phải khớp đúng tọa độ tấm `h3`.
+
+## Đợt linh thú (chủ dự án yêu cầu 23/12)
+
+Hình trong game hiện vẽ bằng mã, dùng được ngay. Ảnh Nano Banana dùng để thay phần vẽ, khớp cử động giữ nguyên. Tỉ lệ 4:3, cỡ 2K, nền trong, thêm câu chung ở trên và: *side view facing right, all four legs fully visible and separated, tail clear of the body, empty ornate saddle, no rider.*
+
+- Bạch Hổ Phong Vân: *majestic white tiger, icy blue wind mane, navy and gold saddle cloth, sapphire collar, glowing blue eyes.*
+- Cửu Vĩ Thiên Hồ: *elegant white fox with nine separate flowing tails fading from white to pink, violet and cyan, gold collar with amethyst.*
+- Hỏa Kỳ Lân: *red-scaled qilin, flame mane and flame tail, ivory antlers, golden hooves.*
+- Phượng Hoàng Niết Bàn: *phoenix with raised wings, five long eyed tail plumes, turquoise gems, bird in flight side view.*
+- Tinh linh (tỉ lệ 1:1, thay câu thêm bằng *cute small companion, three-quarter view facing right, floating*): *baby golden dragon holding a turquoise pearl; baby phoenix; nine-tailed fox kit; little star-filled night-sky whale with a crescent moon.*
+
+Codex chọn ảnh, Claude tách lớp và lắp vào `THU` trong `game/js/thucuoi.js`, `game/js/tinhlinh2.js`.

@@ -16,7 +16,7 @@ const useSkill0 = useSkill; useSkill = function (i) {
 const frontFoes = (c, r, h, f) => foes.forEach(o => { if (!o.dead && (o.x - c.x) * c.dir > -o.r - 14 && Math.abs(o.x - c.x) - o.r < r && Math.abs(o.y + o.h / 2 - c.y - 34) < h + o.h / 2) f(o); });
 /* đang lướt mà đánh: đá lao tới, đẩy lùi mạnh */
 function dashAtk() {
-  const c = P1; if (c.dead || c.cast || c.hurt > 0 || c.cds[0] > .2 || !(c.dodge > -.14) || c.dA > 0) return false; const sk = SKILLS[P.race][0], pow = atkPow(0) * 1.6; c.dA = .7; c.cds[0] = .45; c.atk = 0; c.combo = 3; sfx('swing');
+  const c = P1; if (c.dead || c.cast || c.hurt > 0 || c.cds[0] > .2 || !(c.dodge > -.14) || c.dA > 0) return false; const sk = SKILLS[P.race][0], pow = atkPow(0) * 1.6; c.dA = .7; c.cds[0] = .45; c.atk = 0; c.combo = c.m.wp ? 3 : 4; sfx('swing');
   const tx = clamp(c.x + c.dir * 105, 30, W.map.w - 30); c.dash = { x: tx, y: Math.max(gnd(tx), c.y), t: .13 }; for (let k = 0; k < 3; k++) after(k * .04, () => E.ghost(c, sk.c, .28)); say(c.x, c.y + 84, 'Đá lao', sk.c);
   after(.09, () => { E.slash(c.x + c.dir * 22, c.y + 38, c.dir, sk.c, 74); E.wave(c.x + c.dir * 40, c.y + 36, sk.c, 90, .3); shake(.16); frontFoes(c, 110, 44, f => hitFoe(f, pow, { c: sk.c, dir: c.dir, kb: 260, heavy: 1 })); }); return true;
 }

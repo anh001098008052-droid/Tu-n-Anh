@@ -33,7 +33,7 @@ function dynRes(ms) {
   if (avg > 18.6) { if (rsTry && rsBase / avg < 1.05 && rsTry >= 3) { if (lock) { rsTry = 0; rsUp = 1e9; setScale(1); FT.length = 0; rsT = -60; return; } } if (RS > minRS() + .01) { if (!rsTry) rsBase = avg; rsTry++; setScale(RS * (avg > 28 ? .8 : .9)); rsUp = Math.max(rsUp, 9) * 1.6; } FT.length = 0; rsT = 0; }
   else if (avg < 17.4 && L[40] < 21 && rsT > rsUp && RS < maxRS() - .01) { rsTry = 0; setScale(RS * 1.12); FT.length = 0; rsT = 0; }
 }
-let saveT = 0, slow = 0; function autoQ(dt) { fpsA += (1 / dt - fpsA) * .02; if (++fpsN < 240 || OPT.q >= 0 && !OPT.auto) return; if (fpsA < 38 && RS <= minRS() + .02) slow += dt; else slow = 0; if (slow > 3 && G.q > 0) { slow = 0; fpsN = 0; fpsA = 60; OPT.q = G.q - 1; OPT.auto = 1; saveOpt(); applyOpt(1); toast('Đã giảm đồ họa để chạy mượt hơn'); } }
+let saveT = 0, slow = 0; function autoQ(dt) { fpsA += (1 / dt - fpsA) * .02; if (++fpsN < 240 || OPT.q >= 0 && !OPT.auto) return; if (fpsA < 38 && RS <= minRS() + .02) slow += dt; else slow = 0; if (slow > 3 && G.q > 0) { slow = 0; fpsN = 0; fpsA = 60; OPT.q = Math.min(2, OPT.q) - 1; OPT.auto = 1; saveOpt(); applyOpt(1); toast('Đã giảm đồ họa để chạy mượt hơn'); } }
 
 /* ---------- Bàn phím ---------- */
 const KM = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyJ: 'atk', Space: 'atk' };
@@ -57,7 +57,9 @@ $('cv').addEventListener('pointerdown', e => {
 });
 $('act').addEventListener('click', interact); $('track').addEventListener('click', () => UI.open('nvu')); $('face').addEventListener('click', () => UI.open('nv')); $('win').addEventListener('pointerdown', e => { if (e.target.id === 'win') UI.close(); });
 document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
-addEventListener('resize', () => R3 && setQuality(G.q));
+addEventListener('resize', () => { if (R3) { FT.length = 0; setQuality(OPT.q); } });
+/* kéo cửa sổ sang màn hình khác, hoặc phóng to trình duyệt: mật độ điểm ảnh đổi mà không có sự kiện resize */
+(function dprW() { matchMedia(`(resolution:${devicePixelRatio}dppx)`).addEventListener('change', () => { if (R3) setQuality(OPT.q); dprW(); }, { once: true }); })();
 
 /* ---------- Chạy ---------- */
 function boot(d) {

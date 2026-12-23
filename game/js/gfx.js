@@ -134,21 +134,28 @@ function initGfx(cv) {
     }`,
   }));
   sky.renderOrder = 20; sky.frustumCulled = false; scene.add(sky);
-  const rt = new T3.WebGLRenderTarget(4, 4, { type: T3.HalfFloatType, samples: 4 });
+  const rt = new T3.WebGLRenderTarget(4, 4, { type: T3.HalfFloatType, samples: Math.min(4, R3.capabilities.maxSamples) });
   composer = new T3.EffectComposer(R3, rt); composer.addPass(new T3.RenderPass(scene, cam));
   bloom = new T3.UnrealBloomPass(new T3.Vector2(256, 256), .34, .5, 1.1); composer.addPass(bloom); composer.addPass(new T3.OutputPass());
   grade = new T3.ShaderPass({
-    uniforms: { tDiffuse: { value: null }, flash: { value: 0 }, hurt: { value: 0 }, ab: { value: 0 }, focus: { value: 0 }, asp: { value: 1 }, dw: { value: new T3.Vector4(0, 0, .1, 0) }, br: { value: 1 }, sh: { value: [new T3.Vector4(0, 0, 0, 0), new T3.Vector4(0, 0, 0, 0)] } },
+    uniforms: { tDiffuse: { value: null }, px: { value: new T3.Vector2(.001, .001) }, cas: { value: .5 }, flash: { value: 0 }, hurt: { value: 0 }, ab: { value: 0 }, focus: { value: 0 }, asp: { value: 1 }, dw: { value: new T3.Vector4(0, 0, .1, 0) }, br: { value: 1 }, sh: { value: [new T3.Vector4(0, 0, 0, 0), new T3.Vector4(0, 0, 0, 0)] } },
     vertexShader: 'varying vec2 u0;void main(){u0=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader: `uniform sampler2D tDiffuse;uniform float flash,hurt,ab,focus,asp,br;uniform vec4 sh[2],dw;varying vec2 u0;float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}void main(){vec2 u=u0;for(int i=0;i<2;i++)if(sh[i].w>.0005){vec2 e=(u0-sh[i].xy)*vec2(asp,1.);float l=length(e)+1e-4,w=(l-sh[i].z)/.045;u-=e/l*exp(-w*w)*sh[i].w;}if(dw.w>.01){vec2 e=(u0-dw.xy)*vec2(asp,1.);float l=length(e),k=max(0.,1.-l/dw.z);k*=k*dw.w;u+=vec2(-e.y,e.x)*k*.55+e*k*.35*sin(l*90.);}vec2 d=u-.5;float r=dot(d,d);
-    vec3 q=texture2D(tDiffuse,u).rgb;if(ab>.001){q.r=texture2D(tDiffuse,u-d*ab*r).r;q.b=texture2D(tDiffuse,u+d*ab*r).b;}
-    float l=dot(q,vec3(.3,.59,.11));float sa=max(q.r,max(q.g,q.b))-min(q.r,min(q.g,q.b));q=mix(vec3(l),q,1.06-sa*.24);q=mix(q,q*q*(3.-2.*q),.12);q*=1.-r*.32;q=mix(q,vec3(.75,.05,.1),hurt*r*1.5);q=mix(q,mix(vec3(l),q,.7)*(.62-r*.9),focus*smoothstep(.02,.3,r+.06));q=pow(max(q,0.),vec3(1./br))*mix(1.,br,.35);q=mix(q,vec3(1.),flash);q+=(hh(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(q,1.);}`,
+    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 px;uniform float cas,flash,hurt,ab,focus,asp,br;uniform vec4 sh[2],dw;varying vec2 u0;float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}void main(){vec2 u=u0;for(int i=0;i<2;i++)if(sh[i].w>.0005){vec2 e=(u0-sh[i].xy)*vec2(asp,1.);float l=length(e)+1e-4,w=(l-sh[i].z)/.045;u-=e/l*exp(-w*w)*sh[i].w;}if(dw.w>.01){vec2 e=(u0-dw.xy)*vec2(asp,1.);float l=length(e),k=max(0.,1.-l/dw.z);k*=k*dw.w;u+=vec2(-e.y,e.x)*k*.55+e*k*.35*sin(l*90.);}vec2 d=u-.5;float r=dot(d,d);
+    vec3 q=texture2D(tDiffuse,u).rgb;
+    /* làm nét theo tương phản tại chỗ: vùng đã gắt thì ít đụng tới nên không sinh viền trắng */
+    if(cas>.01){vec3 n=texture2D(tDiffuse,u+vec2(0.,px.y)).rgb,s=texture2D(tDiffuse,u-vec2(0.,px.y)).rgb,e=texture2D(tDiffuse,u+vec2(px.x,0.)).rgb,w=texture2D(tDiffuse,u-vec2(px.x,0.)).rgb,mn=min(q,min(min(n,s),min(e,w))),mx=max(q,max(max(n,s),max(e,w))),k=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-3),0.,1.))*(-.19*cas);q=clamp((q+(n+s+e+w)*k)/(1.+4.*k),0.,1.);}
+    if(ab>.001){q.r=texture2D(tDiffuse,u-d*ab*r).r;q.b=texture2D(tDiffuse,u+d*ab*r).b;}
+    float l=dot(q,vec3(.3,.59,.11));float sa=max(q.r,max(q.g,q.b))-min(q.r,min(q.g,q.b));q=mix(vec3(l),q,1.06-sa*.24);q=mix(q,q*q*(3.-2.*q),.12);q*=1.-r*.2;q=mix(q,vec3(.75,.05,.1),hurt*r*1.5);q=mix(q,mix(vec3(l),q,.7)*(.62-r*.9),focus*smoothstep(.02,.3,r+.06));q=pow(max(q,0.),vec3(1./br))*mix(1.,br,.35);q=mix(q,vec3(1.),flash);q+=(hh(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(q,1.);}`,
   }); composer.addPass(grade);
 }
 /* q: 0 thấp, 1 vừa, 2 cao */
-/* độ phân giải động: RS nhân với tỉ lệ điểm ảnh gốc. Máy khỏe được vẽ nét hơn màn hình, máy yếu vẽ thưa hơn một chút */
-let RS = 1; const basePR = () => Math.min(devicePixelRatio || 1, [1, 1.4, 2][G.q]), maxRS = () => G.u ? clamp(3 / basePR(), 1, 2) : G.q > 1 ? clamp(1.5 / basePR(), 1, 1.5) : 1, minRS = () => Math.max(.6, .7 / basePR());
-function setScale(s) { RS = clamp(s, minRS(), maxRS()); const w = innerWidth, h = innerHeight, pr = basePR() * RS; R3.setPixelRatio(pr); R3.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); grade.uniforms.asp.value = w / h; }
+/* ĐỘ NÉT THẬT. Mức đồ họa quyết định vẽ bao nhiêu phần điểm ảnh gốc của màn hình: Thấp 75%, Vừa 90%, Cao 100%, Siêu 100% trở lên, Siêu+ 150%.
+   RS là phần tự chỉnh khi máy nặng. pxCap giữ tổng số điểm ảnh trong sức bộ nhớ; không bao giờ tụt dưới mức sàn vì sẽ nhòe. */
+const DPR = () => clamp(devicePixelRatio || 1, 1, 4), TOUCH = matchMedia('(pointer:coarse)').matches;
+const QPR = [n => .75 * Math.min(n, 2), n => .9 * Math.min(n, 2.4), n => Math.min(n, 2.75), n => n, n => n * 1.5], QUP = [1, 1, 1.25, 1.5, 1], QLO = [.75, 1, 1, 1.25, 1.5];
+const pxCap = () => { const m = Math.min(TOUCH ? 5.5e6 : 14.8e6, 1e12), L = R3 ? R3.capabilities.maxTextureSize : 4096, w = innerWidth, h = innerHeight; return Math.min(Math.sqrt(m / (w * h)), L / Math.max(w, h)); };
+let RS = 1; const QN = () => G.u ? 2 + G.u : G.q, basePR = () => Math.min(QPR[QN()](DPR()), pxCap()), maxRS = () => Math.max(1, Math.min(DPR() < 1.6 ? QUP[QN()] : 1, pxCap() / basePR())), minRS = () => Math.min(1, Math.max(.55, Math.min(QLO[QN()], DPR() * .75) / basePR()));
+function setScale(s) { RS = clamp(s, minRS(), maxRS()); const w = innerWidth, h = innerHeight, pr = basePR() * RS; R3.setPixelRatio(pr); R3.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); grade.uniforms.asp.value = w / h; grade.uniforms.px.value.set(1 / Math.floor(w * pr), 1 / Math.floor(h * pr)); grade.uniforms.cas.value = OPT.net === 0 ? 0 : clamp(.62 - (pr / DPR() - .9) * .5, .3, .8) * (OPT.net === 2 ? 1.35 : 1); }
 function setQuality(q) {
   G.q = q; const w = innerWidth, h = innerHeight; setScale(RS); rtLight.castShadow = q > 0 && !ART.on; const ms = q > 1 ? 2048 : 1024;
   if (rtLight.shadow.mapSize.x !== ms) { rtLight.shadow.mapSize.set(ms, ms); rtLight.shadow.map?.dispose(); rtLight.shadow.map = null; }

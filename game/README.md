@@ -20,7 +20,7 @@ Mở `index.html` là chơi, không cần cài đặt hay máy chủ.
 
 Tiến trình lưu trong trình duyệt. Dùng Cài đặt, Chép mã để chuyển sang máy khác.
 
-Thư viện: three.js 0.170 (giấy phép MIT), đóng gói sẵn ở `vendor/`. Tên gọi, cốt truyện và âm thanh trong game đều tự làm. Nguồn ảnh: xem mục Bản cập nhật 3.
+Thư viện: three.js 0.170 (giấy phép MIT), đóng gói sẵn ở `vendor/`. Cốt truyện và âm thanh trong game tự làm. **Quyền với phần lớn ảnh chưa xác minh**, xem `../ASSET_LICENSES.md`.
 
 ## Bản cập nhật 2
 
@@ -115,3 +115,17 @@ Thêm phim: viết một mục trong `CINES` (`js/film.js`), rồi đặt `{ cin
 **Quái tinh anh** (`js/elite.js`). Ba bậc ở bảng `ERK`: Tinh Anh (1 ấn), Đại Tinh Anh (2 ấn), Bá Chủ (3 ấn, lâu lâu ghé khu săn). Mười ấn ở `EAF`, mỗi hệ một ấn, đòn nào cũng có vòng báo trước. Cơ hội rơi đồ Thần Thoại: 0,6%, 4%, 20%.
 
 Bảng quản trị có thêm nút "5 món Thần Thoại" và "Gọi Bá Chủ" để thử nhanh.
+
+## Bản cập nhật 9: nhân vật chính mới
+
+Ngoại hình cấp 1 của Nhân Tộc lấy từ tranh thiết kế ba dáng của chủ dự án.
+
+- **Tranh:** `art/hero3.js`, 21 bộ phận cắt từ `../tools/hero/thiet-ke-goc.png`. Cách cắt lại nằm ở `../tools/hero/README.md`.
+- **Khung xương và động tác:** `js/hero3.js`. Tư thế ở `H3Q`, đòn tay không ở `H3FI`, đòn kiếm ở `H3SW`, chiều dài xương ở `H3L`.
+- **18 trạng thái**, chuyển động tác theo quán tính, chân IK khóa mặt đất, khăn và tóc mô phỏng vật lý.
+- **Tay không:** 6 đòn riêng gồm ba đấm, ba đá. Có kiếm thì dùng bộ chém 6 đòn.
+- **Giáp vai:** vẽ lại nhiều lớp, viền vàng, pha lê (`js/hero2.js`).
+- **Khung nhìn:** nhân vật cao khoảng 15,6% màn hình khi chơi ngang, khoảng 64% trong túi đồ. Khoảng cách máy quay là `CAMD` trong `js/game.js`.
+- **Thay đổi lối chơi:** chạy liền 1,1 giây thì vào nước rút, nhanh hơn 18%.
+
+Tộc Mộc và tộc Hỏa vẫn dùng khung cũ ở `js/rig.js`.

@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');const S=__dirname,mob=process.argv[2]==='m',T0=mob?'nm':'nd';let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log((v?'ok  ':'SAI ')+n,x)};(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']});const c=await b.newContext(mob?{viewport:{width:390,height:700},hasTouch:true,isMobile:true}:{viewport:{width:1000,height:560}});const p=await c.newPage();p.on('console',m=>{const t=m.text();if(!/GPU stall|fonts\.g|ERR_/.test(t))console.log('LOG',t.slice(0,300))});p.on('pageerror',e=>{bad++;console.log('ERR',e.message,(e.stack||'').slice(0,400))});
+await p.goto('file://'+require('path').resolve(__dirname,'../../game/index.html'));await p.waitForSelector('#load.off',{state:'attached',timeout:30000});await p.evaluate(()=>{OPT.cut=0});await p.evaluate(()=>{OPT.q=1;OPT.auto=0;saveOpt();applyOpt(1)});
+const E=(f,a)=>p.evaluate(f,a),sh=n=>p.screenshot({path:S+'/'+T0+'_'+n+'.png'}),run=n=>E(n=>{for(let i=0;i<n;i++)update(.03)},n);
+await p.click('[data-slot="0"]');await p.click('[data-race="lam"]');await p.fill('#mkn','Hổ');await p.click('[data-make] .bt');await p.waitForSelector('#card:not([hidden])',{timeout:9000});await E(()=>UI.cardEnd());
+await E(()=>{UI.close();P.q=QI.b7;P.pet=P.pet||null;P.sm=5e5;P.sk=[3,3,3,3,0];P.gem=300;recalc();P1.hp=ST.hp;P1.ki=ST.ki;P1.x=1150;UI.skills()});await p.waitForTimeout(1600);
+ok('điểm danh',await E(()=>P.dayN===1));await E(()=>UI.daily());ok('không điểm danh hai lần',await E(()=>P.dayN===1));await sh('xmas');
+const g0=await E(()=>P.gem);await E(()=>{UI.npc('noel');UI.npc('noel')});ok('quà cây thông 1 lần/ngày',await E(g=>P.skins.includes('noel')&&P.gem===g+5,g0),await E(()=>P.gem));
+// né
+await E(()=>{enterMap('lam1');P1.inv=0;P1.hp=ST.hp;P1.x=700});ok('né',await E(()=>{const h=P1.hp;dodge();hitMe(1e9);return P1.hp===h&&P.dodges===1&&P1.counter>0}));await run(40);ok('hết bất tử sau né',await E(()=>{foes.forEach(f=>f.x=-9e3);P1.inv=Math.max(P1.inv,0);return P1.dodge<0&&P1.inv<=0}));
+// hợp thể
+await E(()=>{P.pet={race:'xich',name:'Tí Nị',sm:4e5,mode:'danh'};spawnPet();UI.skills()});const h0=await E(()=>ST.hp);await E(()=>fuse());await p.waitForTimeout(500);ok('hợp thể tăng máu',await E(h=>ST.hp>h&&!pet&&P1.fuse>0,h0));await sh('fuse');await E(()=>{P1.fuse=.02});await run(4);ok('hết hợp thể',await E(h=>Math.abs(ST.hp-h)<1&&!!pet&&P1.hp<=ST.hp,h0));
+await E(()=>{P1.fuseCd=0;fuse();enterMap('lam1')});ok('đổi map lúc hợp thể: không có đệ tử thừa',await E(()=>!pet));await E(()=>{P1.fuse=.02});await run(4);
+// cưỡi
+await run(60);
+for(const m of['may','sen','kiem']){await E(m=>{P.mounts=['may','sen','kiem'];P.mount=m;P1.ki=ST.ki*.5;keys.up=1;keys.right=1;P1.x=500;P1.y=gnd(500)},m);await E(()=>foes.forEach(f=>{f.x=4000;f.aggro=0}));await run(22);await p.waitForTimeout(350);await run(3);ok('cưỡi '+m,await E(()=>!!mountM&&P1.y>gnd(P1.x)+20));await sh('mt_'+m);await E(()=>{keys.up=keys.right=0});await run(60);}ok('xuống đất cất thú',await E(()=>!mountM));
+// võ đài
+await E(()=>{UI.close();enterMap('lam0');UI.npc('tai')});await sh('tai');await p.click('[data-act="0"]');await p.waitForTimeout(1200);await run(80);await p.waitForTimeout(700);ok('võ đài vào vòng 1',await E(()=>arena&&arena.r===1&&foes.length===1),await E(()=>foes.length));await sh('arena');
+for(let i=0;i<8;i++){await E(()=>{P1.inv=99;for(let k=0;k<200&&!foes.some(f=>!f.dead);k++)update(.03);const f=foes.find(f=>!f.dead);if(f)hitFoe(f,1e12);for(let k=0;k<30;k++)update(.03)});if(i==3){await p.waitForTimeout(200);await sh('arena2')}}
+await p.waitForSelector('#dlg:not([hidden])',{timeout:15000});ok('vô địch',await E(()=>P.champ===1&&UI.modal),await E(()=>JSON.stringify([P.champ,arena])));await sh('champ');await p.click('[data-act="0"]');await p.waitForTimeout(1200);ok('về làng',await E(()=>W.map.village&&!arena&&P.map===W.map.id));
+await E(()=>{P1.inv=0;enterMap('vodai');P1.inv=0;hitMe(1e12)});await p.waitForSelector('#dlg:not([hidden])',{timeout:9000});await sh('lose');await p.click('[data-act="0"]');await p.waitForTimeout(900);ok('thua về làng',await E(()=>W.map.village&&!P1.dead));
+console.log(bad?'HỎNG '+bad:'TẤT CẢ ĐẠT');await b.close()})().catch(e=>{console.log('DỪNG',e.message.slice(0,500));process.exit(1)})

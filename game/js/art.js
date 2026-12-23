@@ -36,7 +36,7 @@ function hueCv(n, o) {
   x.putImageData(D, 0, 0); return c;
 }
 function texOf(key, make) {
-  if (ART.tex[key]) return ART.tex[key]; const c = make(), t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.anisotropy = 4; t.cv = c; t.ref = 0; ART.tex[key] = t;
+  if (ART.tex[key]) return ART.tex[key]; const c = make(), t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.anisotropy = 8; t.cv = c; t.ref = 0; ART.tex[key] = t;
   /* tấm nhuộm không còn ai dùng: giữ 7 tấm mới nhất, bỏ phần còn lại để nhẹ bộ nhớ */
   if (key.includes('{')) { const free = Object.keys(ART.tex).filter(k => k.includes('{') && k !== key && !ART.tex[k].ref); while (free.length > 6) { const k = free.shift(); ART.tex[k].dispose(); delete ART.tex[k]; } }
   return t;
@@ -73,7 +73,7 @@ function paintMat(tex) {
     vertexShader: 'varying vec2 u;uniform vec4 rc;void main(){u=rc.xy+uv*rc.zw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader: `uniform sampler2D map;uniform float uFlash,uRimK,a;uniform vec3 uRim,uTint;uniform vec2 px;uniform vec4 rc;varying vec2 u;
     float al(vec2 o){vec2 q=clamp(u+o*px,rc.xy+px,rc.xy+rc.zw-px);return texture2D(map,q).a;}
-    void main(){vec4 t=texture2D(map,u);vec3 q=t.rgb*uTint;q=mix(q,vec3(1.1)*t.a,uFlash);float w=0.;
+    void main(){vec4 t=texture2D(map,u,-.45);vec3 q=t.rgb*uTint;q=mix(q,vec3(1.1)*t.a,uFlash);float w=0.;
     if(uRimK>.5){float g=0.;for(int i=0;i<8;i++){float z=float(i)*.785;vec2 d=vec2(cos(z),sin(z));g+=al(d*5.)+al(d*11.)*.6;}w=clamp(g/8.,0.,1.)*(1.-t.a)*min(1.,uRimK*.62);}
     gl_FragColor=vec4(q+uRim*w*1.25,t.a+w*.55)*a;
     #include <tonemapping_fragment>
@@ -109,7 +109,7 @@ makeHero = function (L, rim) {
     if (s.atk < 1 && s.state !== 'dead') { const a = s.atk, e = Math.sin(Math.min(1, a * 1.15) * Math.PI), c = s.combo % 3; f = c === 2 ? 5 : c === 1 ? full ? 12 : 4 : 4; x = e * .2; l = c === 1 && !full ? -.12 * e : -.04 * e; y = c === 1 && full ? e * .16 : 0; sy = 1; if (a < .12) f = 0; rate = 40; }
     if (s.cast === 'beam') { f = 6; l = 0; x = -.05 + Math.sin(t * 60) * .012; }
     else if (s.cast === 'up') { f = full ? 13 : 3; y = .06 + Math.sin(t * 5) * .03; sy = 1.02; }
-    else if (s.cast === 'charge') { f = 0; x = Math.sin(t * 55) * .014; sy = .985; }
+    else if ((s.cast === 'charge' || s.cast === 'form')) { f = 0; x = Math.sin(t * 55) * .014; sy = .985; }
     if (s.front && !s.cast) { f = 0; l = 0; x = 0; y = 0; }
     F(f); const k = 1 - Math.exp(-rate * dt), d = O.dir; lean += (l - lean) * k; ox += (x - ox) * k; oy += (y - oy) * k; q += (sy - q) * k;
     const v = O.turn(dt); O.body.scale.set(v, q, 1); O.body.rotation.z = lean * d; O.body.position.set(ox * d, oy, 0); O.foot(s.state === 'dead' ? .35 : 0);
@@ -179,7 +179,7 @@ function initBack() {
     }` })); back.frustumCulled = false; back.renderOrder = -100; scene.add(back);
 }
 function loadBg(n) { if (ART.bg[n]) return ART.bg[n]; return ART.bg[n] = new Promise(r => { const go = () => (ART.p?.['b_' + n] || Promise.resolve()).then(r); if (ART.img['b_' + n]) return go(); const s = document.createElement('script'); s.src = `art/b_${n}.js`; s.onload = go; s.onerror = () => { ART.bg[n] = null; r(); }; document.head.appendChild(s); }); }
-function bgTex(n) { const k = 'b_' + n; if (ART.tex[k]) return ART.tex[k]; const t = new T3.Texture(ART.img[k]); t.colorSpace = T3.SRGBColorSpace; t.wrapS = T3.MirroredRepeatWrapping; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; /* giữ tối đa 4 phông trong bộ nhớ */ const old = Object.keys(ART.tex).filter(x => x.startsWith('b_')); if (old.length > 3) { ART.tex[old[0]].dispose(); delete ART.tex[old[0]]; } return ART.tex[k] = t; }
+function bgTex(n) { const k = 'b_' + n; if (ART.tex[k]) return ART.tex[k]; const t = new T3.Texture(ART.img[k]); t.colorSpace = T3.SRGBColorSpace; t.wrapS = T3.MirroredRepeatWrapping; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; /* giữ tối đa 4 phông trong bộ nhớ */ const old = Object.keys(ART.tex).filter(x => x.startsWith('b_')); if (old.length > 3) { ART.tex[old[0]].dispose(); delete ART.tex[old[0]]; } return ART.tex[k] = t; }
 function setBack(th) {
   initBack(); const s = SCENE[th], u = back.material.uniforms; ART.sc = s; back.visible = false; sky.visible = true; const id = ART.tr = Math.random();
   loadBg(s[0]).then(() => { if (ART.tr !== id || !ART.img['b_' + s[0]]) return; u.map.value = bgTex(s[0]); u.g.value.set(...(s[4] || [0, 1, 1])); u.tn.value.set(s[5] || '#ffffff'); u.hz.value = s[3]; u.fx.value = /reef|abyss/.test(th) ? 2 : 1; back.visible = true; sky.visible = false; });
@@ -192,12 +192,12 @@ function stepBack() {
 }
 /* dải mặt đất theo độ cao thật của bản đồ */
 function paintGround(g, wu) {
-  const s = ART.sc, n = s[1], G0 = GRD[n], im = ART.img['g_' + n]; if (!im) return; const t = ART.tex['g_' + n] || (() => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = T3.MirroredRepeatWrapping; t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; return ART.tex['g_' + n] = t; })();
+  const s = ART.sc, n = s[1], G0 = GRD[n], im = ART.img['g_' + n]; if (!im) return; const t = ART.tex['g_' + n] || (() => { const t = new T3.Texture(im); t.colorSpace = T3.SRGBColorSpace; t.wrapS = T3.MirroredRepeatWrapping; t.premultiplyAlpha = true; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.anisotropy = 16; t.needsUpdate = true; return ART.tex['g_' + n] = t; })();
   const px = 50, h = G0[1] * G0[3] / px, w = G0[2] * G0[3] / px, up = G0[0] * h, x0 = -26, x1 = wu + 26, N = Math.round((x1 - x0) * 3), v = [], uv = [], ix = [];
   for (let i = 0; i <= N; i++) { const x = x0 + (x1 - x0) * i / N, y = gnd(x / S) * S + up; for (const [d, k] of [[0, 1], [h, 0], [h + 14, -14 / h]]) { v.push(x, y - d, 0); uv.push(x / w, k); } if (i) { const a = i * 3; for (const j of [0, 1]) ix.push(a - 3 + j, a - 2 + j, a + j, a + j, a - 2 + j, a + 1 + j); } }
   const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(v, 3)); geo.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2)); geo.setIndex(ix);
   const mat = new T3.ShaderMaterial({ transparent: true, depthWrite: false, blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneMinusSrcAlphaFactor, side: T3.DoubleSide, uniforms: { map: { value: t }, g: { value: new V3(...(kin(s, n) || [0, 1, 1])) }, tn: { value: col(s[5] || '#fff') }, nt: { value: 0 } },
-    vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform sampler2D map;uniform vec3 g,tn;uniform float nt;varying vec2 u;${HM}void main(){float z=mod(max(.17-u.y,0.),.6),y=u.y<.17?.17+min(z,.6-z):u.y;vec4 t=texture2D(map,vec2(u.x,max(y,.008)));vec3 q=hue(t.rgb,g)*tn;q*=mix(1.,.24,smoothstep(.3,-.9,u.y));q=mix(q,q*vec3(.24,.32,.62),nt);gl_FragColor=vec4(q,t.a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+    vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform sampler2D map;uniform vec3 g,tn;uniform float nt;varying vec2 u;${HM}void main(){float z=mod(max(.17-u.y,0.),.6),y=u.y<.17?.17+min(z,.6-z):u.y;vec4 t=texture2D(map,vec2(u.x,max(y,.008)),-.35);vec3 q=hue(t.rgb,g)*tn;q*=mix(1.,.24,smoothstep(.3,-.9,u.y));q=mix(q,q*vec3(.24,.32,.62),nt);gl_FragColor=vec4(q,t.a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
   const m = own(new T3.Mesh(geo, mat)); m.position.z = -.25; m.renderOrder = -20; m.frustumCulled = false; g.add(m); W.tick.push(() => { mat.uniforms.nt.value = night * .85; });
 }
 function paintPlats(g) {

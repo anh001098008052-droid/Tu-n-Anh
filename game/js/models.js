@@ -95,7 +95,7 @@ function makeHero(L, rim) {
     }
     if (s.cast === 'beam') { set('aL', -1.5, -.32, 0); set('aR', -1.5, .32, 0); set('eL', -.12); set('eR', -.12); set('chest', -.12); set('lL', -.5); set('kL', .55); set('lR', .45); set('kR', .2); rate = 30; }
     else if (s.cast === 'up') { set('aL', -2.95, 0, .25); set('aR', -2.95, 0, -.25); set('eL', -.1); set('eR', -.1); set('chest', -.16); set('head', -.3); }
-    else if (s.cast === 'charge') { set('aL', .35, 0, .6); set('aR', .35, 0, -.6); set('eL', -1.5); set('eR', -1.5); set('lL', -.35, 0, .2); set('kL', .5); set('lR', -.35, 0, -.2); set('kR', .5); set('chest', .1); by = -.04 + Math.sin(t * 40) * .008; }
+    else if ((s.cast === 'charge' || s.cast === 'form')) { set('aL', .35, 0, .6); set('aR', .35, 0, -.6); set('eL', -1.5); set('eR', -1.5); set('lL', -.35, 0, .2); set('kL', .5); set('lR', -.35, 0, -.2); set('kR', .5); set('chest', .1); by = -.04 + Math.sin(t * 40) * .008; }
     const k = 1 - Math.exp(-rate * dt);
     for (const n in J) { if (n === 'body') continue; const a = cur[n], b = T[n] || [0, 0, 0]; for (let i = 0; i < 3; i++) a[i] += (b[i] - a[i]) * k; J[n].rotation.set(...a); }
     const B = cur.body; B[0] += (bx - B[0]) * k; B[1] += (by - B[1]) * k; body.rotation.x = B[0]; const fl = Math.max(0, B[0]); body.position.y = B[1] + .54 * (1 - Math.cos(fl)) ; body.position.z = -.54 * Math.sin(fl);

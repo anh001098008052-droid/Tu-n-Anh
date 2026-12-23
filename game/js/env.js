@@ -3,17 +3,20 @@
 let rain = 0, rainT = 0, rainGo = 0, rainN = 60, sunK = 1; const ENV = { off: [0, 0, 0] };
 const LAYF = `uniform sampler2D map,lay,msk;uniform vec3 g,tn,ray;uniform vec2 of,of1,of2,sc;uniform vec3 sy;uniform float hz,nt,st,uTime,fx,q3,dusk,rn,asp;varying vec2 p;${NOISE}${HM}
 vec3 M(vec2 u){return texture2D(msk,u).rgb;}
-void main(){vec2 u=vec2(p.x*sc.x+of.x,(1.-hz)+(p.y-sy.x)*sc.y);float top=smoothstep(1.,1.5,u.y)*.85;vec2 w=u;if(w.y>.985)w.y=1.97-w.y;w.y=clamp(w.y,.004,.985);float T=uTime;
+/* mép trên của tranh: tán lá, đảo tan thành cụm so le thay vì bị cắt ngang */
+float crown(vec2 u){float c=(.985-u.y)/.13;if(c>1.2)return 1.;float n=vn(u*vec2(26.,17.))*.55+vn(u*vec2(88.,58.))*.3+vn(u*vec2(230.,150.))*.15;return smoothstep(0.,.1,c-n*.92);}
+void main(){vec2 u=vec2(p.x*sc.x+of.x,(1.-hz)+(p.y-sy.x)*sc.y);float top=smoothstep(.875,.975,u.y);vec2 w=u;w.y=clamp(w.y,.004,.985);float T=uTime;
  w.x+=(vn(vec2(u.x*22.,u.y*16.+T*.7))-.5)*.0016*smoothstep(.95,.6,u.y);if(fx>1.5)w+=vec2(sin(u.y*24.+T*1.3),cos(u.x*18.+T))*.0022;
  float wm=M(w).b,fall=smoothstep(.62,.95,wm),lake=smoothstep(.2,.42,wm)*(1.-fall);
  w.x+=lake*(sin(w.y*260.+T*2.2)*.0016+sin(w.y*90.-T*1.4+w.x*40.)*.0022);w.y+=fall*(vn(vec2(w.x*160.,w.y*26.+T*2.6))-.5)*.02;
- vec3 q=texture2D(map,w).rgb;vec3 sky=texture2D(map,vec2(w.x*.02+.3,.93),7.).rgb;q=mix(q,sky,top);
+ vec3 q=texture2D(map,w).rgb;vec3 sky=texture2D(map,vec2(w.x*.02+.3,.93),7.).rgb;
+ if(top>0.){float cl=fbm(vec2(u.x*2.3-T*.006,u.y*5.2)),hi=smoothstep(.95,2.1,u.y);vec3 s2=mix(sky,sky*vec3(.6,.78,1.),hi);s2=mix(s2,mix(sky,vec3(1.),.42),smoothstep(.46,.8,cl)*.62*(1.-hi*.55));q=mix(q,s2,top);}
  if(wm>.1){float s=vn(vec2(w.x*210.,w.y*34.+T*3.4));q+=fall*(smoothstep(.45,.9,s)*.34-.05);float k=vn(vec2(w.x*70.+T*.3,w.y*330.-T*1.1));q+=lake*smoothstep(.74,.93,k)*.42*(1.-nt*.6);}
  if(q3>.5){float c=fbm(vec2(u.x*3.2-T*.012,u.y*7.));float b=smoothstep(.48,.6,u.y)*smoothstep(1.12,.8,u.y);q=mix(q,mix(sky*1.12+.06,vec3(1.),.35),smoothstep(.5,.82,c)*b*.36);}
  vec2 a=vec2(p.x*sc.x+of1.x,(1.-hz)+(p.y-sy.y)*sc.y);a.y+=sin(T*.55+floor(a.x*3.)*1.7)*.0045;a.x+=sin(T*.3)*.0012;
- if(a.y>.01&&a.y<.99){float id=M(a).r;vec4 l=texture2D(lay,a);float k=smoothstep(.2,.36,id)*(1.-smoothstep(.6,.75,id));l*=k;q=q*(1.-l.a)+mix(l.rgb,sky*l.a,.24);}
+ if(a.y>.01&&a.y<.99){float id=M(a).r;vec4 l=texture2D(lay,a);float k=smoothstep(.2,.36,id)*(1.-smoothstep(.6,.75,id));l*=k*crown(a);q=q*(1.-l.a)+mix(l.rgb,sky*l.a,.24);}
  if(q3>.5){float m=fbm(vec2(u.x*4.+T*.02,u.y*9.-T*.008));q=mix(q,mix(q,sky,.75)+.03,smoothstep(.4,.8,m)*smoothstep(.36,.46,u.y)*smoothstep(.7,.5,u.y)*.42);}
- vec2 b=vec2(p.x*sc.x+of2.x,(1.-hz)+(p.y-sy.z)*sc.y);if(b.y<.99&&b.y>.01){float sw=M(b).g;float gs=.7+.6*vn(vec2(T*.35,b.x*2.));b.x+=sw*gs*(sin(T*1.25+b.x*9.+b.y*5.)*.0042+sin(T*3.7+b.x*70.+b.y*60.)*.0011);b.y+=sw*gs*sin(T*2.9+b.x*55.)*.0009;float id=M(b).r;vec4 l=texture2D(lay,b);l*=smoothstep(.62,.8,id);
+ vec2 b=vec2(p.x*sc.x+of2.x,(1.-hz)+(p.y-sy.z)*sc.y);if(b.y<.99&&b.y>.01){float sw=M(b).g;float gs=.7+.6*vn(vec2(T*.35,b.x*2.));b.x+=sw*gs*(sin(T*1.25+b.x*9.+b.y*5.)*.0042+sin(T*3.7+b.x*70.+b.y*60.)*.0011);b.y+=sw*gs*sin(T*2.9+b.x*55.)*.0009;float id=M(b).r;vec4 l=texture2D(lay,b);l*=smoothstep(.62,.8,id)*crown(b);
   float sh=vn(vec2(b.x*34.+T*.22,b.y*26.));l.rgb*=1.+sw*(sh-.5)*.34;q=q*(1.-l.a)+l.rgb;}
  q=hue(q,g)*tn;
  if(ray.r>.001){float r=vn(vec2((p.x*asp*.9+p.y*.95)*2.6+T*.05,1.))*vn(vec2((p.x*asp*.9+p.y*.95)*6.+T*.09,5.));q+=ray*smoothstep(.16,.6,r)*smoothstep(-.7,1.,p.y)*.5;}
@@ -29,7 +32,7 @@ void main(){vec2 u=vec2(p.x*sc.x+of.x,(1.-hz)+(p.y-sy.x)*sc.y);float top=smooths
 function lyTex(n, k, lin) { const key = 'b_' + n + k; if (ART.tex[key]) return ART.tex[key]; const im = ART.img[(k === 'l' ? 'bl_' : k === 'm' ? 'bm_' : 'bf_') + n]; if (!im?.naturalWidth) return null; const t = new T3.Texture(im); if (!lin) { t.colorSpace = T3.SRGBColorSpace; t.premultiplyAlpha = true; } t.wrapS = T3.MirroredRepeatWrapping; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.anisotropy = 2; t.needsUpdate = true; return ART.tex[key] = t; }
 let none1 = null; const blankTex = () => none1 ||= (() => { const t = new T3.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); t.needsUpdate = true; return t; })();
 /* giữ tối đa 3 phông trong bộ nhớ, kèm các lớp của nó */
-bgTex = function (n) { const k = 'b_' + n; ENV.use = (ENV.use || []).filter(x => x !== n).concat(n); while (ENV.use.length > 3) { const o = ENV.use.shift(); for (const z of ['', 'l', 'm', 'f']) { ART.tex['b_' + o + z]?.dispose(); delete ART.tex['b_' + o + z]; } } if (ART.tex[k]) return ART.tex[k]; const t = new T3.Texture(ART.img[k]); t.colorSpace = T3.SRGBColorSpace; t.wrapS = T3.MirroredRepeatWrapping; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return ART.tex[k] = t; };
+bgTex = function (n) { const k = 'b_' + n; ENV.use = (ENV.use || []).filter(x => x !== n).concat(n); while (ENV.use.length > 3) { const o = ENV.use.shift(); for (const z of ['', 'l', 'm', 'f']) { ART.tex['b_' + o + z]?.dispose(); delete ART.tex['b_' + o + z]; } } if (ART.tex[k]) return ART.tex[k]; const t = new T3.Texture(ART.img[k]); t.colorSpace = T3.SRGBColorSpace; t.wrapS = T3.MirroredRepeatWrapping; t.generateMipmaps = true; t.minFilter = T3.LinearMipmapLinearFilter; t.anisotropy = 8; t.needsUpdate = true; return ART.tex[k] = t; };
 const initBack0 = initBack; initBack = function () { if (back) return; initBack0(); const m = back.material, u = m.uniforms, v2 = () => ({ value: new T3.Vector2() }); u.sy = { value: new V3() }; Object.assign(u, { lay: { value: blankTex() }, msk: { value: blankTex() }, of1: v2(), of2: v2(), q3: { value: 1 }, dusk: { value: 0 }, rn: { value: 0 }, asp: { value: 1 }, ray: { value: col('#000') } }); m.fragmentShader = LAYF; };
 const loadBg0 = loadBg; loadBg = n => loadBg0(n).then(() => Promise.all(['bl_', 'bm_', 'bf_'].map(k => ART.p?.[k + n]))).then(() => 1);
 const setBack0 = setBack; setBack = function (th) { setBack0(th); const s = SCENE[th], id = ART.tr; loadBg(s[0]).then(() => { if (ART.tr !== id || !back) return; const u = back.material.uniforms; u.lay.value = lyTex(s[0], 'l') || blankTex(); u.msk.value = lyTex(s[0], 'm', 1) || blankTex(); const T = THEMES[th]; u.ray.value.set(T.dark || /reef|abyss/.test(th) ? '#000' : T.sun || '#fff2c8').multiplyScalar(.26); front(s[0]); }); };

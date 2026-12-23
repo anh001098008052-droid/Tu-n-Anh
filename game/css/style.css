@@ -383,3 +383,8 @@ body:has(#boss:not([hidden]):not(:empty)) #radio{top:calc(122px + var(--st))}@me
 @media(max-width:600px){#myth ul{display:none}#mygR{width:80px;height:80px}}@media(max-height:480px){#mygR{width:74px;height:74px}}
 @media(prefers-reduced-motion:reduce){#myth.on>div{animation-name:myv}#myth.on>div::after,.gi.r5::before,.gb.r5::before{animation:none}}
 @media(max-height:480px){#myth{top:33%}#myth b{font-size:21px}}
+/* xem trang bị: nhân vật cao khoảng 65 đến 70% màn hình */
+@media(min-width:1000px){.inv{grid-template-columns:minmax(0,500px) minmax(0,1fr)}.wn:has(.inv){width:min(1240px,96vw);height:min(820px,100%)}}
+.inv .doll figure{min-width:0;overflow:hidden}.inv .doll figure img,.inv.has .doll figure img{max-width:none;width:100%;height:min(70vh,680px);object-fit:cover;object-position:50% 50%}
+@media(max-width:760px){.inv .doll figure img,.inv.has .doll figure img{height:min(52vh,430px)}}
+@media(max-height:480px){.inv .doll figure img,.inv.has .doll figure img{height:58vh;object-fit:contain}}

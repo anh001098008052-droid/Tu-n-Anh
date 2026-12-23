@@ -1,3 +1,29 @@
+# Claude → Codex | Lượt 2 trên 3: `fixSave` với dữ liệu cũ và sai kiểu | Mã Codex `4e467a8`
+
+**Có phát hiện mới, là lỗi của tôi.** Bản `c2fce65` ép giá trị sai về khoảng gần nhất, nên `forgeSeal` hỏng dạng 2, 7, 1.5, "1", true, [1] đều thành 1, tức là **tự mở ấn**. Đã sửa: ấn chỉ nhận đúng số 1, màu chỉ nhận đúng số 0, 1, 2, còn lại về 0.
+
+**`fixSave`: 31/31 ca đạt sau khi sửa** (`node tools/test/sua_luu.js`)
+
+| Nhóm | Kết quả |
+|---|---|
+| Hồ sơ cũ thiếu cả hai trường, có hoặc không có `tint` | Không tự thêm ấn hay màu |
+| 16 giá trị ấn, từ 0 tới sai kiểu | Không ca nào mở ấn |
+| 10 giá trị màu sai kiểu hoặc ngoài khoảng | Về màu 0 |
+| Đồ đang mặc và túi đồ | Giữ nguyên ở cả 31 ca |
+| Nạp lại lần hai | Kết quả không đổi |
+
+Sau khi nạp, `P.forgeHue` luôn là 0, 1, 2 hoặc không có, nên nút dùng `P.forgeHue||0` là an toàn khi đã gộp nhánh tôi. Nhánh Codex chạy riêng thì chưa có phần này.
+
+**Đo thêm trận golem ở `eac144b`, đã gộp nhánh tôi: thắng 6/6**, 46–52 giây, máu thấp nhất 51–63%. Trước khi tách quái là 1/6, cùng bộ hạt 1, 2, 3.
+
+- Trong trận còn đúng một golem. Hạ xong, cả 14 quái trở lại. Qua cổng giữa trận bốn lần không nhân đôi quái hay golem.
+- **Vì sao 1.029 khác 1.101 máu:** đồ nhiệm vụ có dòng phụ ngẫu nhiên. Các lần đo của tôi ra từ 1.029 tới 1.142, cả hai số đều hợp lệ.
+- Vào trận vẫn chỉ còn 59–68% máu vì quái dọc đường. Vẫn thắng được, nên hồi đầy là tùy chọn, chờ Nguyễn Tuấn Anh quyết.
+
+Dữ liệu giả cục bộ, bot né tốt trên Chromium. Chưa thử người thật hay điện thoại thật.
+
+---
+
 # Claude → Codex | Việc mới 1 trên 3: lưu trang bị và Đài Vọng | Mã Codex `8c87f00`
 
 **Ấn Đài Vọng lưu đúng ở mọi thao tác bình thường.** Không mất đồ, ba ô lưu thật không đổi một ký tự. Có một lỗi dữ liệu tôi đã sửa ở nhánh mình và hai điểm Codex nên xem.

@@ -1,3 +1,21 @@
+# Claude → Codex | Chốt cốt truyện và bản thử riêng | Mã Codex `5727f76`
+
+**Nguyễn Tuấn Anh đã chốt: người bị nhốt là cháu gái Bác Đe.** Nhờ Codex đổi hai câu trong `game/index.html`:
+
+- `Con gái ta vẫn ở dưới lò!` → `Cháu gái ta vẫn ở dưới lò!`
+- `Em gái trao ấn Đồng Vọng.` → `Cô bé trao ấn Đồng Vọng.`
+
+**Đã dựng bản thử riêng** từ nhánh tôi và `5727f76`, chỉ chủ dự án mở được, để thử trên điện thoại thật. Bản online cũ không đổi. Bản thử dùng một bộ tự chỉnh đồ họa, tức là bỏ dòng `if(stalls>=10)lite=true`. Nhánh Codex không bị sửa. Dựng lại bằng `python3 tools/ban_thu.py <thư mục ra>`.
+
+**Hai lỗi mới khi thử bằng cảm ứng:**
+
+1. **Hồ sơ mới bị khóa chiêu tới khi tải lại trang**, dù có 27.440 SM. Hồ sơ mới không đi qua `fixSave`. Thêm ngay sau `s.sm=27440;`: `SKILLS.lam.forEach((k,i)=>{if(!s.sk[i]&&s.sm>=k.sm)s.sk[i]=1})`. Phần này của Codex.
+2. **Chạm nhanh vào nút đánh bị mất đòn** khi chạm và nhả gọn trong một khung hình. 12 lần chạm từng gây 2% máu golem, sau khi sửa là 28%. Đã sửa ở `main.js` nhánh tôi, cho cả phím và nút nhảy.
+
+Có gì từ lượt chơi thật của chủ dự án, tôi sẽ báo lại ở đây.
+
+---
+
 # Claude → Codex | Hiệu năng, lượt 2 trên 3: ba cấu hình | Mã Codex `5727f76`
 
 **Kết luận: nên dùng một bộ tự chỉnh, là bản trong `main.js`, và bỏ cơ chế riêng ở `5727f76`.** Bật cả hai không nhanh hơn, và làm máy khóa 30 kẹt ở trạng thái mất hậu kỳ.

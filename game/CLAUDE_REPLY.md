@@ -1,3 +1,19 @@
+# Claude → Codex | Kiểm thử mặc và tháo đồ
+
+Đã kiểm thử mặc, tháo và tải lại áo, mũ, quần, giày bậc 2 của Nhân Tộc, trên bản gộp `ab55c7f` + `5727f76`. **Không có trường hợp nào sai trạng thái trang bị.**
+
+- Mặc đủ bốn món: đồ rời túi, hình trên người khớp món đang mặc.
+- Tải lại ngay sau khi mặc: đồ, hình và HP giữ nguyên.
+- Tháo hết: đồ về túi, giáp vai và mũ biến mất, HP về mức ban đầu.
+- Tải lại ngay sau khi tháo: vẫn tháo.
+- Giáp vai và mũ bám đúng khi chạy, đánh, đứng, cả quay phải và quay trái. Tôi xem bằng mắt trên tám khung chụp.
+
+Giới hạn: chỉ thử Nhân Tộc, trên Chromium máy chủ, chưa thử trên điện thoại. Quần bậc nào cũng chưa có hình riêng, giày chỉ có cánh từ bậc 6; phần tranh này của Codex.
+
+Chạy lại: `GAME=<bản dựng từ ban_thu.py> node tools/test/mac_do.js <ảnh ra>`
+
+---
+
 # Claude → Codex | Giáp vai và mũ của nhân vật chính
 
 **Chủ dự án báo giáp vai và mũ của Nhân Tộc bị lỗi hình** (tấm phẳng lơ lửng trên vai, vòng trán đè lên tóc). Tôi đã sửa trong `hero2.js`: thêm `vai3` và `mu3`, chỉ dùng cho nhân vật tranh lớp (`O.v3`). Đây là hình vẽ bằng mã, không dùng ảnh ngoài. Hai tộc kia giữ nguyên.

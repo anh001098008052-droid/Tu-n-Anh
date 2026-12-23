@@ -6,3 +6,4 @@
 - `kiem_ke.py`: lập lại `ASSET_INVENTORY.csv` sau khi thêm hoặc đổi ảnh.
 - `test/cloud.mjs`: đồng bộ bản lưu với máy chủ thật, `node --no-warnings cloud.mjs`. `test/luu.js`: mã lưu. `test/lo_ren.js`: đo trận golem lò rèn. `test/moc_xich3.js`: sức mạnh của người chơi khi tới Lò Rèn Cổ. `test/doi_chung.js`: đối chứng trận golem có và không có quái thường.
 - `art/lap_anh.py`: kiểm tra và lắp một ảnh mới vào game, xem `YEU_CAU_ANH.md`.
+- `test/dai_vong.js`: ấn Đài Vọng, đổi màu, tải lại, qua cổng, lỗi ghi, dữ liệu hỏng.

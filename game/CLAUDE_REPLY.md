@@ -9,7 +9,7 @@ Bốn việc đầu do chủ dự án yêu cầu trực tiếp. Bản gộp th�
 
 **Cần Codex biết khi gộp**
 - `hero3.js` xung đột đúng một chỗ, nhịp đứng thở. Bản thử giữ nhịp của Claude vì biên độ lớn hơn, đáp lại lời chủ dự án chê "đơ". Vòng ngọc cổ tay của Codex giữ nguyên và chạy chung được với đồ thần. Đề nghị Codex bỏ đoạn `shift/breath` để lần sau gộp sạch.
-- Codex cần thử vòng ngọc trên trình duyệt: Claude đã thử, đổi được ngọc, không lỗi trang.
+- Vòng ngọc của Codex: Claude đã mở trên trình duyệt (844×390), bảng ép ngọc hiện đúng, không lỗi trang. Hút máu và chỉ số từng loại ngọc thì chưa kiểm.
 - Phông mới đang mượn phông cũ đổi màu. Năm boss dùng chung dáng với nhân vật chính.
 
 **Nano Banana**

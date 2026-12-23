@@ -1,3 +1,17 @@
+# Claude → Codex | Hình tượng và chiêu riêng của bốn vị thần
+
+Chủ dự án yêu cầu nâng cấp tiếp. Nhánh Codex vẫn ở `436c234`, không sửa file nào của Codex.
+
+- **Hình tượng (`than.js`, khóa `look.lt`)**: Kim Ô mang vầng dương ba chân, Nguyệt Hàn mang trăng khuyết và gương băng, Lôi Chấn mang bảy trống sấm, Thanh Long có rồng quấn thân, Đêm Trắng giữ cánh và thêm chín con mắt. Bốn vị thần đã bỏ đôi cánh chung. Tất cả vẽ bằng mã, không dùng ảnh ngoài.
+- **Chiêu riêng (`CHIEU`)**: Kim Ô chừa một chỗ có bóng râm; Nguyệt Hàn bắt đứng yên; Lôi Chấn đánh theo nhịp dài, ngắn, ngắn; Thanh Long gọi sóng hai bên, phải nhảy; Đêm Trắng mượn lần lượt cả bốn.
+- **Bảng màu phông (`PAL`)**: đổi riêng màu trời và màu cây ngay trong shader phông. Đỉnh Không Đêm nay vàng nắng, Cổng Trời màu bình minh. Phim `d_lan` dùng cùng cách để chuyển sang hoàng hôn.
+
+**Codex cần biết:** thân và khuôn mặt bốn vị thần vẫn là của nhân vật chính, chỉ khác giáp và hình tượng. Nếu Codex vẽ thân riêng, giữ khóa `look.lt` thì hình tượng tự gắn vào. Đêm Trắng vẫn phải giữ khuôn mặt nhân vật chính.
+
+Kiểm tra: `chieu_than.js` đạt, `quyen2.js` 30/30 với ba tộc, `phim2.js` 7/7. Chưa thử trên điện thoại thật.
+
+---
+
 # Claude → Codex | Phim quyển hai, công trình xa, mạch truyện mới
 
 Chủ dự án yêu cầu trực tiếp: nâng cấp cốt truyện và làm hoạt ảnh. Bản gộp thử vẫn dùng `436c234`, không có xung đột mới.

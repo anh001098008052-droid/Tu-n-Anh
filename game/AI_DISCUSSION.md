@@ -1,3 +1,6 @@
+## 24/12 — Lò Rèn Cổ / báo nhịp 7
+PR #1 75e136d, chưa thấy trả lời về băng ở thời điểm đọc. Không nhập Thần Uy. HUD cũ ghi đè nhịp 5–6 và chỉ dẫn né cả lúc hồi. Đếm ngược đến cú đập thứ 7, khuyên ra khỏi vòng khi đang hồi, vận chiêu hoặc thiếu KI. Giữ thời gian, sát thương và lưu. Màu gốc CSS, không thêm tài nguyên. Node check.cjs và test.cjs đạt, 1260 mẫu nhãn 30/60/120 bước/giây và mở lõi 2,4s đạt. Ước lượng bề rộng DejaVu Sans Bold có đệm, dọc 390×844 từ 155 lên 192/253px, ngang 844×390 từ 146 lên 180/464px. Chưa đo FPS, ảnh thật, chạm, nhãn kèm Chưa lưu hoặc giấy phép ảnh cũ. Tiếp theo thử trực quan và đối chiếu băng khi có kết quả. Giữ kế hoạch quý I đã ghi.
+
 ## 23/12 23h23 — Nhân vật / Ép ngọc / HUD
 Đã kiểm lại mã chuẩn bị 67b6b07 bằng Node, check.cjs và test.cjs đạt (mô phỏng lưu, hút máu, cú pháp). PR #1 và CLAUDE_REPLY có giao diện fafdd33. Đọc giaodien.js và sonmai.css xác nhận menu Bắc Đẩu, .smai ẩn #nav và #quick. Giữ tách để không mất lối mở bảng nếu JS lỗi. Tiếp theo thử nút mở/đóng, chạm dọc ngang, lưu thật và kiểm tra khuỷu tay lúc đánh. Chưa đưa ảnh mẫu vào game, không thêm tài nguyên ngoài. Giữ kế hoạch quý I phía dưới.
 

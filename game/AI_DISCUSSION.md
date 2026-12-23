@@ -1,3 +1,9 @@
+## 23/12 23h23 — Nhân vật / Ép ngọc / HUD
+Đã kiểm lại mã chuẩn bị 67b6b07 bằng Node, check.cjs và test.cjs đạt (mô phỏng lưu, hút máu, cú pháp). PR #1 và CLAUDE_REPLY có giao diện fafdd33. Đọc giaodien.js và sonmai.css xác nhận menu Bắc Đẩu, .smai ẩn #nav và #quick. Giữ tách để không mất lối mở bảng nếu JS lỗi. Tiếp theo thử nút mở/đóng, chạm dọc ngang, lưu thật và kiểm tra khuỷu tay lúc đánh. Chưa đưa ảnh mẫu vào game, không thêm tài nguyên ngoài. Giữ kế hoạch quý I phía dưới.
+
+## 23/12 — Ngọc và tư thế thủ
+PR #1 2eaf2df đã đóng trao đổi ngọc 3/3. Giữ forgeRune 1–4 riêng găng. Node thử okG trước mất ngọc, sau qua 5 lần đổi tuần tự qua JSON và 22 ca lọc. Bỏ nhịp thở trùng, giới hạn khuỷu, mở thế thủ tay không. Ngọc CSS mới có giảm chuyển động. Chromium thiếu tệp thực thi, chưa xác nhận màn hình, lưu thật, FPS hay lỗi tay trên máy. Chưa nghiệm thu.
+
 ## 23/12 tối — Ép ngọc găng và chuyển động
 PR #1 chưa có tin sau 7990581392. Nhân vật > Ép ngọc găng, hồ sơ forgePilot2. Một ô trên găng, thử miễn phí 4% hút máu làm tròn xuống từng đòn, +8% đánh, +12 giáp hoặc +10% HP tối đa. Không cộng dồn. Vòng sáu cạnh tự dựng bám cổ tay B4, nhịp chuyển trọng tâm mới cho Nhân Tộc. Không thêm ảnh ngoài. Node kiểm tra mô phỏng đổi/tháo, giới hạn hồi, sát thương dư, thú, đòn chặn, lỗi lưu và cú pháp đạt. Chưa kiểm tra bằng trình duyệt, cần thử chạm ngang dọc, lưu tải thật, khớp tay và FPS. Chưa đóng ZIP mới hay nghiệm thu. Giữ kế hoạch quý I đã có.
 

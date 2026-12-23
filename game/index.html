@@ -527,7 +527,14 @@ UI.draw=function(...args){
 #win .runes div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 #win .runes button{min-height:44px;color:white;border:1px solid #40627a;border-radius:8px;background:#11263a;font:600 13px system-ui}
 #win .runes button[aria-pressed=true]{border-color:var(--gem);box-shadow:inset 0 0 16px #59ddff33}
-#win .runes button:before{content:'◆';color:var(--gem);margin-right:6px}
+#win .runes button:before{content:'';display:inline-block;width:12px;height:15px;vertical-align:middle;margin-right:7px;background:conic-gradient(from 45deg,#fff,var(--gem),#18263e,var(--gem),#fff);clip-path:polygon(50% 0,100% 35%,78% 85%,50% 100%,22% 85%,0 35%)}
+#win .runes button[data-rune="0"]{grid-column:1/-1;order:1}
+#win .runes button[data-rune="0"]:before{display:none}
+#win .runes button[aria-pressed=true]:after{content:' ✓';color:var(--gem)}
+@media(prefers-reduced-motion:no-preference){
+#win .runes button[aria-pressed=true]:before{animation:gemGlow 1.8s ease-in-out infinite alternate}
+@keyframes gemGlow{to{filter:brightness(1.6);transform:translateY(-2px)}}
+}
 </style>
 <script>
 (()=>{

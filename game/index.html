@@ -5,8 +5,6 @@
 <title>Thất Tinh Truyền Kỳ</title>
 <meta name="claude:search" content="Game nhập vai hành động màn ngang đồ họa vẽ tay kiểu anime bằng tiếng Việt. Người chơi chọn một trong ba tộc, đánh quái, tăng sức mạnh và tiềm năng, cường hóa trang bị, nuôi đệ tử, săn boss và gom bảy viên ngọc để gọi Rồng Mây. Phong cách anime, chơi bằng bàn phím hoặc cảm ứng.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Bungee&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -233,6 +231,11 @@ upGiant=function(f,dt){
 function persist(){
  pending=!store.set(SKEY+slot,JSON.stringify(P));retry=2
 }
+function flushForge(){
+ if(pending&&P?.slot===slot)persist()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushForge()})
+window.addEventListener('pagehide',flushForge)
 function advance(n,msg){
  P.forgeBeatV1=n;persist()
  if(pending)msg='Chưa lưu • Đang thử lại, đừng đóng trang'
@@ -244,7 +247,7 @@ btn.onclick=()=>{
  if(!pilot()||UI.pause||P1.dead)return
  const target=foes.find(f=>f.forge&&!f.dead)
  if(stage===3&&target?.pulse>=2)return dodge()
- if(!stage)return advance(1,'Bác Đe: Nhịp cuối tắt rồi. Con gái ta vẫn ở dưới lò!')
+ if(!stage)return advance(1,'Bác Đe: Nhịp cuối tắt rồi. Cháu gái ta vẫn ở dưới lò!')
  if(stage<4&&Math.abs(goal()-P1.x)>110){toast('Đi theo mũi tên đến gần mục tiêu');return}
  if(stage===1)advance(2,'Vết búa từ bên trong… Có người đang gõ cửa!')
  else if(stage===2)advance(3,'Bác Đe: Golem giữ chìa khóa. Né nhịp bảy rồi đánh!')
@@ -328,9 +331,10 @@ update=function(dt){
   if(shade&&el.dataset.seal!==shade){el.dataset.seal=shade;el.style.setProperty('--seal',shade)}
   else if(!shade&&el.dataset.seal){delete el.dataset.seal;el.style.removeProperty('--seal')}
  }
+ if(pending&&P?.slot===slot&&(retry-=dt)<=0)persist()
  btn.hidden=!active;if(!active)return
  forgeWind(dt)
- if(pending&&(retry-=dt)<=0)persist()
+
  if(stage===3&&!foes.some(f=>f.forge&&!f.dead))spawnBoss('golem',1630,2)
  clock=(clock+dt)%3.8
  let d=goal()-P1.x,str=desc[stage]

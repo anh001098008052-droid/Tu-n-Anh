@@ -1,5 +1,5 @@
 /* TRỜI, BIỂN, HỒ, THÁC, MÂY */
-const mauTroi = { dinh: new T.Color('#2f78cf'), chan: new T.Color('#f3d9b0'), may: new T.Color('#fff6e8'), bong: new T.Color('#a9b9cc') };
+const mauTroi = { dinh: new T.Color('#1c5fc6'), chan: new T.Color('#f3d9b0'), may: new T.Color('#fff6e8'), bong: new T.Color('#93a6c0') };
 const CHAN = 'uniform vec3 uKK[17];\n' + T.ShaderChunk.fog_pars_fragment.match(/vec3 chanTroi[^\n]*/)[0] + '\n';
 /* troi.js điều khiển: mây dày thêm, độ rõ của mặt trời, chớp ở xa (hướng, độ sáng), đêm */
 const uMayT = { value: 0 }, uSang = { value: 1 }, uSet = { value: new T.Vector4(0, 1, 0, 0) }, uDem = { value: 0 }, SAOT = `uniform float uMay,uSang;uniform vec4 uSet;
@@ -21,7 +21,7 @@ const nuocM = (muc, bien) => new T.ShaderMaterial({ transparent: true, depthWrit
   vertexShader: '#include <fog_pars_vertex>\nvarying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 mvPosition=viewMatrix*p;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
 uniform sampler2D nh,da;uniform float uT,y,uSang;uniform vec3 d,c,n,sau,nong;varying vec3 w;
 ${GONM}void main(){vec2 p=w.xz;float D=length(cameraPosition-w);vec2 u=(p+${fv(NUA)})/${fv(RONG)};float ng=step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5),h=mix(-12.,texture2D(da,u).r*20.-12.,ng),z=max(y-h,0.);
-float xa=1./(1.+D*.006);vec2 gm=uKK[6].z>.01&&D<70.?gonMua(p)*uKK[6].z*smoothstep(70.,20.,D):vec2(0.);vec2 a=texture2D(nh,p*.013+vec2(uT*.008,uT*.005)).rg-.5,b=texture2D(nh,p*.047-vec2(uT*.011,-uT*.014)).rg-.5,e=texture2D(nh,p*.17+vec2(uT*.03,uT*.02)).gb-.5;vec3 N=normalize(vec3((a*.5+b*.55+e*.42*xa)*mix(.35,1.,xa)*(1.+uKK[6].z*.5)+gm*.55,1.).xzy);
+float xa=1./(1.+D*.006);vec2 gm=uKK[6].z>.01&&D<70.?gonMua(p)*uKK[6].z*smoothstep(70.,20.,D):vec2(0.);/* trộn thêm một lớp xoay lệch khi nhìn xa để không lộ ô lặp */vec2 pr=mat2(.809,.588,-.588,.809)*p;float xb=smoothstep(60.,420.,D);vec2 a=mix(texture2D(nh,p*.013+vec2(uT*.008,uT*.005)).rg,texture2D(nh,pr*.0057+vec2(uT*.003,-uT*.002)).rg*.55+texture2D(nh,pr.yx*.0017+.3).gr*.45,xb)-.5,b=(texture2D(nh,p*.047-vec2(uT*.011,-uT*.014)).rg-.5)*(1.-.75*xb),e=texture2D(nh,p*.17+vec2(uT*.03,uT*.02)).gb-.5;vec3 N=normalize(vec3((a*.5+b*.55+e*.42*xa)*mix(.35,1.,xa)*${bien ? '1.' : '.34'}*(1.+uKK[6].z*.5)+gm*.55,1.).xzy);
 vec3 V=normalize(cameraPosition-w),r=reflect(-V,N);r.y=abs(r.y);float f=.03+.97*pow(1.-max(dot(N,V),0.),4.6);vec3 sky=mix(chanTroi(r),d,1.-exp(-r.y*3.4)),s=mix(nong,sau,1.-exp(-z*.26));s*=(.55+.5*max(n.y,0.)+a.x*.35)*uKK[7];s+=uKK[7]*nong*max(0.,a.y+b.x)*.5*exp(-z*.12);
 vec3 o=mix(s,sky,min(f*.8,.62));float g=pow(max(dot(r,n),0.),190.)*7.+pow(max(dot(r,n),0.),26.)*.35;o+=vec3(1.,.82,.52)*g*uSang;
 float bo=z+(texture2D(nh,p*.05).r-.5)*1.4,l=sin(bo*3.4-uT*1.15+texture2D(nh,p*.02).r*7.),q=smoothstep(.55,.95,l)*smoothstep(2.2,.3,z)+smoothstep(.45,.0,z);q*=smoothstep(.36,.62,texture2D(nh,p*.21+uT*.012).g)*1.25;o=mix(o,vec3(.96,.98,.97)*uKK[7],clamp(q,0.,.92));

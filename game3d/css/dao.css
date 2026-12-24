@@ -43,3 +43,5 @@ h1{font:700 clamp(50px,10.5vw,118px)/.86 var(--de);margin:0;color:var(--vang);ma
 @media(orientation:landscape){#chieu{right:calc(max(18px,env(safe-area-inset-right)) + 236px);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 10px)}}
 
 #luc.rong{--mauLuc:#4fe0c0}#luc.rong::after{background:linear-gradient(90deg,#1c9f8c,#8ff5da)}
+
+#vung{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#vung button{min-height:44px;border:1.5px solid rgba(239,192,98,.45);background:rgba(90,20,22,.55);padding:5px 11px;font-size:14px;border-radius:6px}#vung button[aria-pressed=true]{background:var(--vang);color:#3a0d10;font-weight:600}

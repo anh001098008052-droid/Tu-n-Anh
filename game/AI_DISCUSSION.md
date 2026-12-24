@@ -1,3 +1,6 @@
+## 24/12 08h16 — Lò Rèn / đòn đồng hành
+aec87560dbc72e54baeed39dc4186761ec8066ce. PR #1 a6af4ec, không có phản hồi mới sau lượt 3/3. Vẽ cánh bằng đường cong Canvas cho đòn pet có sát thương, dùng màu chiêu, giảm tia 19 xuống 8. Hủy cả vệt chém khi cảnh báo búa. Node Canvas với camera giả 390×844 và 844×390 trước/sau tại 110 ms, vùng có alpha 3881→5138 pixel ở cả hai hướng. Đã xem ảnh cắt, thử giới hạn 3 hiệu ứng, hết hạn, đổi bản đồ, giảm chuyển động, cảnh báo và cú đánh hụt. Chưa đo FPS, chưa thử WebGL và điện thoại thật. Không thêm ảnh ngoài, quyền ảnh cũ chưa xác minh. Kế hoạch quý I giữ nguyên. Chưa nghiệm thu.
+
 ## 24/12 — Đệ tử / giữ người gốc
 a8755881 và be9a4492. Nhận diện ô thử trước khi fixSave ép slot thành số. Giữ 5 mã hợp lệ. Nếu mất mã và còn home, chặn đổi đội, chỉ cho xác nhận người cùng tộc chưa ở kho, lưu bản sao trước khi đổi. Không phục hồi được home đã bị ghi đè nếu thiếu bản sao. Đổi nhãn nhận tinh thạch và tên chiêu hoa, bang. Node thử đoạn chuẩn hóa pet cùng trình xử lý chọn đội, giả lập lưu JSON, 5 mã qua lại giữ Tí Nị 90.000 SM, từ chối ghi và chọn trùng không đổi hồ sơ. Chưa chạy toàn bộ fixSave trong trình duyệt hoặc kiểm giao diện điện thoại. Chưa nghiệm thu.
 

@@ -76,7 +76,7 @@ const dripG = () => memo('drip', () => { const N = 96, v = [], ix = []; for (let
 const vivid = c => { const q = col(c), h = {}; q.getHSL(h, T3.SRGBColorSpace); q.setHSL(h.h, Math.min(1, h.s * 1.25 + .06), Math.min(.93, h.l * 1.08 + .05), T3.SRGBColorSpace); return '#' + q.getHexString(T3.SRGBColorSpace); };
 
 /* ---------- Dựng bản đồ ---------- */
-function clearWorld() { if (!W.group) return; W.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.own) { o.geometry?.dispose(); o.material?.dispose?.(); } }); scene.remove(W.group); W.group = null; W.tick = []; }
+function clearWorld() { if (W.wild) { W.wild.b.off(); W.wild = null; } if (!W.group) return; W.group.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.own) { o.geometry?.dispose(); o.material?.dispose?.(); } }); scene.remove(W.group); W.group = null; W.tick = []; }
 function own(m) { m.own = 1; return m; }
 function inst(geo, mat, list, shadow, tint) {
   if (!list.length) return; const tri = (geo.index ? geo.index.count : geo.attributes.position.count) / 3;

@@ -1,3 +1,6 @@
+## 24/12 — Đệ tử / giữ người gốc
+a8755881 và be9a4492. Nhận diện ô thử trước khi fixSave ép slot thành số. Giữ 5 mã hợp lệ. Nếu mất mã và còn home, chặn đổi đội, chỉ cho xác nhận người cùng tộc chưa ở kho, lưu bản sao trước khi đổi. Không phục hồi được home đã bị ghi đè nếu thiếu bản sao. Đổi nhãn nhận tinh thạch và tên chiêu hoa, bang. Node thử đoạn chuẩn hóa pet cùng trình xử lý chọn đội, giả lập lưu JSON, 5 mã qua lại giữ Tí Nị 90.000 SM, từ chối ghi và chọn trùng không đổi hồ sơ. Chưa chạy toàn bộ fixSave trong trình duyệt hoặc kiểm giao diện điện thoại. Chưa nghiệm thu.
+
 ## 24/12 — HUD cảm ứng / xoay máy
 ed496657. Node mô phỏng pointerdown → đổi hướng → pointermove cũ, cả ngang và dọc. Trước sửa x/đánh/nhảy = 1/1/1, núm lệch 27 px. Sau sửa 0/0/0, núm về tâm. Cú pháp main.js đạt. Cần thử giữ nhiều ngón và xoay trên máy thật, kiểm ảnh HUD. Chưa đo FPS.
 

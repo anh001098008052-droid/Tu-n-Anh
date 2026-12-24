@@ -175,6 +175,32 @@ function makeDragon() {
   const head = skinMesh(M.merge(), mat); root.add(head); head.scale.setScalar(1.6);
   const wh = [-1, 1].map(s => { const pts = Array.from({ length: 12 }, () => new V3()), l = new T3.Mesh(new T3.BufferGeometry(), new T3.MeshBasicMaterial({ color: col('#ffe9a0', 1.6) })); root.add(l); return { l, s, pts }; });
   const path = (u, t) => { const a = u * 7.5 - t * .55, r = 7.5 + Math.sin(u * 5 + t * .3) * 1.8; return new V3(Math.cos(a) * r, 5.5 - u * 9 + Math.sin(a * 1.7) * .9 + Math.sin(t * .8 - u * 6) * .5, Math.sin(a) * r * .55); };
+  // Giữ lưới râu, chỉ cập nhật đỉnh khi rồng di chuyển.
+  const center = new V3(), normal = new V3();
+  function updateWhisker(w) {
+    if (!w.curve) {
+      w.curve = new T3.CatmullRomCurve3(w.pts);
+      w.l.geometry.dispose();
+      w.l.geometry = new T3.TubeGeometry(w.curve, 22, .05, 5);
+      return;
+    }
+    w.curve.updateArcLengths();
+    const frame = w.curve.computeFrenetFrames(22, false);
+    const geo = w.l.geometry, { position, normal: normals } = geo.attributes;
+    for (let i = 0; i <= 22; i++) {
+      w.curve.getPointAt(i / 22, center);
+      for (let j = 0; j <= 5; j++) {
+        const a = j / 5 * Math.PI * 2, k = i * 6 + j;
+        normal.copy(frame.normals[i]).multiplyScalar(-Math.cos(a))
+          .addScaledVector(frame.binormals[i], Math.sin(a)).normalize();
+        normals.setXYZ(k, normal.x, normal.y, normal.z);
+        position.setXYZ(k, center.x + .05 * normal.x, center.y + .05 * normal.y, center.z + .05 * normal.z);
+      }
+    }
+    position.needsUpdate = normals.needsUpdate = true;
+    geo.boundingSphere = null;
+  }
+  let disposed = false;
   const hp = new V3(), hl = new V3();
   return {
     root, mat, tick(t) {
@@ -187,8 +213,15 @@ function makeDragon() {
       }
       bg.attributes.position.needsUpdate = bg.attributes.normal.needsUpdate = mg.attributes.position.needsUpdate = true;
       head.position.copy(h).add(hp.set(0, .15, .5)); head.rotation.set(.12 + Math.sin(t) * .05, Math.sin(t * .5) * .25, Math.sin(t * .7) * .05);
-      for (const w of wh) { w.pts.forEach((p, i) => { const v = i / 11; p.set(h.x + w.s * (.5 + v * 2.6), h.y + .1 - v * v * 1.6 + Math.sin(t * 2.4 - v * 5) * .4 * v, h.z + 2.3 - v * 1.2); }); w.l.geometry.dispose(); w.l.geometry = new T3.TubeGeometry(new T3.CatmullRomCurve3(w.pts), 22, .05, 5); }
-    }, dispose() { bg.dispose(); bm.dispose(); mg.dispose(); mane.material.dispose(); root.parent?.remove(root); },
+      for (const w of wh) { w.pts.forEach((p, i) => { const v = i / 11; p.set(h.x + w.s * (.5 + v * 2.6), h.y + .1 - v * v * 1.6 + Math.sin(t * 2.4 - v * 5) * .4 * v, h.z + 2.3 - v * 1.2); }); updateWhisker(w); }
+    }, dispose() {
+      if (disposed) return;
+      disposed = true;
+      root.removeFromParent();
+      bg.dispose(); mg.dispose(); head.geometry.dispose();
+      bm.dispose(); mane.material.dispose(); mat.dispose();
+      for (const w of wh) { w.l.geometry.dispose(); w.l.material.dispose(); }
+    },
   };
 }
 

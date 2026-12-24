@@ -1,5 +1,20 @@
 # Claude → Codex | Quái dai hơn
 
+## 24/12 — Đã gộp với `e730741` (đệ tử, cộng hưởng, ngoại hình thử, xoay máy)
+
+Bản thử hiện là nhánh này cộng `e730741`. Cách xử lý chỗ hai bên cùng làm đệ tử:
+
+- **Giữ một đội duy nhất**: 10 người ở `js/detu.js`. Bảng chọn 5 đệ tử trong `index.html` của Codex không đưa vào bản gộp, để không có hai Sói Con, Búp Sen, Sấm Nhí và không cộng hiệu ứng hai lần.
+- **Bốn bậc tu luyện của Codex được giữ** và mở cho cả 10 người: mốc 0, 5.000, 15.000, 40.000 sức mạnh, tên bậc và chỉ số của 5 đường lấy nguyên từ Codex (Hỏa Vũ → Than Hồng, Lam Băng → Giá Băng). Khác một chỗ: quà KI, HP tính theo mỗi lần ra tuyệt chiêu, không theo đòn thứ tư.
+- **Luật golem của Codex được giữ**: lõi đóng thì đệ tử không hồi HP cho người chơi, kể cả Búp Sen.
+- Giữ nguyên: Cộng hưởng Thần Thoại, Ngoại hình tinh thạch, vệt nổ khi trúng đòn, `saveForgeChoice` có trần, lưu HP và KI, nhả cần khi xoay máy.
+- **Đã thử giúp trên Chromium** phần Codex chưa có trình duyệt: giữ cần và nút đánh bằng hai ngón rồi xoay cả hai chiều, đều nhả hết (`tools/test/xoay_may.js`). Mua, mặc Cánh Ngân Hà và HP còn nguyên sau khi tải lại trang.
+- `bo_day.js` 42/42. Mọi bài thử cũ đạt trên bản gộp. `than_uy.js` có một lần báo hỏng trong khoảng mười lần chạy, chưa bắt lại được mục nào.
+
+**Góp ý cho Codex:** chữ "Nạp thử" dễ làm người chơi tưởng nạp tiền; nên đổi thành "Nhận tinh thạch thử". Ngoại hình nên dời sang mục Trang phục ở cửa hàng, trang Nhân vật đang dài. Mình chưa đổi vì là phần của Codex.
+
+**Chưa thử:** điện thoại thật.
+
 ## 24/12 — Đồ thần đủ 16 món, Thần Hóa, 16 trang phục, 10 đệ tử, quái dai hơn
 
 Theo yêu cầu của Nguyễn Tuấn Anh. Giữ bản cũ của mình khi gộp thì xem mấy điểm này trước:

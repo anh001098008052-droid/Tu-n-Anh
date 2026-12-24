@@ -27,7 +27,8 @@ const nhanTroi = () => { $('nTroi').textContent = 'Trời: ' + (TROI.tu ? 'tự 
 /* vòng chọn: từng kiểu trời rồi tới chế độ tự đổi */
 function doiTroi(ten) { const L = [...Object.keys(KTROI), 'tuDoi']; if (!ten) ten = L[(L.indexOf(TROI.tu ? 'tuDoi' : TROI.ten) + 1) % L.length]; if (!L.includes(ten)) return; TROI.tu = ten === 'tuDoi' ? 1 : 0; if (TROI.tu) TROI.hen = 8; else TROI.ten = ten; CD.troi = ten; luuCD(); toast('Trời ' + (TROI.tu ? 'tự đổi' : KTROI[ten].ten)); }
 function doiGio(ten) { const L = Object.keys(KGIO); if (!ten) ten = L[(L.indexOf(gioNay()) + 1) % L.length]; if (!KGIO[ten]) return; CD.gio = ten; luuCD(); toast('Giờ ' + KGIO[ten].ten); }
-const phimTroi = c => { if (c === 'KeyT') doiTroi(); else if (c === 'KeyY') doiGio(); };
+/* U hoặc T: đổi trời (ở thung lũng T dành cho bay tự do nên chỉ dùng U), Y: đổi giờ */
+const phimTroi = c => { if (c === 'KeyU' || c === 'KeyT' && !BY.on) doiTroi(); else if (c === 'KeyY') doiGio(); };
 TROI.tu = !CD.troi || CD.troi === 'tuDoi' ? 1 : 0; if (KTROI[CD.troi]) TROI.ten = CD.troi; if (!KGIO[CD.gio]) delete CD.gio;
 /* tự đổi: mỗi 70 đến 120 giây chọn một kiểu khác kiểu đang có, trời quang hay gặp nhất */
 const chonTroi = () => { const L = ['quang', 'quang', 'quang', 'nang', 'nang', 'mua', 'mua', 'giong', 'giong', 'suong', 'tuyet', 'gioLa', 'gioLa'].filter(t => t !== TROI.ten); return L[Math.random() * L.length | 0]; };

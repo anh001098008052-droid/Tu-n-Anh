@@ -10,7 +10,7 @@ if(dem>0.){vec2 t=e.xz/(h+.3)*62.;vec2 i=floor(t);float z=fract(sin(dot(i,vec2(1
 gl_FragColor=vec4(a,1.);}` });
 const troiDom = new T.Mesh(new T.SphereGeometry(1, 32, 20), troiM); troiDom.frustumCulled = false; troiDom.renderOrder = -10; scene.add(troiDom);
 
-const nuocM = (muc, bien) => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, nh: { value: nhieuTex }, da: { value: datTex }, uT, y: { value: muc }, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, n: { value: NANG }, sau: { value: new T.Color(bien ? '#0b5f94' : '#12676e') }, nong: { value: new T.Color(bien ? '#3fdcd2' : '#4fb8a0') } },
+const nuocM = (muc, bien) => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, da: { value: datTex }, uT, y: { value: muc }, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, n: { value: NANG }, sau: { value: new T.Color(bien ? '#0b5f94' : '#12676e') }, nong: { value: new T.Color(bien ? '#3fdcd2' : '#4fb8a0') } },
   vertexShader: '#include <fog_pars_vertex>\nvarying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 mvPosition=viewMatrix*p;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
 uniform sampler2D nh,da;uniform float uT,y;uniform vec3 d,c,n,sau,nong;varying vec3 w;
 void main(){vec2 p=w.xz;float D=length(cameraPosition-w);vec2 u=(p+${fv(NUA)})/${fv(RONG)};float ng=step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5),h=mix(-12.,texture2D(da,u).r*20.-12.,ng),z=max(y-h,0.);
@@ -23,14 +23,14 @@ gl_FragColor=vec4(o,clamp(1.-exp(-z*.75)+f*.6+q,0.,.985));
 gl_FragColor.rgb=suong(gl_FragColor.rgb,vFogW);
 #endif
 }` });
-const thacM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, nh: { value: nhieuTex }, uT }, vertexShader: '#include <fog_pars_vertex>\nvarying vec2 v;void main(){v=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
+const thacM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, uT }, vertexShader: '#include <fog_pars_vertex>\nvarying vec2 v;void main(){v=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
 uniform sampler2D nh;uniform float uT;varying vec2 v;void main(){float t=uT*.55;float a=texture2D(nh,vec2(v.x*1.3,v.y*.42+t)).r,b=texture2D(nh,vec2(v.x*3.7+.4,v.y*.9+t*1.5)).g,c=a*.6+b*.55;float e=smoothstep(0.,.16,v.x+(b-.5)*.12)*smoothstep(1.,.84,v.x+(b-.5)*.12);vec3 o=mix(vec3(.38,.66,.76),vec3(1.05,1.08,1.08),smoothstep(.42,.72,c));gl_FragColor=vec4(o,e*smoothstep(.2,.52,c+.22)*(.72+.28*v.y));
 #ifdef USE_FOG
 gl_FragColor.rgb=suong(gl_FragColor.rgb,vFogW);
 #endif
 }` });
 /* tấm mềm luôn quay về người nhìn: mây, hơi nước, khói */
-const mayM = o => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, nh: { value: nhieuTex }, uT, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, al: { value: o } }, vertexShader: `#include <fog_pars_vertex>
+const mayM = o => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, uT, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, al: { value: o } }, vertexShader: `#include <fog_pars_vertex>
 attribute vec4 k;varying vec2 v;varying float s;uniform float uT;void main(){v=uv;s=k.w;vec4 mvPosition=viewMatrix*vec4(k.xyz+vec3(sin(uT*.05+k.w)*6.,0.,uT*0.),1.);mvPosition.xy+=position.xy;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`, fragmentShader: `#include <fog_pars_fragment>
 uniform sampler2D nh;uniform vec3 m,b;uniform float uT,al;varying vec2 v;varying float s;void main(){vec2 p=v-.5;float r=length(p)*2.,n=texture2D(nh,v*.5+vec2(s*.37+uT*.004,s*.71)).r*.7+texture2D(nh,v*1.7+s-uT*.006).r*.3,a=smoothstep(1.,.25,r+(.5-n)*1.5);vec3 o=mix(b*1.05,m*1.18,smoothstep(.25,.8,v.y+(n-.5)*.8));gl_FragColor=vec4(o,a*a*al);
 #ifdef USE_FOG

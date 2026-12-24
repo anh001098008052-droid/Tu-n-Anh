@@ -17,14 +17,20 @@ const MUC = [{ dpr: 1, bong: 1024, co: 7000, cay: .55, aa: 0, tia: 0, xa: 190 },
 const M = () => MUC[CD.muc];
 
 /* ---- nắng và sương ---- hướng nắng cố định, thấp để bóng đổ dài */
-const NANG = new V3(-.68, .37, -.64).normalize();
+const NANG = new V3(-.68, .37, -.64).normalize(), NANGA = NANG.clone(), NANGB = new V3(.27, .4, .88).normalize(); /* A: đảo, B: thung lũng */
 const fv = v => v.toFixed(4);
 T.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
 T.ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvFogW=mvPosition.xyz*mat3(viewMatrix);\n#endif';
 T.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
-uniform vec3 fogColor;varying vec3 vFogW;uniform float fogDensity;
+uniform vec3 fogColor;varying vec3 vFogW;
+#ifdef FOG_EXP2
+uniform float fogDensity;
 vec3 chanTroi(vec3 e){float a=dot(normalize(e.xz+1e-5),normalize(vec2(${fv(NANG.x)},${fv(NANG.z)})))*.5+.5;return mix(vec3(.50,.70,.80),vec3(.98,.74,.46),pow(a,2.6));}
 vec3 suong(vec3 c,vec3 r){float d=length(r);vec3 f=r/d;float y=cameraPosition.y+r.y,h=mix(.3,1.,exp(-max(0.,y)*.014)),k=1.-exp(-pow(d*fogDensity,1.4)*h);float s=pow(max(dot(f,vec3(${fv(NANG.x)},${fv(NANG.y)},${fv(NANG.z)})),0.),5.);vec3 m=chanTroi(f);return mix(c,m+vec3(.26,.15,.03)*s,k);}
+#else
+uniform float fogNear,fogFar; /* thung lũng: fogNear là độ đặc, fogFar là độ ấm về phía nắng */
+vec3 suong(vec3 c,vec3 r){float d=length(r);vec3 f=r/d;float y=max(cameraPosition.y,0.)*.011,z=max(cameraPosition.y+r.y,0.)*.011,e=z-y,h=abs(e)>.01?(exp(-y)-exp(-z))/e:exp(-y),k=1.-exp(-d*(fogNear*h+.00008));float s=max(dot(f,vec3(${fv(NANGB.x)},${fv(NANGB.y)},${fv(NANGB.z)})),0.);vec3 m=mix(fogColor,vec3(1.,.72,.42),pow(s,2.4)*fogFar)+vec3(.55,.36,.14)*pow(s,14.)*fogFar;return mix(c,m,min(k,.985));}
+#endif
 #endif`;
 T.ShaderChunk.fog_fragment = '#ifdef USE_FOG\ngl_FragColor.rgb=suong(gl_FragColor.rgb,vFogW);\n#endif';
 
@@ -34,30 +40,32 @@ const scene = new T.Scene(); scene.fog = new T.FogExp2('#bcd3dd', .00135);
 const cam = new T.PerspectiveCamera(58, 1, .15, 7000);
 const den = new T.DirectionalLight('#ffe3b0', 3.3), troi = new T.HemisphereLight('#bcd8ff', '#7a6a48', 1.5); scene.add(den, den.target, troi);
 den.castShadow = true; den.shadow.bias = -.0006; den.shadow.normalBias = .05; { const c = den.shadow.camera; c.left = c.bottom = -46; c.right = c.top = 46; c.near = 1; c.far = 260; }
-const uT = { value: 0 }, uGio = { value: 1 };
+const uT = { value: 0 }, uGio = { value: 1 }, CANH = { s: scene, b: 46, mo: 0 }; /* cảnh đang vẽ, nửa bề rộng vùng đổ bóng, độ nhòe chuyển động */
 
 /* đèn đổ bóng bám theo người chơi, nhảy theo từng điểm ảnh của bản đồ bóng nên bóng không rung */
-const _p = new V3(), _r = new V3(), _u = new V3(); function theoNang(p) { const s = 92 / den.shadow.mapSize.x; _r.crossVectors(new V3(0, 1, 0), NANG).normalize(); _u.crossVectors(NANG, _r); const a = Math.round(p.dot(_r) / s) * s, b = Math.round(p.dot(_u) / s) * s, c = p.dot(NANG); _p.set(0, 0, 0).addScaledVector(_r, a).addScaledVector(_u, b).addScaledVector(NANG, c); den.target.position.copy(_p); den.position.copy(_p).addScaledVector(NANG, 130); }
+const _p = new V3(), _r = new V3(), _u = new V3(); function theoNang(p) { const s = CANH.b * 2 / den.shadow.mapSize.x; _r.crossVectors(new V3(0, 1, 0), NANG).normalize(); _u.crossVectors(NANG, _r); const a = Math.round(p.dot(_r) / s) * s, b = Math.round(p.dot(_u) / s) * s, c = p.dot(NANG); _p.set(0, 0, 0).addScaledVector(_r, a).addScaledVector(_u, b).addScaledVector(NANG, c); den.target.position.copy(_p); den.position.copy(_p).addScaledVector(NANG, 130); }
 
 /* ---- hậu kỳ ---- */
 let rtC, rtT; const hkS = new T.Scene(), hkC = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), hkQ = new T.Mesh(new T.PlaneGeometry(2, 2)); hkS.add(hkQ); hkQ.frustumCulled = false;
 const vsQ = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const tiaM = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { d: { value: null }, s: { value: new T.Vector3() } }, vertexShader: vsQ, fragmentShader: `uniform sampler2D d;uniform vec3 s;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5);}
 void main(){vec2 e=(s.xy-v)/22.*.85;vec2 p=v+e*h(gl_FragCoord.xy);float a=0.,w=1.,t=0.;for(int i=0;i<22;i++){vec2 q=clamp(p,0.,1.);a+=step(.99999,texture2D(d,q).r)*w;t+=w;w*=.955;p+=e;}float r=length((s.xy-v)*vec2(1.5,1.));gl_FragColor=vec4(a/t*s.z*exp(-r*1.5));}` });
-const cuoiM = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { c: { value: null }, r: { value: null }, k: { value: 1 }, tia: { value: new T.Color('#ffce86') }, px: { value: new T.Vector2() }, sang: { value: 1 }, toc: { value: 0 }, dau: { value: 0 }, dem: { value: 0 }, uTime: uT }, vertexShader: vsQ, fragmentShader: `uniform sampler2D c,r;uniform float k,sang,toc,dau,dem,uTime;uniform vec3 tia;uniform vec2 px;varying vec2 v;
+const cuoiM = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { c: { value: null }, r: { value: null }, k: { value: 1 }, tia: { value: new T.Color('#ffce86') }, px: { value: new T.Vector2() }, D: { value: null }, iVP: { value: new T.Matrix4() }, pVP: { value: new T.Matrix4() }, mb: { value: 0 }, nhu: { value: new T.Vector3(1, 1, 1) }, tp: { value: 0 }, sang: { value: 1 }, toc: { value: 0 }, dau: { value: 0 }, dem: { value: 0 }, uTime: uT }, vertexShader: vsQ, fragmentShader: `uniform sampler2D c,r,D;uniform mat4 iVP,pVP;uniform float k,sang,toc,dau,dem,uTime,mb,tp;uniform vec3 tia,nhu;uniform vec2 px;varying vec2 v;
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 b(float l){vec2 e=px*exp2(l)*.6;return(textureLod(c,v+e*vec2(1.,.4),l).rgb+textureLod(c,v+e*vec2(-.4,1.),l).rgb+textureLod(c,v-e*vec2(1.,.4),l).rgb+textureLod(c,v-e*vec2(-.4,1.),l).rgb)*.25;}
-void main(){vec2 m=v-.5;vec3 a=texture2D(c,v).rgb;if(toc>.01){vec3 s=a;for(int i=1;i<7;i++)s+=texture2D(c,v-m*float(i)*.016*toc*dot(m,m)*4.).rgb;a=s/7.;}
+void main(){vec2 m=v-.5;vec4 a4=texture2D(c,v);vec3 a=a4.rgb;
+if(mb>0.&&a4.a>.5){vec4 w=iVP*vec4(v*2.-1.,texture2D(D,v).r*2.-1.,1.);w/=w.w;vec4 q=pVP*w;vec2 u=(v-(q.xy/q.w*.5+.5))*mb;float l=length(u);u*=min(1.,.05/max(l,1e-5));if(l>.0006){float h=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)-.5,t=1.;vec3 s=a;for(int i=0;i<9;i++){vec4 g=texture2D(c,v+u*((float(i)+h)/8.-.5));float o=step(.5,g.a);s+=g.rgb*o;t+=o;}a=s/t;}}
+else if(toc>.01){vec3 s=a;for(int i=1;i<7;i++)s+=texture2D(c,v-m*float(i)*.016*toc*dot(m,m)*4.).rgb;a=s/7.;}
 vec3 g=max(b(3.)-.9,0.)*.5+max(b(4.)-.8,0.)*.55+max(b(5.)-.7,0.)*.6;a+=g*k*.55;a+=tia*texture2D(r,v).r*k*.85;
-a*=sang;a=aces(a*.82);float l=dot(a,vec3(.3,.59,.11));a=mix(vec3(l),a,1.1);a=mix(a,a*vec3(1.05,1.,.93)+vec3(0.,.004,.014),.8);a=mix(a,a*vec3(.38,.5,.95),dem);
+a*=sang*nhu;a=aces(a*.82);float l=dot(a,vec3(.3,.59,.11));a=mix(vec3(l),a,1.1-tp*.16);a=mix(a,a*a*(3.-2.*a),tp);a=mix(a,a*vec3(1.05,1.,.93)+vec3(0.,.004,.014),.8);a=mix(a,a*vec3(.38,.5,.95),dem);
 float w=dot(m,m);a*=1.-w*.62;a=mix(a,vec3(.55,.03,.02),dau*smoothstep(.12,.6,w));a=pow(max(a,0.),vec3(1./2.2));a+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2))+uTime)*43758.5)-.5)*.012;gl_FragColor=vec4(a,1.);}` });
 function datCo() {
   const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, M().dpr) * (datCo.k || 1); R.setPixelRatio(d); R.setSize(w, h, false); const W = Math.max(2, w * d | 0), H = Math.max(2, h * d | 0); rtC?.dispose(); rtT?.dispose(); rtC?.depthTexture?.dispose();
   rtC = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: M().aa, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); rtT = new T.WebGLRenderTarget(Math.max(2, W >> 2), Math.max(2, H >> 2), { type: T.HalfFloatType, depthBuffer: false });
   cam.aspect = w / h; cam.updateProjectionMatrix(); cuoiM.uniforms.px.value.set(1 / W, 1 / H); if (den.shadow.mapSize.x !== M().bong) { den.shadow.mapSize.set(M().bong, M().bong); den.shadow.map?.dispose(); den.shadow.map = null; }
 }
-const _s = new V3(), _d = new V3(); function ve() {
-  R.info.reset(); R.setRenderTarget(rtC); R.clear(); R.render(scene, cam); cam.getWorldDirection(_d); const nhin = _d.dot(NANG);
+const _s = new V3(), _d = new V3(), _vp = new T.Matrix4(), _vq = new T.Matrix4(); function ve() {
+  R.info.reset(); R.setRenderTarget(rtC); R.clear(); R.render(CANH.s, cam); { const u = cuoiM.uniforms; _vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.iVP.value.copy(_vp).invert(); u.pVP.value.copy(ve.co ? _vq : _vp); _vq.copy(_vp); ve.co = 1; u.mb.value = CANH.mo; u.D.value = rtC.depthTexture; } cam.getWorldDirection(_d); const nhin = _d.dot(NANG);
   _s.copy(cam.position).addScaledVector(NANG, 1000).project(cam); tiaM.uniforms.s.value.set(_s.x * .5 + .5, _s.y * .5 + .5, nhin > 0 && M().tia ? ss(0, .55, nhin) : 0); tiaM.uniforms.d.value = rtC.depthTexture; hkQ.material = tiaM; R.setRenderTarget(rtT); R.render(hkS, hkC);
   cuoiM.uniforms.c.value = rtC.texture; cuoiM.uniforms.r.value = rtT.texture; hkQ.material = cuoiM; R.setRenderTarget(null); R.render(hkS, hkC);
 }

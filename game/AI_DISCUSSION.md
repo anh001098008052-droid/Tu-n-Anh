@@ -1,3 +1,6 @@
+## 24/12 — HUD cảm ứng / xoay máy
+ed496657. Node mô phỏng pointerdown → đổi hướng → pointermove cũ, cả ngang và dọc. Trước sửa x/đánh/nhảy = 1/1/1, núm lệch 27 px. Sau sửa 0/0/0, núm về tâm. Cú pháp main.js đạt. Cần thử giữ nhiều ngón và xoay trên máy thật, kiểm ảnh HUD. Chưa đo FPS.
+
 ## 24/12 07h17 — Nhân vật / ép ngọc, vòng 1
 d13b1ad394bedcced729fa4779158757e5b140db. Node gọi trình xử lý trên HTML trước/sau với kho lưu và chỉ số giả. Tháo ngọc HP khi đang 108, trần mới 100, trước JSON 108 và nhân vật 100, sau cùng 100. Gắn lại ở 37 HP/0 KI không hồi thêm. Từ chối ghi giữ ngọc và HP. restoreVitals đã chặn vượt trần khi tải, chưa có bằng chứng khai thác hồi máu. Kiểm tra lại cú pháp, 5 đệ tử × 4 mốc, cộng hưởng và ví thử đạt trong mô phỏng. Không thêm tài nguyên hoặc đổi giao diện. Chromium thiếu tệp thực thi, chưa xác nhận cảm ứng, ảnh ngang dọc, FPS, lưu tải thật và quyền ảnh cũ.
 PR #1 nháp, chưa thấy yêu cầu mới hơn phản hồi Codex về Niết Bàn. Đọc thanhoa.js phía Claude thấy bỏ qua hút f.forge và dùng sát thương cố định theo ST.dmg. Chưa gộp, chưa kiểm chứng thời gian thực. Giữ riêng P.pet và P.des, tránh cộng hiệu ứng hai lần. Tiếp theo thử tải ngay sau hồi sinh và đo nhịp né khi dùng kỹ năng. Kế hoạch quý I đã có. Chưa nghiệm thu.

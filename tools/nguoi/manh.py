@@ -17,7 +17,7 @@ class Vat:
         a = (a + np.pi) % (2 * np.pi) - np.pi; return RG((s.gy[::-1], s.ga), s.R[::-1], bounds_error=False, fill_value=None)(np.stack([y, a], -1))
     def diem(s, a, y, lech):
         """điểm trên vải: phủ hông, xòe dần, gợn nếp"""
-        h = YT - y; r = s.bk(a, np.maximum(y, .43)) + .030 + lech + .085 * h + .02 * ss(.0, .12, h) - .012; w = a * 7 + .8 * np.sin(a * 3 + 1) + 1.2 * h; n = (.019 * (np.abs(np.sin(w)) ** .8 * 1.6 - .9) + .006 * np.sin(a * 19 + 2 + h * 3)) * ss(.02, .42, h) + .022 * ss(.3, .6, h) * (np.cos(a) < 0); return np.stack([np.sin(a) * (r + n), y, np.cos(a) * (r + n) + s.zc], -1)
+        h = YT - y; r = s.bk(a, np.maximum(y, .43)) + .036 + lech + .135 * h + .02 * ss(.0, .12, h) - .012; w = a * 7 + .8 * np.sin(a * 3 + 1) + 1.2 * h; n = (.019 * (np.abs(np.sin(w)) ** .8 * 1.6 - .9) + .006 * np.sin(a * 19 + 2 + h * 3)) * ss(.02, .42, h) + .022 * ss(.3, .6, h) * (np.cos(a) < 0); return np.stack([np.sin(a) * (r + n), y, np.cos(a) * (r + n) + s.zc], -1)
     def dung(s, nu=22, nv=18):
         O = {}
         for t, (a0, a1, day, lech) in VAT.items():

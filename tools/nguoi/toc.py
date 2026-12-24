@@ -4,7 +4,7 @@ import json, numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as mo, gaussian_filter1d as g1, map_coordinates
 from khuon import *
-RA, CA = 2048, 1536; K = np.array([0, 1.783, -.046]); rng = np.random.default_rng(7)
+MAY = 'eyebrow002'; RA, CA = 2048, 1536; K = np.array([0, 1.783, -.046]); rng = np.random.default_rng(7)
 def anh(ra):
     C = json.load(open(A + 'catalog.json')); T = np.zeros((CA, RA, 4)); I = np.array(Image.open(A + 'textures/hair_ponytail01.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS)) / 255.; I[:40, 850:] = 0; l = (I[..., :3] @ [.3, .6, .1]); l = np.clip((l - .10) / .55, 0, 1) ** 1.15; toi, sang = np.array([.055, .058, .080]), np.array([.36, .37, .45]); T[:1024, :1024, :3] = toi + (sang - toi) * l[..., None]; T[:1024, :1024, 3] = np.clip(I[..., 3] * 1.3, 0, 1)
     for i in range(8):
@@ -12,8 +12,8 @@ def anh(ra):
         for j in range(n):
             x0 = rng.normal(.5, .20 if i < 6 else .24); x0 = np.clip(x0, .06, .94); dai = 1 - abs(x0 - .5) * rng.uniform(.2, .9) - rng.uniform(0, .22); cg = x0 + (.5 - x0) * .55 * y ** 2 + .03 * np.sin(y * rng.uniform(3, 9) + j) * y; r = rng.uniform(1.3, 3.2) * (1 - .75 * (y / dai) ** 3).clip(0, 1); d = np.abs(x[None] - (cg * W)[:, None]); s = np.clip(r[:, None] + .5 - d, 0, 1) * (y < dai)[:, None]; tone = rng.uniform(.0, 1) ** 1.6; vo = s * (1 - .5 * np.clip(d / (r[:, None] + .1), 0, 1)); m = np.where(s > .3, tone * .75 + .25 * vo, m); a = np.maximum(a, s)
         goc = 1 - np.clip(y / .10, 0, 1); a = np.maximum(a, (np.abs(x[None] / W - .5) < .36) * goc[:, None] ** .5); b = np.clip(.10 + .85 * m, 0, 1) * (.55 + .45 * np.clip(y * 3, 0, 1))[:, None]; T[:1024, 1024 + i * 128:1152 + i * 128, :3] = toi * .9 + (sang * .92 - toi) * b[..., None] ** 1.3; T[:1024, 1024 + i * 128:1152 + i * 128, 3] = a
-    for f, x, mau in (('eyebrows_eyebrow001', 0, (.055, .05, .06)), ('eyelashes_eyelashes01', 512, (.02, .018, .022))):
-        P = C[f.split('_')[0]]; P = [c for c in P if c['id'] == f.split('_')[1]][0]; q = np.array(Image.open(A + 'textures/' + P['material']['diffuse']).convert('RGBA')) / 255.; T[1024:, x:x + 512, :3] = mau; T[1024:, x:x + 512, 3] = np.clip(q[..., 3] * (1.25 if x else 1.35), 0, 1)
+    for f, x, mau in (('eyebrows_' + MAY, 0, (.055, .05, .06)), ('eyelashes_eyelashes01', 512, (.02, .018, .022))):
+        P = C[f.split('_')[0]]; P = [c for c in P if c['id'] == f.split('_')[1]][0]; q = np.array(Image.open(A + 'textures/' + P['material']['diffuse']).convert('RGBA').resize((512, 512))) / 255.; T[1024:, x:x + 512, :3] = mau; T[1024:, x:x + 512, 3] = np.clip(mo(q[..., 3], (5, 2)) * 3.4, 0, 1) if not x else np.clip((mo(q[..., 3], .8) * 2.2 * np.where(np.arange(512)[:, None] < 256, 1, .55)), 0, 1)
     X, Y = np.meshgrid(np.linspace(0, 1, 256), np.linspace(0, 1, 512)); w = .5 + .5 * np.sin(X * 256 * 1.2) * np.sin(Y * 512 * 1.1); vien = (np.abs(np.abs(X - .5) - .42) < .022); c = np.array([.60, .085, .095]) * (.72 + .2 * w[..., None] + .16 * np.sin(X * 9)[..., None]); c = np.where(vien[..., None], [.80, .60, .24], c); T[1024:, 1024:1280, :3] = c; T[1024:, 1024:1280, 3] = 1
     # tràn màu ra vùng trong suốt để không viền trắng
     from scipy.ndimage import distance_transform_edt as edt

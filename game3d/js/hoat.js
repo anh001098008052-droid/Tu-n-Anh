@@ -16,7 +16,7 @@ class DienVien { /* B: các khớp; khep: góc khép tay vì dáng gốc giang r
 }
 const _qt = new T.Quaternion(), _tz = new V3(0, 0, 1), _tm = new V3();
 /* điểm thấp nhất của hai bàn chân so với gốc nhân vật khi hông ở độ cao 0 */
-function dayChan(B) { let lo = 9; for (const k of ['T', 'P']) { const h = B.hong.quaternion, d = B['dui' + k], c = B['cang' + k], f = B['chan' + k]; for (const [y, z] of [[-.098, -.06], [-.098, .15]]) { _tm.set(0, y, z).applyQuaternion(f.quaternion).add(f.position).applyQuaternion(c.quaternion).add(c.position).applyQuaternion(d.quaternion).add(d.position).applyQuaternion(h); if (_tm.y < lo) lo = _tm.y; } } return lo; }
+function dayChan(B) { let lo = 9; for (const k of ['T', 'P']) { const h = B.hong.quaternion, d = B['dui' + k], c = B['cang' + k], f = B['chan' + k]; for (const [y, z] of [[-.095, -.06], [-.095, .17]]) { _tm.set(0, y, z).applyQuaternion(f.quaternion).add(f.position).applyQuaternion(c.quaternion).add(c.position).applyQuaternion(d.quaternion).add(d.position).applyQuaternion(h); if (_tm.y < lo) lo = _tm.y; } } return lo; }
 /* người chơi: chọn hoạt ảnh theo trạng thái */
 function hoatP(dt) { const B = P.B, D = P.dv || (P.dv = new DienVien(B)), s = Math.hypot(P.v.x, P.v.z), tay = P.cuoi || P.boi || P.luon; P.tw = damp(P.tw || 0, tay ? 1 : 0, tay ? 12 : 9, dt); const vq = goc(P.h, P.hc ?? P.h) / Math.max(dt, .004); P.hc = P.h; P.ngl = damp(P.ngl || 0, P.dat && !P.danh ? clamp(vq * .05 * ss(1, 7, s), -.3, .3) : 0, 8, dt); if (!P.dat && P.dat0) P.tkh = 0; if (P.dat && !P.dat0 && P.vy0 < -4) P.dap = .34; P.dat0 = P.dat; P.vy0 = P.v.y; P.tkh = (P.tkh || 0) + dt; P.dap = Math.max(0, (P.dap || 0) - dt);
   const r = ss(2, 5.2, s), chay = P.dat && s > .3; let toc = 1, k = 11, nh = 0, kh = .36, tl = .62;

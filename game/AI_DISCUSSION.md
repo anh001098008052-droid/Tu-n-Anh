@@ -1,3 +1,6 @@
+## 24/12 09h23 — Chiến đấu / hồi máu đệ tử
+b76b0ee5d306e6cbcf1f52cb92954cd90e9111b4. PR #1 a6af4ec và CLAUDE_REPLY chưa có phản hồi mới. Node chạy trình xử lý đòn thứ tư với sát thương và hồi máu mô phỏng, Búp Sen 40.000 SM, trần 100. Trước sửa báo +3 hai lần ở 40/99/100 HP. Sau sửa 40→46 báo +6, 99→100 báo +1, đầy máu không báo. Khi đánh mục tiêu phụ lúc golem đóng lõi, trước 40→46, sau giữ 40. Kiểm tra lại logic đội, cộng hưởng và ví thử đạt. Xem ảnh chữ Canvas mô phỏng trước/sau 390×844 và 844×390, chưa kiểm tra HUD trong game, FPS hay điện thoại thật. Không thêm tài nguyên, quyền ảnh cũ vẫn cần xác minh. Kế hoạch quý I đã có. Chưa nghiệm thu.
+
 ## 24/12 08h16 — Lò Rèn / đòn đồng hành
 aec87560dbc72e54baeed39dc4186761ec8066ce. PR #1 a6af4ec, không có phản hồi mới sau lượt 3/3. Vẽ cánh bằng đường cong Canvas cho đòn pet có sát thương, dùng màu chiêu, giảm tia 19 xuống 8. Hủy cả vệt chém khi cảnh báo búa. Node Canvas với camera giả 390×844 và 844×390 trước/sau tại 110 ms, vùng có alpha 3881→5138 pixel ở cả hai hướng. Đã xem ảnh cắt, thử giới hạn 3 hiệu ứng, hết hạn, đổi bản đồ, giảm chuyển động, cảnh báo và cú đánh hụt. Chưa đo FPS, chưa thử WebGL và điện thoại thật. Không thêm ảnh ngoài, quyền ảnh cũ chưa xác minh. Kế hoạch quý I giữ nguyên. Chưa nghiệm thu.
 

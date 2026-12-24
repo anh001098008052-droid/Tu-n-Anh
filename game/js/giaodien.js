@@ -3,16 +3,48 @@
 document.documentElement.classList.add('smai');
 const SAO = { nv: [.03, .16, 'Thân thế, chỉ số'], tui: [.215, 0, 'Trang bị, đồ thần'], kn: [.4, .13, 'Bộ chiêu, mười hệ'], nvu: [.59, .3, 'Cốt truyện, hằng ngày'], tl: [.66, .93, 'Bạn đồng hành'], cd: [.96, .97, 'Âm thanh, đồ họa'], map: [.97, .24, 'Đi khắp các vùng'] }, SAO_DOC = { nv: [.16, .04], tui: [.5, 0], kn: [.86, .14], nvu: [.6, .42], tl: [.2, .56], cd: [.42, .9], map: [.86, .74] };
 const doc = () => innerHeight > innerWidth, tenNav = k => NAV.find(n => n[0] === k)[1];
-/* nền sơn mài: then, son, mây cuộn thếp vàng, vụn vàng lá */
-function sonMai(cv, o = {}) {
-  const d = Math.min(2, devicePixelRatio || 1), W0 = cv.clientWidth, H0 = cv.clientHeight; if (!W0) return; cv.width = W0 * d; cv.height = H0 * d; const x = cv.getContext('2d'); x.scale(d, d); let sd = 7; const R = (a = 1, b) => { sd = (sd * 16807) % 2147483647; const r = sd / 2147483647; return b === undefined ? r * a : a + r * (b - a); }, U = Math.min(W0, H0);
-  let g = x.createLinearGradient(0, 0, W0 * .3, H0); g.addColorStop(0, '#120607'); g.addColorStop(.55, '#2a0b0c'); g.addColorStop(1, '#6e1a12'); x.fillStyle = g; x.fillRect(0, 0, W0, H0);
+/* bút sơn mài dùng chung: màu vàng quỳ, mây cuộn, vàng lá */
+const ngauLac = sd => (a = 1, b) => { sd = (sd * 16807) % 2147483647; const r = sd / 2147483647; return b === undefined ? r * a : a + r * (b - a); };
+function butSon(x, R) {
   const vang = (a, b, c, e) => { const q = x.createLinearGradient(a, b, c, e); q.addColorStop(0, '#fbe9b0'); q.addColorStop(.35, '#d99f35'); q.addColorStop(.6, '#9a641c'); q.addColorStop(1, '#f0c667'); return q; };
-  if (o.dia) { const [a, b, r] = [o.dia[0] * W0, o.dia[1] * H0, o.dia[2] * U]; x.fillStyle = vang(a - r, b - r, a + r, b + r); x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); x.save(); x.clip(); for (let i = 0; i < 90; i++) { x.fillStyle = R() < .5 ? '#fff3c418' : '#6b3a1026'; x.beginPath(); const X = a + R(-r, r), Y = b + R(-r, r), s = R(r * .05, r * .3); x.moveTo(X, Y); x.lineTo(X + s, Y + R(-s, s) * .4); x.lineTo(X + s * .7, Y + s * .7); x.lineTo(X - s * .1, Y + s * .5); x.fill(); } x.restore(); }
   /* mây cuộn: ba vòng xoắn nối nhau, viền vàng trên nền then */
   const may = (a, b, s, f, al) => { x.save(); x.translate(a, b); x.scale(f * s, s); x.globalAlpha = al; const P0 = [[0, 0, 26], [38, -16, 34], [84, -6, 28], [120, 6, 18]]; x.beginPath(); x.moveTo(-90, 24); x.quadraticCurveTo(-50, 26, -26, 4); for (const [p, q, r] of P0) x.arc(p, q, r, Math.PI, 0); x.quadraticCurveTo(170, 26, 230, 24); x.closePath(); const m = x.createLinearGradient(0, -50, 0, 24); m.addColorStop(0, '#8e2215'); m.addColorStop(1, '#2a0b0c'); x.fillStyle = m; x.fill(); x.lineWidth = 1.8 / s; x.strokeStyle = vang(-90, -50, 200, 24); x.stroke(); for (const [p, q, r] of P0) { x.beginPath(); for (let t = 0; t < 40; t++) { const w = Math.PI + t * .2, z = r * (1 - t / 46) * .8; x.lineTo(p + Math.cos(w) * z, q + Math.sin(w) * z); } x.stroke(); } x.restore(); };
+  /* đĩa thếp vàng: từng miếng vàng lá chồng nhau nên sáng tối không đều */
+  const la = (a, b, r) => { x.save(); x.fillStyle = vang(a - r, b - r, a + r, b + r); x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); x.clip(); for (let i = 0; i < 90; i++) { x.fillStyle = R() < .5 ? '#fff3c418' : '#6b3a1026'; x.beginPath(); const X = a + R(-r, r), Y = b + R(-r, r), s = R(r * .05, r * .3); x.moveTo(X, Y); x.lineTo(X + s, Y + R(-s, s) * .4); x.lineTo(X + s * .7, Y + s * .7); x.lineTo(X - s * .1, Y + s * .5); x.fill(); } x.restore(); };
+  return { vang, may, la };
+}
+/* nền sơn mài: then, son, mây cuộn thếp vàng, vụn vàng lá */
+function sonMai(cv, o = {}) {
+  const d = o.d || Math.min(2, devicePixelRatio || 1), W0 = o.w || cv.clientWidth, H0 = o.h || cv.clientHeight; if (!W0) return; cv.width = W0 * d; cv.height = H0 * d; const x = cv.getContext('2d'); x.scale(d, d); const R = ngauLac(7), U = Math.min(W0, H0);
+  let g = x.createLinearGradient(0, 0, W0 * .3, H0); g.addColorStop(0, '#120607'); g.addColorStop(.55, '#2a0b0c'); g.addColorStop(1, '#6e1a12'); x.fillStyle = g; x.fillRect(0, 0, W0, H0);
+  const { vang, may, la } = butSon(x, R);
+  if (o.dia) la(o.dia[0] * W0, o.dia[1] * H0, o.dia[2] * U);
   const n = o.may ?? 1; if (n) { const k = U / 430; may(W0 * .8, H0 * 1.0, 1.7 * k, 1, .95); may(W0 * .1, H0 * 1.0, 2.1 * k, 1, 1); may(W0 * .52, H0 * 1.03, 1.5 * k, -1, .9); may(W0 * .97, H0 * .1, 1 * k, -1, .55); }
   for (let i = 0; i < W0 * H0 / 1500; i++) { const X = R(W0), Y = R(H0), s = R() < .06 ? R(2, 4.5) : R(.4, 1.5); x.globalAlpha = R(.15, .8); x.fillStyle = ['#ffe9a8', '#d99f35', '#fff6dc'][R(3) | 0]; x.beginPath(); x.moveTo(X, Y - s); x.lineTo(X + s * R(.4, 1), Y); x.lineTo(X, Y + s * R(.4, 1)); x.lineTo(X - s, Y + s * .2); x.fill(); } x.globalAlpha = 1;
+}
+/* tranh sơn mài làm nền cho khung nhân vật và hội thoại: vẽ một lần rồi dùng lại qua biến CSS */
+{ const c = document.createElement('canvas'); sonMai(c, { w: 460, h: 460, d: 1, dia: [.5, .43, .36] }); document.documentElement.style.setProperty('--tranh', `url(${c.toDataURL('image/jpeg', .86)})`); }
+/* ---------- Sảnh chính: bức sơn mài sống. Ba tộc và rồng là hình động thật, đứng trước mặt trời thếp vàng ---------- */
+const BAC7 = [[.02, .5], [.2, .3], [.36, .42], [.52, .5], [.6, .92], [.93, .98], [.98, .46]];
+const sao7 = () => `<svg class="b7" viewBox="0 0 300 90" aria-hidden="true"><polyline pathLength="1" points="${[...BAC7, BAC7[3]].map(([a, b]) => a * 300 + ',' + b * 90).join(' ')}"/>${BAC7.map(([a, b], i) => `<path style="--i:${i}" transform="translate(${a * 300} ${b * 90}) scale(${i === 6 ? 1.25 : .9})" d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2z"/>`).join('')}</svg>`;
+function sanh(T) {
+  const giu = new Set([T.dr.root, ...T.hs.map(h => h.h.root)]), an = scene.children.filter(o => o.visible && !o.isLight && !giu.has(o) && o.material !== pMat), L = [];
+  an.forEach(o => o.visible = false);
+  const tam = (w, h, ve, mo) => { const c = cvOf(w, h); ve(c.getContext('2d'), c); const t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; const m = new T3.Mesh(new T3.PlaneGeometry(1, 1), new T3.MeshBasicMaterial({ map: t, transparent: !!mo, depthWrite: !mo, fog: false, toneMapped: false })); scene.add(m); L.push(m); return m; };
+  const troi = tam(1024, 640, (x, c) => { const R = ngauLac(11), g = x.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, '#1a0708'); g.addColorStop(.38, '#5a120e'); g.addColorStop(.7, '#a62a16'); g.addColorStop(1, '#d2532a'); x.fillStyle = g; x.fillRect(0, 0, 1024, 640); for (let i = 0; i < 620; i++) { const X = R(1024), Y = R(640), s = R() < .05 ? R(2, 4) : R(.5, 1.5); x.globalAlpha = R(.15, .85) * (1 - Y / 900); x.fillStyle = ['#ffe9a8', '#d99f35', '#fff6dc'][R(3) | 0]; x.beginPath(); x.moveTo(X, Y - s); x.lineTo(X + s, Y); x.lineTo(X, Y + s); x.lineTo(X - s, Y); x.fill(); } });
+  const dia = tam(768, 768, x => butSon(x, ngauLac(7)).la(384, 384, 376), 1);
+  const dam = (sd, f) => tam(1024, 260, x => { const B = butSon(x, ngauLac(sd)); B.may(520, 214, 2.7, f, 1); B.may(250, 226, 2, f, 1); B.may(800, 230, 1.7, -f, 1); }, 1), m1 = dam(3, 1), m2 = dam(5, -1);
+  /* đồi then viền vàng, cỏ là nét bút vàng ngắn dài */
+  const doi = tam(2048, 512, x => { const R = ngauLac(19), Y = X => 40 + Math.pow(Math.abs(X - 1024) / 1024, 2.2) * 46 + Math.sin(X * .011) * 3, g = x.createLinearGradient(0, 30, 0, 300); g.addColorStop(0, '#3a120d'); g.addColorStop(.4, '#1a0808'); g.addColorStop(1, '#0c0405'); x.fillStyle = g; x.beginPath(); x.moveTo(0, 512); for (let X = 0; X <= 2048; X += 8) x.lineTo(X, Y(X)); x.lineTo(2048, 512); x.fill(); x.strokeStyle = '#e9b84c'; x.lineWidth = 3; x.beginPath(); for (let X = 0; X <= 2048; X += 8) x.lineTo(X, Y(X)); x.stroke(); x.lineCap = 'round'; for (let i = 0; i < 420; i++) { const X = R(2048), sau = R() < .22, y = Y(X) + (sau ? R(6, 90) : 0), h = R(6, 20) * (sau ? .45 : 1); x.globalAlpha = sau ? .22 : .9; x.lineWidth = R(1, 2.4); x.strokeStyle = ['#e9b84c', '#fbe6ac', '#b47420'][R(3) | 0]; x.beginPath(); x.moveTo(X, y); x.quadraticCurveTo(X + R(-3, 3), y - h * .6, X + R(-9, 9), y - h); x.stroke(); } }, 1);
+  T.hs.forEach(h => h.h.root.renderOrder = 5);
+  const off = T.off; T.off = () => { L.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); }); an.forEach(o => o.visible = true); off(); };
+  T.buoc = (x0, y, half, D, as, tall, tao) => {
+    const cy = cam.position.y, cx = cam.position.x, xa = z => half * (D - z), dat = (m, x, Y, z, w, h) => { m.position.set(x, Y, z); m.scale.set(w, h, 1); }, H = xa(-36) * 2.06, trong = x0 - cx;
+    dat(troi, cx, cy, -36, Math.max(H * as * 1.06, H * 1.6), H);
+    const zd = -30, k = xa(zd) / xa(0), r = xa(zd) * (tall ? Math.min(.46, as * .84) : .74); dat(dia, cx + trong * k, cy + xa(zd) * (tall ? tao ? .5 : .2 : .16), zd, r * 2, r * 2);
+    const w = xa(-24) * 2 * Math.max(as, 1.1); dat(m1, cx - w * .3 + Math.sin(T.t * .05) * 1.6, cy - xa(-24) * .22, -24, w * .8, w * .2); dat(m2, cx + w * .34 - Math.sin(T.t * .06) * 1.3, cy - xa(-22) * .12, -22, w * .72, w * .18);
+    const wd = Math.max(26, xa(0) * 2 * as * 1.3); dat(doi, x0, y + .16 - wd * .25 * (.5 - 40 / 512), -.9, wd, wd * .25);
+  };
 }
 /* người chơi đứng trọn khung, không cắt cánh và kiếm */
 const chup = (L, id, w, h, z, y) => { if (icCache[id]) return icCache[id]; const m = makeHero(L); m.dir = 1; for (let i = 0; i < 30; i++) m.pose({ state: 'idle', t: 1, atk: 1, sp: 0, front: 1, mo: 1 /* ảnh chụp luôn mở mắt */ }, .1); m.root.rotation.y = .42; const u = snap(m.root, id, w, h, z, 23, y); m.dispose(); return u; }, toanThan = () => chup(curLook(), 'tt_' + heroKey(), 720, 640, 8, 1.24);

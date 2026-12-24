@@ -50,7 +50,17 @@ $('mapb').addEventListener('click', () => mode === 'play' && !UI.modal && UI.ope
 $('skills').addEventListener('pointerdown', e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); audioOn(); const d = b.dataset; if (d.sk) { if (d.sk === '0') { keys.atk = 1; b.setPointerCapture(e.pointerId); } else useSkill(+d.sk); } else if ('hat' in d) useItem('hat'); else if ('auto' in d) toggleAuto(); else if ('dodge' in d) dodge(); else if ('swap' in d) swapBo(); else if ('fuse' in d) fuse(); else if ('jump' in d) { keys.up = 1; b.setPointerCapture(e.pointerId); } });
 for (const t of ['pointerup', 'pointercancel']) $('skills').addEventListener(t, e => { const d = e.target.closest('button')?.dataset; if (d?.sk === '0') keys.atk = 0; if (d && 'jump' in d) keys.up = 0; });
 $('skills').addEventListener('keydown', e => { if (e.code === 'Enter') { const d = e.target.dataset; if (d.sk) useSkill(+d.sk); else if ('hat' in d) useItem('hat'); else if ('auto' in d) toggleAuto(); else if ('dodge' in d) dodge(); else if ('swap' in d) swapBo(); else if ('fuse' in d) fuse(); } });
-{ const s = $('stick'), k = s.firstElementChild, mv = e => { const r = s.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = Math.abs(x) > .18 ? clamp(x * 1.5, -1, 1) : 0; stick.y = -y; k.style.transform = `translate(${x * R * .6}px,${y * R * .6}px)`; }; let on = 0; s.addEventListener('pointerdown', e => { on = 1; audioOn(); s.setPointerCapture(e.pointerId); mv(e); }); s.addEventListener('pointermove', e => on && mv(e)); for (const t of ['pointerup', 'pointercancel']) s.addEventListener(t, () => { on = 0; stick.x = stick.y = 0; k.style.transform = ''; }); }
+{ const s = $('stick'), k = s.firstElementChild, mv = e => { const r = s.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } stick.x = Math.abs(x) > .18 ? clamp(x * 1.5, -1, 1) : 0; stick.y = -y; k.style.transform = `translate(${x * R * .6}px,${y * R * .6}px)`; }; let on = 0; s.addEventListener('pointerdown', e => { on = 1; audioOn(); s.setPointerCapture(e.pointerId); mv(e); }); s.addEventListener('pointermove', e => on && mv(e)); const releaseStick = () => { on = 0; stick.x = stick.y = 0; k.style.transform = ''; };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) s.addEventListener(t, releaseStick);
+  const orientationQuery = window.matchMedia('(orientation: portrait)');
+  const resetOnTurn = () => {
+    if (P?.slot !== 'forgePilot2') return;
+    releaseStick();
+    keys.atk = keys.up = 0;
+  };
+  if (orientationQuery.addEventListener) orientationQuery.addEventListener('change', resetOnTurn);
+  else orientationQuery.addListener(resetOnTurn);
+}
 $('cv').addEventListener('pointerdown', e => {
   if (mode !== 'play' || UI.modal) return; audioOn(); const v = new V3(), hit = (x, y, r) => { v.set(x * S, y * S, 0).project(cam); return Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY) < r; };
   for (const f of foes) if (!f.dead && hit(f.x, f.y + f.h / 2, f.boss ? 80 : 42)) { P1.target = f; if (!P.auto) useSkill(0); return; } for (const n of W.npcs) if (hit(n.x, 40 + (n.y || 0), 52)) { if (Math.abs(n.x - P1.x) < 130) UI.npc(n.k); else toast('Lại gần hơn để nói chuyện'); return; } for (const q of W.gates) if (hit(q.x, gnd(q.x) + 50, 56) && Math.abs(q.x - P1.x) < 130) return goGate(q);

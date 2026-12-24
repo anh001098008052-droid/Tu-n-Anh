@@ -1,0 +1,54 @@
+/* TRỜI, BIỂN, HỒ, THÁC, MÂY */
+const mauTroi = { dinh: new T.Color('#2f78cf'), chan: new T.Color('#f3d9b0'), may: new T.Color('#fff6e8'), bong: new T.Color('#a9b9cc') };
+const CHAN = T.ShaderChunk.fog_pars_fragment.match(/vec3 chanTroi[^\n]*/)[0] + '\n';
+const troiM = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { nh: { value: nhieuTex }, uT, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, n: { value: NANG }, dem: { value: 0 } }, vertexShader: 'varying vec3 r;void main(){r=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w;}', fragmentShader: `${CHAN}uniform sampler2D nh;uniform float uT,dem;uniform vec3 d,c,m,b,n;varying vec3 r;
+float f(vec2 p){return texture2D(nh,p).r*.62+texture2D(nh,p*3.1+.3).r*.26+texture2D(nh,p*9.3).g*.12;}
+void main(){vec3 e=normalize(r);float h=max(e.y,0.),s=max(dot(e,n),0.);vec3 H=chanTroi(e);vec3 a=mix(H,d,1.-exp(-h*3.4));a=mix(a,vec3(1.1,.78,.44),pow(s,5.)*.5);
+vec2 p=e.xz/(h+.12)*.11+vec2(uT*.0011,uT*.0004);float k=f(p),g=f(p+n.xz*.035),q=smoothstep(.54,.72,k)*smoothstep(.03,.24,h);vec3 w=mix(m*1.12,b,clamp((g-.52)*2.2,0.,.85));w+=m*pow(s,9.)*.9*(1.-q*.5);a=mix(a,w,q*.9);
+a+=vec3(1.,.78,.45)*(smoothstep(.99935,.9997,s)*14.+pow(s,350.)*2.2+pow(s,24.)*.28)*(1.-q*.75);
+if(dem>0.){vec2 t=e.xz/(h+.3)*62.;vec2 i=floor(t);float z=fract(sin(dot(i,vec2(12.9,78.2)))*43758.5);float o=step(.972,z)*smoothstep(.06+fract(z*77.)*.17,.0,length(fract(t)-.5))*(.6+.4*sin(uT*2.+z*90.));a=mix(a,a*.12+vec3(.012,.02,.06),dem)+o*dem*(1.-q)*2.4*smoothstep(0.,.15,h);}
+gl_FragColor=vec4(a,1.);}` });
+const troiDom = new T.Mesh(new T.SphereGeometry(1, 32, 20), troiM); troiDom.frustumCulled = false; troiDom.renderOrder = -10; scene.add(troiDom);
+
+const nuocM = (muc, bien) => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, nh: { value: nhieuTex }, da: { value: datTex }, uT, y: { value: muc }, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, n: { value: NANG }, sau: { value: new T.Color(bien ? '#0b5f94' : '#12676e') }, nong: { value: new T.Color(bien ? '#3fdcd2' : '#4fb8a0') } },
+  vertexShader: '#include <fog_pars_vertex>\nvarying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 mvPosition=viewMatrix*p;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
+uniform sampler2D nh,da;uniform float uT,y;uniform vec3 d,c,n,sau,nong;varying vec3 w;
+void main(){vec2 p=w.xz;float D=length(cameraPosition-w);vec2 u=(p+${fv(NUA)})/${fv(RONG)};float ng=step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5),h=mix(-12.,texture2D(da,u).r*20.-12.,ng),z=max(y-h,0.);
+float xa=1./(1.+D*.006);vec2 a=texture2D(nh,p*.013+vec2(uT*.008,uT*.005)).rg-.5,b=texture2D(nh,p*.047-vec2(uT*.011,-uT*.014)).rg-.5,e=texture2D(nh,p*.17+vec2(uT*.03,uT*.02)).gb-.5;vec3 N=normalize(vec3((a*.5+b*.55+e*.42*xa)*mix(.35,1.,xa),1.).xzy);
+vec3 V=normalize(cameraPosition-w),r=reflect(-V,N);r.y=abs(r.y);float f=.03+.97*pow(1.-max(dot(N,V),0.),4.6);vec3 sky=mix(chanTroi(r),d,1.-exp(-r.y*3.4)),s=mix(nong,sau,1.-exp(-z*.26));s*=.55+.5*max(n.y,0.)+a.x*.35;s+=nong*max(0.,a.y+b.x)*.5*exp(-z*.12);
+vec3 o=mix(s,sky,min(f*.8,.62));float g=pow(max(dot(r,n),0.),190.)*7.+pow(max(dot(r,n),0.),26.)*.35;o+=vec3(1.,.82,.52)*g;
+float bo=z+(texture2D(nh,p*.05).r-.5)*1.4,l=sin(bo*3.4-uT*1.15+texture2D(nh,p*.02).r*7.),q=smoothstep(.55,.95,l)*smoothstep(2.2,.3,z)+smoothstep(.45,.0,z);q*=smoothstep(.36,.62,texture2D(nh,p*.21+uT*.012).g)*1.25;o=mix(o,vec3(.96,.98,.97),clamp(q,0.,.92));
+gl_FragColor=vec4(o,clamp(1.-exp(-z*.75)+f*.6+q,0.,.985));
+#ifdef USE_FOG
+gl_FragColor.rgb=suong(gl_FragColor.rgb,vFogW);
+#endif
+}` });
+const thacM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, nh: { value: nhieuTex }, uT }, vertexShader: '#include <fog_pars_vertex>\nvarying vec2 v;void main(){v=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
+uniform sampler2D nh;uniform float uT;varying vec2 v;void main(){float t=uT*.55;float a=texture2D(nh,vec2(v.x*1.3,v.y*.42+t)).r,b=texture2D(nh,vec2(v.x*3.7+.4,v.y*.9+t*1.5)).g,c=a*.6+b*.55;float e=smoothstep(0.,.16,v.x+(b-.5)*.12)*smoothstep(1.,.84,v.x+(b-.5)*.12);vec3 o=mix(vec3(.38,.66,.76),vec3(1.05,1.08,1.08),smoothstep(.42,.72,c));gl_FragColor=vec4(o,e*smoothstep(.2,.52,c+.22)*(.72+.28*v.y));
+#ifdef USE_FOG
+gl_FragColor.rgb=suong(gl_FragColor.rgb,vFogW);
+#endif
+}` });
+/* tấm mềm luôn quay về người nhìn: mây, hơi nước, khói */
+const mayM = o => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, nh: { value: nhieuTex }, uT, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, al: { value: o } }, vertexShader: `#include <fog_pars_vertex>
+attribute vec4 k;varying vec2 v;varying float s;uniform float uT;void main(){v=uv;s=k.w;vec4 mvPosition=viewMatrix*vec4(k.xyz+vec3(sin(uT*.05+k.w)*6.,0.,uT*0.),1.);mvPosition.xy+=position.xy;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`, fragmentShader: `#include <fog_pars_fragment>
+uniform sampler2D nh;uniform vec3 m,b;uniform float uT,al;varying vec2 v;varying float s;void main(){vec2 p=v-.5;float r=length(p)*2.,n=texture2D(nh,v*.5+vec2(s*.37+uT*.004,s*.71)).r*.7+texture2D(nh,v*1.7+s-uT*.006).r*.3,a=smoothstep(1.,.25,r+(.5-n)*1.5);vec3 o=mix(b*1.05,m*1.18,smoothstep(.25,.8,v.y+(n-.5)*.8));gl_FragColor=vec4(o,a*a*al);
+#ifdef USE_FOG
+gl_FragColor.rgb=mix(gl_FragColor.rgb,suong(gl_FragColor.rgb,vFogW),.6);
+#endif
+}` });
+function tamMay(L, al) { const g = new T.BufferGeometry(), P = [], U = [], K = [], I = []; L.forEach(([x, y, z, w, h], i) => { const s = rnd(40); for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { P.push((a - .5) * w, (b - .5) * h, 0); U.push(a, b); K.push(x, y, z, s); } const e = i * 4; I.push(e, e + 1, e + 2, e + 2, e + 1, e + 3); }); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('k', new T.Float32BufferAttribute(K, 4)); g.setIndex(I); const m = new T.Mesh(g, mayM(al)); m.frustumCulled = false; m.renderOrder = 5; scene.add(m); return m; }
+let bienMesh; const THAC = { x: 0, z: 0, y: HO };
+function dungNuoc() {
+  bienMesh = new T.Mesh(new T.CircleGeometry(6500, 64).rotateX(-Math.PI / 2), nuocM(0, 1)); bienMesh.renderOrder = 1; scene.add(bienMesh); const ho = new T.Mesh(new T.CircleGeometry(76, 40).rotateX(-Math.PI / 2), nuocM(HO, 0)); ho.position.set(22, HO, -18); ho.renderOrder = 1; scene.add(ho);
+  /* thác: bám mép vách rồi rơi tự do xuống hồ */
+  const [cx, cz] = DIEM.caoNguyen, dx = 22 - cx, dz = -18 - cz, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, L = []; let r = 60, y = cao(cx + ux * 60, cz + uz * 60) + .5, vy = 0; for (let i = 0; i < 90 && y > HO - .5; i++) { r += y > 50 ? 1.6 : .42; const g = cao(cx + ux * r, cz + uz * r) + .5; if (g < y - .6) { vy += .16; y = Math.max(g, y - vy); } else { y = Math.min(y, g + .2); vy *= .6; } L.push([cx + ux * r, y, cz + uz * r]); }
+  const P = [], U = [], I = [], w = 11; let s = 0; L.forEach((p, i) => { if (i) s += Math.hypot(p[0] - L[i - 1][0], p[1] - L[i - 1][1], p[2] - L[i - 1][2]); for (let e = 0; e <= 6; e++) { const f = e / 6 - .5, b = Math.cos(f * Math.PI) * 1.3; P.push(p[0] - uz * f * w * 1.5 + ux * b, p[1], p[2] + ux * f * w * 1.5 + uz * b); U.push(f + .5, s / 22); } if (i) for (let e = 0; e < 6; e++) { const a = (i - 1) * 7 + e; I.push(a, a + 1, a + 7, a + 7, a + 1, a + 8); } });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new T.Mesh(g, thacM); m.renderOrder = 2; scene.add(m); const c = L[L.length - 1]; THAC.x = c[0]; THAC.z = c[2];
+  tamMay(Array.from({ length: 9 }, () => [c[0] + rnd(-9, 9), HO + rnd(1, 7), c[2] + rnd(-9, 9), rnd(11, 20), rnd(8, 15)]), .34);
+  /* mây quấn núi và biển mây xa */
+  const n = [26, 44, 70][CD.muc], B = []; for (let i = 0; i < n; i++) { const a = rnd(TAU), d = rnd(95, 210); B.push([26 + Math.cos(a) * d, rnd(96, 150), -276 + Math.sin(a) * d, rnd(70, 150), rnd(24, 48)]); } for (let i = 0; i < n; i++) { const a = rnd(TAU), d = rnd(900, 2600); B.push([Math.cos(a) * d, rnd(60, 230), Math.sin(a) * d, rnd(260, 620), rnd(60, 150)]); } tamMay(B, .62);
+  /* đảo và núi ở xa */
+  const X = [[-1500, -1300, 420, 330], [-700, -1950, 560, 470], [600, -1900, 480, 380], [1650, -1100, 430, 300], [1900, 300, 330, 160], [-1900, 200, 380, 210], [1200, 1300, 260, 90], [-1150, 1250, 300, 120], [200, -2700, 800, 640], [2600, -2100, 700, 520], [-2700, -1500, 700, 480]]; const xm = new T.MeshLambertMaterial({ vertexColors: true, flatShading: false });
+  X.forEach(([x, z, r0, h], q) => { const g = new T.PlaneGeometry(r0 * 2, r0 * 2, 44, 44).rotateX(-Math.PI / 2), p = g.attributes.position, C = [], a = new T.Color(), xanh = new T.Color('#4c6d3a'), da = new T.Color('#6c6a68'), ty = new T.Color('#eef3ff'); for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getZ(i), d = Math.hypot(u, v) / r0, k = ss(1, 0, d + fbm(u * .006 + q, v * .006, 3) * .35), y = -20 + k ** 1.7 * h * (.5 + .9 * ridge(u * .0042 + q * 7, v * .0042, 5)); p.setY(i, y); a.copy(xanh).lerp(da, ss(h * .16, h * .42, y)).lerp(ty, h > 280 ? ss(h * .55, h * .72, y) : 0); C.push(a.r, a.g, a.b); } g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); const m = new T.Mesh(g, xm); m.position.set(x, 0, z); m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); });
+}

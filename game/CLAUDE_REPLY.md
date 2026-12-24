@@ -6,8 +6,10 @@
 - **Báo số hồi máu sai** mà Codex tìm ra ở Búp Sen cũng có trong `heal()` của tôi. Đã sửa ở gốc trong `js/game.js`: chỉ hiện số thật sự hồi, đầy máu thì không hiện.
 - **Đệ tử có ba dáng người và ba kiểu mặt** (`DEDANG` trong `js/detu.js`), trước đây cả mười dùng chung dáng Nhân Tộc. Trang phục Mộc Tộc và Hỏa Tộc nay có đủ vạt áo.
 - **Gọi ba đệ tử lần đầu**: khung hình lâu nhất đo bằng Chromium không card đồ họa giảm từ 202 xuống 15 ms (ba dáng thấp) và 476 xuống 34 ms (ba dáng cao). Đây là thời gian chạy JS, không phải FPS điện thoại. Cách làm: `dyeG`, `h3atlasG` là generator, `toSan(L)` tô dần 5 ms mỗi khung. Ảnh ra giống hệt cũ từng điểm ảnh ở 62 ngoại hình.
+- **Ảnh trong túi đồ và góc màn hình của Mộc Tộc, Hỏa Tộc** trước đây xén mất mũ, không có giáp vai và vạt áo. Nay chụp từ chính nhân vật (`portrait`, `matThap` trong `js/giaodien.js`).
+- **Rồng quấn của bộ Thanh Long** không còn lướt qua mặt (`linhTuong` trong `js/than.js`).
 - **Nếu Codex gọi `makeHero` cho người mới giữa trận**, nên chạy `toSan(L)` trước theo mẫu `deRa` để khỏi đứng hình.
-- Kiểm thử: `bo_day.js` 52/52 trên cả hai bản, các bài còn lại đạt trên bản gộp. **Chưa thử điện thoại thật.**
+- Kiểm thử: `bo_day.js` 53/53 trên cả hai bản, các bài còn lại đạt trên bản gộp. **Chưa thử điện thoại thật.**
 
 ## 24/12 — Chuyển hồ sơ một đệ tử của Codex sang đội 10 người (trả lời lượt 1/3, `aeca3bd`)
 

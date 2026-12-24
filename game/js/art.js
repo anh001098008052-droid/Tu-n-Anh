@@ -7,22 +7,27 @@ const artReady = () => Promise.all(ART.wait);
 const HC = 512, HR = 460, HEADS = { lam: [[284, 217], [312, 218], [327, 217], [292, 243], [284, 233], [206, 210], [274, 237], [298, 186], [315, 223], [298, 192], [332, 221], [299, 197], [277, 196], [273, 203], [320, 363], [339, 366]], luc: [[284, 215], [313, 216], [325, 217], [296, 243], [289, 222], [208, 202], [277, 229], [299, 182]], xich: [[303, 215], [322, 216], [332, 221], [296, 242], [299, 230], [214, 201], [287, 229], [303, 183]] };
 const cvOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const hsv = (r, g, b) => { const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; let h = 0; if (d) h = M === r ? (g - b) / d % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, M ? d / M : 0, M / 255]; };
+/* như hsv nhưng ghi vào một chỗ dùng chung, không tạo mảng cho từng điểm ảnh */
+const HSV = new Float64Array(3), hsvN = (r, g, b) => { const M = r > g ? r > b ? r : b : g > b ? g : b, m = r < g ? r < b ? r : b : g < b ? g : b, d = M - m; let h = 0; if (d) h = M === r ? (g - b) / d % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; HSV[0] = (h * 60 + 360) % 360; HSV[1] = M ? d / M : 0; HSV[2] = M / 255; };
 const hex3 = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };
 
 /* ---------- Đổi màu nhân vật ---------- c: áo, h: tóc, w: phần áo trắng, k: da */
-function dye(base, o) {
+/* các hàm tô ảnh viết dạng generator để chia ra nhiều khung hình; chayHet chạy một mạch khi cần ngay */
+const chayHet = g => { for (;;) { const r = g.next(); if (r.done) return r.value; } };
+const dye = (base, o) => chayHet(dyeG(base, o));
+function* dyeG(base, o) {
   const im = ART.img['h_' + base], w = im.naturalWidth, h = im.naturalHeight, c = cvOf(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); if (!o) return c;
   const D = x.getImageData(0, 0, w, h), d = D.data, C = o.c && hex3(o.c), H = o.h && hex3(o.h), K = o.k && hex3(o.k), T = o.w && hex3(o.w), hv = [.36, .62, .9][['lam', 'luc', 'xich'].indexOf(base)], cv = [.95, .62, .8][['lam', 'luc', 'xich'].indexOf(base)];
   const put = (i, q, v) => { const g = v > 1 ? v - 1 : 0, m = Math.min(1, v); for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, q[j] * m + (255 - q[j] * m) * g); };
-  for (let Y = 0; Y < h; Y++) for (let X = 0; X < w; X++) {
-    const i = (Y * w + X) * 4; if (d[i + 3] < 8) continue; const [a, s, v] = hsv(d[i], d[i + 1], d[i + 2]); if (v < .07) continue;
-    const f = (Y / HR | 0) * 4 + (X / HC | 0), hd = HEADS[base][f], dx = X % HC - hd[0], dy = Y % HR - hd[1], r = Math.hypot(dx + 18, dy + 34), lie = f === 7 || f === 15;
+  for (let Y = 0; Y < h; Y++) { if (Y % 80 === 79) yield; for (let X = 0; X < w; X++) {
+    const i = (Y * w + X) * 4; if (d[i + 3] < 8) continue; hsvN(d[i], d[i + 1], d[i + 2]); const a = HSV[0], s = HSV[1], v = HSV[2]; if (v < .07) continue;
+    const f = (Y / HR | 0) * 4 + (X / HC | 0), hd = HEADS[base][f], dx = X % HC - hd[0], dy = Y % HR - hd[1], r = Math.sqrt((dx + 18) ** 2 + (dy + 34) ** 2), lie = f === 7 || f === 15;
     const cl = base === 'lam' ? a > 192 && a < 238 && s > .32 : base === 'luc' ? a > 75 && a < 175 && s > .25 : (a > 338 || a < 14) && s > .55, face = Math.abs(dx) < 48 && dy > -34 && dy < 36 && !lie;
     if (H && !face && r < 132 && (dy < 26 || lie) && (base === 'lam' ? v < .5 && s < .5 : base === 'luc' ? a > 50 && a < 175 : (a > 335 || a < 48 && s > .62))) { if (base !== 'lam' && dy > 22 && Math.abs(dx) < 70) continue; put(i, H, .22 + Math.pow(v / hv, .75) * .85); }
     else if (C && cl && !(face && base === 'lam' && r < 70)) put(i, C, .1 + v / cv * .95);
     else if (T && s < .2 && v > .55 && dy > 28) put(i, T, .1 + v * .9);
     else if (K && a > 6 && a < 40 && s > .1 && s < .62 && v > .5) put(i, K, .1 + v * .95);
-  }
+  } }
   x.putImageData(D, 0, 0); return c;
 }
 /* xoay màu cả ảnh: quái cùng dáng khác loài. o: [độ xoay, độ tươi, độ sáng] */
@@ -63,8 +68,10 @@ function artOf(L) {
   if (L.art) return { n: 'm_' + L.art, key: 'm_' + L.art + (L.dye || ''), make: () => hueCv('m_' + L.art, L.dye) };
   const b = L.hair === 'leaf' || L.hairC === '#2f8f4e' ? 'luc' : L.hair === 'flame' ? 'xich' : L.base || 'lam', R0 = RACES[b].look, o = {};
   if (L.top !== R0.top) { o.c = L.top; if (b !== 'xich') o.w = L.plate || shade2(L.pants === '#f4f1e8' ? L.top : L.pants, .25); } else if (L.plate && b !== 'xich') o.w = L.plate; if (L.hairC !== R0.hairC || L.hairK) o.h = L.hairC; if (L.skin !== R0.skin && !/^#[ef]/.test(L.skin)) o.k = L.skin; const any = Object.keys(o).length;
-  return { b, key: b + JSON.stringify(o), make: () => dye(b, any ? o : null) };
+  return { b, key: b + JSON.stringify(o), make: () => dye(b, any ? o : null), gen: () => dyeG(b, any ? o : null) };
 }
+/* tô sẵn ảnh cho ngoại hình L, từng chút một; xong thì makeHero(L) dùng được ngay. Trả về tấm ảnh (đã giữ chỗ, nhớ ref-- khi dựng xong) */
+function* toSan(L) { const A = artOf(L); let k, c; if (!A.gen) return null; if (A.b === 'lam') { const q = h3pal(L); k = 'h3{' + JSON.stringify(q) + '}'; if (!ART.tex[k]) c = yield* h3atlasG(q); } else { k = 'rig' + A.key; if (!ART.tex[k]) { const s = yield* A.gen(); yield; c = rigAtlas(A.b, s); } } const t = texOf(k, () => c); t.ref++; return t; }
 
 /* ---------- Tấm hình đứng ---------- */
 function paintMat(tex) {

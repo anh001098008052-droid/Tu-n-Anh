@@ -114,9 +114,12 @@ const TPW = {};
 }
 /* ngoại hình khi mặc trang phục k, đúng tộc của người mặc */
 const skinLook = (race, k) => { const L = { ...RACES[race].look, ...SKINS[k].look, base: race, hat: k, ctp: 's:' + k, th: { ao: k, quan: k, gang: k, giay: k }, vay: k }; if (SKINS[k].look.hair && /leaf|flame/.test(SKINS[k].look.hair)) L.hair = 'band'; if (race !== 'lam') L.hairC = RACES[race].look.hairC; else if (L.hairC === SKINS[k].look.hairC) L.hairC = RACES.lam.look.hairC; if (!TPA[k]) { delete L.ctp; L.cape = null; } return L; };
+/* dáng thấp của Mộc Tộc, Hỏa Tộc: vạt áo hẹp và ngắn hơn, vẽ lại tay gần phía trước để vạt áo không che bàn tay */
+const tpN = {}, tpNho = k => tpN[k] || (tpN[k] = Object.fromEntries(Object.entries(TPW[k]).map(([n, C]) => [n, { ...C, w: [C.w[0] * 1.06, C.w[1] * .98], y: C.y - 2, n: Math.min(C.n || 1, .86) }])));
+const tpTay = O => { const g0 = O.mesh.geometry, V = ['aN', 'aNh', 'aNp'].map(k => RIG.R[k]).filter(Boolean), ix = []; for (let i = 0; i < RIG.ix.length; i += 3) if (V.some(([a, b]) => RIG.ix[i] >= a && RIG.ix[i] < b)) ix.push(RIG.ix[i], RIG.ix[i + 1], RIG.ix[i + 2]); const g = new T3.BufferGeometry(); for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]); g.setIndex(ix); const m = new T3.Mesh(g, O.mat); m.frustumCulled = false; m.renderOrder = 1.003; O.body.add(m); return m; };
 /* gắn vạt áo cho người mặc trang phục */
 const makeHeroTP = makeHero; makeHero = function (L, rim) {
-  const O = makeHeroTP(L, rim), A = TPW[L?.vay]; if (!A || !O.v3) return O; const g = vayGan(O, A, 'tp' + L.vay), pose = O.pose, dis = O.dispose; O.pose = function (s, dt) { pose.call(O, s, dt); g.step(Math.min(.05, dt || 0)); }; O.dispose = function () { g.dispose(); dis.call(O); }; return O;
+  const O = makeHeroTP(L, rim), A = TPW[L?.vay]; if (!A || !O.rig) return O; const g = vayGan(O, O.v3 ? A : tpNho(L.vay), 'tp' + L.vay), tr = O.v3 ? null : tpTay(O), pose = O.pose, dis = O.dispose; O.pose = function (s, dt) { pose.call(O, s, dt); g.step(Math.min(.05, dt || 0)); }; O.dispose = function () { g.dispose(); tr?.geometry.dispose(); dis.call(O); }; return O;
 };
 /* bản thử: mở sẵn mọi trang phục để xem */
 { const b0 = UI.b_ao; UI.b_ao = function () { const c = Object.keys(SKINS).filter(k => !P.skins.includes(k)).length; return (isTrial(P) && c ? `<p class="dth">Còn ${c} bộ chưa có, mua ở Tạp hóa bằng hồng ngọc. <button class="bt s" data-aohet>Nhận hết (chỉ bản thử)</button></p>` : c ? `<p class="dth">Còn ${c} bộ chưa có, mua ở Tạp hóa bằng hồng ngọc.</p>` : '') + b0.call(this); }; $('win').addEventListener('click', e => { if (!e.target.closest('[data-aohet]') || !isTrial(P)) return; P.skins = Object.keys(SKINS); sfx('coin'); save(); UI.refresh(); }); }

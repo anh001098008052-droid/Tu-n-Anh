@@ -21,12 +21,13 @@ let h3sc = null; function h3src() {
   return h3sc = c;
 }
 /* đổi màu theo chất liệu: khăn và đai, áo trong, vải sẫm, tóc, da. Viền mực, vàng kim, đá và kính giữ nguyên */
-function h3atlas(q) {
+const h3atlas = q => chayHet(h3atlasG(q));
+function* h3atlasG(q) {
   const c = cvOf(H3M.W, H3M.H), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(h3src(), 0, 0); if (!Object.keys(q).length) return c; const C = {}; for (const k in q) C[k] = [1, 3, 5].map(i => parseInt(q[k].slice(i, i + 2), 16));
   const put = (d, i, a, k) => { for (let e = 0; e < 3; e++) d[i + e] = k <= 1 ? a[e] * k : a[e] + (255 - a[e]) * Math.min(1, (k - 1) * .75); };
   for (const n in H3M.p) { const [, , , , X, Y, W1, H1] = H3M.p[n], hd = /^h[012]$/.test(n), cl = /^(to|scb|sa|st0|st1)$/.test(n), pn = /^(to|tl|tr|lN|lF|pe)$/.test(n), g = x.getImageData(X, Y, W1, H1), d = g.data; for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const r = d[i], v = d[i + 1], b = d[i + 2], mx = Math.max(r, v, b), mn = Math.min(r, v, b), l = r * .3 + v * .59 + b * .11;
     if (C.c && cl && b > 70 && b - r > 45 && b > r * 1.5) put(d, i, C.c, l / 78); else if (C.w && n === 'to' && mn > 105 && mx - mn < 48) put(d, i, C.w, l / 222); else if (C.p && pn && mx < 118 && mx > 36 && b > r + 5) put(d, i, C.p, l / 62); else if (C.h && hd && mx < 135 && mx > 22 && mx - mn < 56 && b >= r - 3) put(d, i, C.h, .18 + l / 58); else if (C.k && r > 140 && r > v && v > b && r - b > 36 && v - b < 62) put(d, i, C.k, l / 208); }
-    x.putImageData(g, X, Y); } return c;
+    x.putImageData(g, X, Y); yield; } return c;
 }
 const H3R = (() => {
   const V = [], ix = [], R = {}, sm = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); }, Z = [0, 0], nz = (A, B) => { const x = B[0] - A[0], y = A[1] - B[1], l = Math.hypot(x, y); return [x / l, y / l]; };

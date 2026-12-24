@@ -122,7 +122,7 @@ const capeTex = b => texOf('ac' + b, () => {
 const gUnit = new T3.PlaneGeometry(1, 1);
 function heroGear(O, L, b) {
   const PX = HERO_H / HR, list = [], tex = [], mk = (k, t, c) => { const tx = haTex(k, t, c), H = HA[k], [a, q, r, s] = H.box, m = new T3.Mesh(gUnit, paintMat(tx)), g = new T3.Group(); tx.ref++; tex.push(tx); for (const u of ['uFlash', 'uTint', 'a']) m.material.uniforms[u] = O.mat.u[u]; m.frustumCulled = false; m.renderOrder = H.z; const hd = H.b === 1 ? O.hd || .87 : O.hd ? H.b === 'v' ? .6 : .72 : 1; m.scale.set((r - a) * hd * PX, (s - q) * hd * PX, 1); if (H.b === 1) m.position.set(((a + r) / 2 - 291) * hd * PX, (238 - (q + s) / 2) * hd * PX, 0); else m.position.set((a + r) / 2 * hd * PX, -(q + s) / 2 * hd * PX, 0); g.add(m); O.body.add(g); list.push([g, H, m]); return g; };
-  if (L.hat) mk('h_' + L.hat); else if (b === 'lam' && !L.mu && !O.hd) mk('kinh'); if (b === 'luc') mk('sung'); if (b === 'xich') { mk('than1'); mk('than2'); }
+  if (L.hat) mk('h_' + L.hat); else if (b === 'lam' && !L.mu && !O.hd) mk('kinh'); const kin = /^(dabi|phihanh|dahanh|noel|nonla|lan|soituyet|da|sen|than|bang|sam)$/.test(L.hat); /* mũ kín thì giấu chồi, sừng */ if (b === 'luc' && !kin) mk('sung'); if (b === 'xich' && !kin) { mk('than1'); mk('than2'); }
   if (L.mu) mk(O.v3 ? 'mu3' : 'mu', L.mu[0] > 5 ? 6 : L.mu[0] > 2 ? 3 : 0, TIER_C[L.mu[0]]); if (L.va) mk({ lam: O.v3 ? 'vai3' : 'vaiL', luc: 'vaiM', xich: 'vaiH' }[b], L.va[0], TIER_C[L.va[0]]); if (L.kh) mk('khien', L.kh[0], TIER_C[L.kh[0]]);
   let feet = null; if (L.gi && L.gi[0] > 4) { feet = [mk('canhc', 0, TIER_C[L.gi[0]]), mk('canhc', 0, TIER_C[L.gi[0]])]; feet[1].f = 1; }
   /* áo choàng */

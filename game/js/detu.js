@@ -28,7 +28,9 @@ Object.assign(TPC, {
   mu('sam', [130, -30, 480, 260], x => { for (const [X, s] of [[236, -1], [384, 1]]) { x.save(); x.translate(X, 120); x.scale(s, 1); P(x, 'M-10 20L6 -44L34 -36L28 -84L78 -140L58 -66L86 -58L22 34Z', '#ffe45a', '#ffffff', { g: [0, -130, 60, 30], s: 7, t: 0, w: 3.8 }); x.restore(); } vanh(x, '#3a2a6a', '#ffe45a'); for (const X of [222, 404]) { P(x, `M${X - 24} 186A24 28 0 1 1 ${X + 24} 186A24 28 0 1 1 ${X - 24} 186Z`, '#8a4ae0', '#ffe45a', { g: [X - 20, 160, X + 20, 210], s: 6, t: 3, w: 3.4 }); } P(x, 'M302 136L330 134L318 154L332 154L300 184L306 162L292 162Z', '#ffe45a', '#ffffff', { g: [296, 136, 330, 180], s: 3, t: 0, w: 2.8 }); });
   mu('da', [150, 10, 460, 270], x => { P(x, 'M196 210L186 130L216 72L276 44L340 40L400 74L424 130L414 176L392 188L372 158L330 166L282 168L262 214L250 244L212 236Z', '#8a7a68', '#d8c8b0', { g: [200, 50, 410, 230], s: 16, t: 0, w: 4.4 }); for (const [d, c] of [['M216 72L276 44L290 96L236 118Z', '#a89a86'], ['M340 40L400 74L388 116L330 100Z', '#9a8a76'], ['M186 130L236 118L250 164L200 190Z', '#786a5a'], ['M424 130L388 116L372 152L414 172Z', '#86786a']]) P(x, d, c, '#e8dcc8', { g: [200, 50, 410, 180], s: 7, t: 0, w: 2.8 }); x.save(); x.shadowColor = '#ff9a3a'; x.shadowBlur = 14; tpNet(x, 'M290 96L302 122L294 146M330 100L322 124L332 150M250 164L268 150L282 168', '#ffb45a', 4.5); x.restore(); G(x, 312, 76, 13, 18, '#ffb45a'); });
 }
-const deLook = k => { const e = DE[k], q = 'd_' + k, L = { ...RACES.lam.look, ...e.L, base: 'lam', th: { ao: q, quan: q, gang: q, giay: q }, scarf: null, cape: null }, tp = { soi: 'soituyet', bi: 'dabi', vo: 'nonla', sao: 'sao', lan: 'lan' }[k]; if (tp) { L.ctp = 's:' + tp; L.vay = k === 'soi' || k === 'vo' ? undefined : tp; } if (L.vk) L.vk = typeof lookVk === 'function' ? [6, 7] : undefined; return L; };
+/* ba dáng người: Mộc Tộc, Hỏa Tộc (thấp, mặt trẻ) và Nhân Tộc (cao). Màu áo dáng thấp nhuộm theo top */
+const DEDANG = { bup: ['luc', '#e87ab0'], than: ['xich', '#c8401e'], sam: ['xich', '#6a3ac0'], bang: ['luc', '#5aa8e0'], bi: ['luc', '#5a3a80'], lan: ['xich', '#e0a020'], soi: ['xich', '#3f8fc0'] };
+const deLook = k => { const e = DE[k], q = 'd_' + k, [da, ao] = DEDANG[k] || ['lam'], R = RACES[da].look, L = { ...R, ...e.L, hair: R.hair, hairC: e.L.hairC || (da === 'lam' ? R.hairC : { soi: '#c8d4e4', lan: '#e8402c', bi: '#e8862a' }[k] || R.hairC), top: ao || R.top, base: da, th: { ao: q, quan: q, gang: q, giay: q }, scarf: null, cape: null }, tp = { soi: 'soituyet', bi: 'dabi', vo: 'nonla', sao: 'sao', lan: 'lan' }[k]; if (tp) L.ctp = 's:' + tp; L.vay = { bup: 'tho', soi: 'soituyet', than: 'lan', bang: 'thep', sam: 'sao', bi: 'dabi', sao: 'sao', lan: 'lan' }[k]; if (L.vk) L.vk = typeof lookVk === 'function' ? [6, 7] : undefined; return L; };
 /* bốn bậc tu luyện, theo mốc sức mạnh và quà bậc của Codex (nhánh codex/forge-pilot-01, 5 đường đệ tử), mở rộng cho cả 10 người.
    Mỗi dòng: [tên bậc 2, % sát thương], [tên bậc 3, % KI hồi mỗi tuyệt chiêu, 0 thì +10% sát thương], [tên bậc 4, % HP hồi mỗi tuyệt chiêu, 0 thì +20% sát thương] */
 const DEMOC = [0, 5000, 15000, 40000], DEQUA = {
@@ -61,9 +63,13 @@ function deChuyen(s) {
 { const r0 = rebirth; rebirth = function (race) { r0(race); for (const q of P.des || []) q.sm = 0; }; }
 
 /* ---------- Ra trận ---------- */
-const DEQ = []; let deT = 0, deEp = -1, deHo = 0;
-function deTan() { for (const q of DEQ) q.m.dispose(); DEQ.length = 0; deEp = -1; }
-function deGoi() { deTan(); deEp = epoch; if (!P?.deo?.length || !P1?.m) return; P.deo.forEach((k, i) => { const r = deCo(k); if (!r) return; const e = DE[k], q = { k, r, e, i, x: P1.x - 40 - i * 30, y: P1.y, vx: 0, vy: 0, dir: 1, atk: 1, combo: 0, cd: rnd(.4, 1), sk: rnd(1, e.cd), t: rnd(9), scale: e.to, m: makeHero(deLook(k)), dead: 0, hp: deSt(r).hp }; q.m.root.scale.setScalar(e.to); scene.add(q.m.root); DEQ.push(q); }); }
+const DEQ = [], DECHO = []; let deEp = -1, deHo = 0;
+function deTan() { for (const q of DEQ) q.m.dispose(); DEQ.length = DECHO.length = 0; deEp = -1; }
+/* gọi người: ảnh đã tô thì ra ngay, chưa thì xếp hàng ở DECHO, mỗi khung hình tô tối đa DEMS mili giây rồi mới hiện, game không dừng lại chờ */
+const DEMS = 5;
+function deGoi() { deTan(); deEp = epoch; if (!P?.deo?.length || !P1?.m) return; P.deo.forEach((k, i) => { if (deCo(k)) DECHO.push({ k, i, g: toSan(deLook(k))}); }); deRa(DEMS, 1); }
+function deRa(ms, dau) { const het = performance.now() + ms; while (DECHO.length) { const c = DECHO[0]; let r; do r = c.g.next(); while (!r.done && performance.now() < het); if (!r.done) return; DECHO.shift(); const q = deSinh(c.k, c.i); if (r.value) r.value.ref--; if (q && !dau) { E.ring(q.x, q.y + 30, q.e.c, 60, .4); E.levelUp(q, q.e.c); } if (performance.now() >= het) return; } }
+function deSinh(k, i) { const r = deCo(k); if (!r) return null; const e = DE[k], q = { k, r, e, i, x: clamp(P1.x - 40 - i * 30, 40, W.map.w - 40), y: P1.y, vx: 0, vy: 0, dir: 1, atk: 1, combo: 0, cd: rnd(.4, 1), sk: rnd(1, e.cd), t: rnd(9), scale: e.to, m: makeHero(deLook(k)), dead: 0, hp: deSt(r).hp }; q.m.root.scale.setScalar(e.to); scene.add(q.m.root); DEQ.push(q); return q; }
 const deSong = k => DEQ.find(q => q.k === k && !q.dead), deDanh = (q, f, n, o = {}) => { if (!alive(f)) return; f.hitBy = 'pet'; hitFoe(f, deSt(q.r).dmg * n, { pet: 1, c: q.e.c, kb: 30, ...o }); }, deGan = (x, y, r) => foes.filter(f => !f.dead && Math.hypot(f.x - x, f.y + f.h / 2 - y) < r + f.r);
 /* tuyệt chiêu: q người ra chiêu, t mục tiêu. Trả về false nếu chưa cần dùng */
 const DEC = {
@@ -91,7 +97,7 @@ function upDe(q, dt) {
   }
   q.m.dir = q.dir; q.m.pose({ state: q.y > g + 14 ? 'fly' : Math.abs(q.vx) > 40 ? 'run' : 'idle', t: q.t, atk: q.atk, combo: q.combo, sp: q.vx, vk: q.e.L.vk }, dt); q.m.root.position.set(q.x * S, q.y * S, -.6 - q.i * .05);
 }
-{ const u0 = update; update = function (dt) { u0(dt); if (!P || !P1?.m || mode !== 'play') { if (DEQ.length) deTan(); return; } if (UI.modal === 'cine') { if (DEQ.length) { deTan(); deEp = -1; } return; } if (deEp !== epoch || DEQ.length !== (P.deo?.length || 0) || DEQ.some((q, i) => q.k !== P.deo[i] || !q.m.root.parent)) deGoi(); deHo = Math.max(0, deHo - dt); for (const q of DEQ) upDe(q, dt); }; }
+{ const u0 = update; update = function (dt) { u0(dt); if (!P || !P1?.m || mode !== 'play') { if (DEQ.length || DECHO.length) deTan(); return; } if (UI.modal === 'cine') { if (DEQ.length || DECHO.length) { deTan(); deEp = -1; } return; } if (deEp !== epoch || DEQ.length + DECHO.length !== (P.deo?.length || 0) || DEQ.some(q => q.k !== P.deo[q.i] || !q.m.root.parent)) deGoi(); else if (DECHO.length) deRa(DEMS); deHo = Math.max(0, deHo - dt); for (const q of DEQ) upDe(q, dt); }; }
 /* kinh nghiệm: mỗi đệ tử đi cùng nhận 35% phần của người chơi */
 { const g0 = gainExp; gainExp = function (n) { const got = g0(n), e = Math.round((+got || 0) * .35); if (e > 0) for (const q of DEQ) { const a = realm(q.r.sm), b = deBac(q.r); q.r.sm += e; const m = deBac(q.r); if (m > b) toast(`${q.e.n} lên bậc ${m}: ${deQua(q.k, m - 2)[0]}`, 'good'); if (realm(q.r.sm) > a) { E.levelUp(q, q.e.c); toast(`${q.e.n} lên cảnh giới ${REALMS[realm(q.r.sm)][1]}`); } } return got; }; }
 /* Lân Nhi cổ vũ, Đá Tảng đỡ đòn, Bí Đỏ nhặt vàng */

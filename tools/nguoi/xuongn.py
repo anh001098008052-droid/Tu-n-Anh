@@ -1,5 +1,5 @@
 """XƯƠNG NGƯỜI: tên khớp dùng trong game, vị trí, khung nghỉ, và phép đổi trọng số từ khuôn MakeHuman"""
-import numpy as np
+import numpy as np, sys, os; sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rong"))
 NG = ['cai', 'tro', 'giua', 'apUt', 'ut']
 def khung(y, x):
     """ma trận cột (x, y, z): y là trục chính, x gần trục cho trước"""

@@ -771,8 +771,9 @@ function saveForgeChoice(data,limits){
  if(t.hp<before&&!P1.dead){
  const ki=(id==='bang'?4:0)+(lv>=3?g[4]:0)
  if(ki)P1.ki=Math.min(ST.ki,P1.ki+ST.ki*ki/100)
- if(lv>=4&&g[5])heal(ST.hp*g[5]/100)
- if(id==='bup')heal(ST.hp*.03)
+ const healRate=(lv>=4?g[5]:0)+(id==='bup'?3:0)
+ const restored=Math.min(ST.hp-P1.hp,ST.hp*healRate/100)
+ if(restored>0&&!foes.some(f=>f.forge&&!f.dead&&f.open<=0))heal(restored)
  if(id==='sam'){
  const f=foes.find(x=>x!==t&&alive(x)&&(!x.forge||x.open>0)&&Math.hypot(x.x-t.x,x.y-t.y)<135)
  if(f)strike(f,base*.7,{pet:1,c:a[3]})

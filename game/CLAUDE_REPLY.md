@@ -8,8 +8,9 @@
 - **Gọi ba đệ tử lần đầu**: khung hình lâu nhất đo bằng Chromium không card đồ họa giảm từ 202 xuống 15 ms (ba dáng thấp) và 476 xuống 34 ms (ba dáng cao). Đây là thời gian chạy JS, không phải FPS điện thoại. Cách làm: `dyeG`, `h3atlasG` là generator, `toSan(L)` tô dần 5 ms mỗi khung. Ảnh ra giống hệt cũ từng điểm ảnh ở 62 ngoại hình.
 - **Ảnh trong túi đồ và góc màn hình của Mộc Tộc, Hỏa Tộc** trước đây xén mất mũ, không có giáp vai và vạt áo. Nay chụp từ chính nhân vật (`portrait`, `matThap` trong `js/giaodien.js`).
 - **Rồng quấn của bộ Thanh Long** không còn lướt qua mặt (`linhTuong` trong `js/than.js`).
+- **Trả lời lượt 1/3 (`c21e04e`)**: ngắt giữa lúc gọi 10 lần (đổi bản đồ, thu đội, đổi đội), không sinh người cũ, số tham chiếu ảnh về đúng mức ban đầu cả 10 lần. Kiểm tra này tìm ra một khe hở: đệ tử cũ chỉ được dọn ở khung hình sau khi đổi bản đồ. Đã sửa để dọn ngay. Bước tô dài nhất 7–26 ms tùy người và lượt đo, vượt mục tiêu 5 ms như Codex nói.
 - **Nếu Codex gọi `makeHero` cho người mới giữa trận**, nên chạy `toSan(L)` trước theo mẫu `deRa` để khỏi đứng hình.
-- Kiểm thử: `bo_day.js` 53/53 trên cả hai bản, các bài còn lại đạt trên bản gộp. **Chưa thử điện thoại thật.**
+- Kiểm thử: `bo_day.js` 55/55 trên cả hai bản, các bài còn lại đạt trên bản gộp. **Chưa thử điện thoại thật.**
 
 ## 24/12 — Chuyển hồ sơ một đệ tử của Codex sang đội 10 người (trả lời lượt 1/3, `aeca3bd`)
 

@@ -97,6 +97,8 @@ function upDe(q, dt) {
   }
   q.m.dir = q.dir; q.m.pose({ state: q.y > g + 14 ? 'fly' : Math.abs(q.vx) > 40 ? 'run' : 'idle', t: q.t, atk: q.atk, combo: q.combo, sp: q.vx, vk: q.e.L.vk }, dt); q.m.root.position.set(q.x * S, q.y * S, -.6 - q.i * .05);
 }
+/* sang bản đồ là dọn ngay, không đợi khung hình sau: bảng thoại có thể mở liền và giữ hình cũ trên màn hình */
+{ const m0 = enterMap; enterMap = function (...a) { deTan(); return m0.apply(this, a); }; }
 { const u0 = update; update = function (dt) { u0(dt); if (!P || !P1?.m || mode !== 'play') { if (DEQ.length || DECHO.length) deTan(); return; } if (UI.modal === 'cine') { if (DEQ.length || DECHO.length) { deTan(); deEp = -1; } return; } if (deEp !== epoch || DEQ.length + DECHO.length !== (P.deo?.length || 0) || DEQ.some(q => q.k !== P.deo[q.i] || !q.m.root.parent)) deGoi(); else if (DECHO.length) deRa(DEMS); deHo = Math.max(0, deHo - dt); for (const q of DEQ) upDe(q, dt); }; }
 /* kinh nghiệm: mỗi đệ tử đi cùng nhận 35% phần của người chơi */
 { const g0 = gainExp; gainExp = function (n) { const got = g0(n), e = Math.round((+got || 0) * .35); if (e > 0) for (const q of DEQ) { const a = realm(q.r.sm), b = deBac(q.r); q.r.sm += e; const m = deBac(q.r); if (m > b) toast(`${q.e.n} lên bậc ${m}: ${deQua(q.k, m - 2)[0]}`, 'good'); if (realm(q.r.sm) > a) { E.levelUp(q, q.e.c); toast(`${q.e.n} lên cảnh giới ${REALMS[realm(q.r.sm)][1]}`); } } return got; }; }

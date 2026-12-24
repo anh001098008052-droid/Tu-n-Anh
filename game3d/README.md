@@ -2,7 +2,7 @@
 
 Trang riêng, không dùng chung dữ liệu lưu với `game/`. Mở `game3d/index.html` là chơi được, không cần bước dựng.
 
-Toàn bộ hình khối, chất liệu, âm thanh đều sinh bằng mã, không dùng tài nguyên lấy từ game khác. Thư viện: Three.js 0.170 (MIT). Chữ: Grenze, Be Vietnam Pro (OFL, xem `css/OFL.txt`).
+Hình khối, chất liệu, âm thanh sinh bằng mã hoặc bằng công cụ trong `tools/`, không dùng tài nguyên lấy từ game khác. Cơ thể gốc của nhân vật: MakeHuman, CC0 1.0 (Data Collection AB, Joel Palmius, Jonas Hauquier), xem `tools/nguoi/DOC.md`. Thư viện: Three.js 0.170 (MIT). Chữ: Grenze, Be Vietnam Pro (OFL, xem `css/OFL.txt`).
 
 | Tệp | Việc |
 | --- | --- |
@@ -11,7 +11,8 @@ Toàn bộ hình khối, chất liệu, âm thanh đều sinh bằng mã, không
 | `js/nuoc.js` | trời, biển, hồ, thác, mây, đảo xa |
 | `js/cay.js` | cây, đá, cỏ |
 | `js/nha.js` | hải đăng, cổng làng, tháp, đài, va chạm |
-| `js/nguoi.js` | nhân vật, vải áo choàng, tư thế |
+| `js/nguoi.js` | vải áo choàng, tư thế |
+| `js/nhan.js` | nhân vật chính: nạp mô hình, chất liệu, xương mềm, biểu cảm, ngón tay, chân bám dốc |
 | `js/rong.js` | Thanh Long, cách bay |
 | `js/hieu.js` | hạt, vệt kiếm, âm thanh |
 | `js/dich.js` | danh sách kẻ địch, trí khôn u linh và Cự Thạch, đạn |

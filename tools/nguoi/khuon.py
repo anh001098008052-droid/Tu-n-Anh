@@ -14,6 +14,8 @@ class Khuon:
         V = s.V0.copy(); t = s.t
         for k, w in L.items():
             if not w: continue
+            if k == 'nan': # nắn khuôn mặt theo mốc đo (nan_mat.py); tệp số liệu để ngoài kho mã
+                f = os.environ.get('NAN', os.path.join(os.environ.get('NHO', '/tmp'), 'nan.npz')); V = V + np.load(f)['d'] * w if os.path.exists(f) else V; continue
             o, n, q = s.tm['targets'][k]; c = slice(o, o + n); i = np.cumsum(t['idx'][c].astype(np.int64)) & 65535
             for j, e in enumerate('xyz'): V[i, j] += np.cumsum(t[e + 'lo'][c].astype(np.uint16) | t[e + 'hi'][c].astype(np.uint16) << 8, dtype=np.uint16).astype(np.int16) * q * w
         return V

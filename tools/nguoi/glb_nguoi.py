@@ -22,7 +22,6 @@ def anh(i, w=None, cl=88, lat=False):
 W_ = Vat(T); XV = W_.xuong(); toc = Toc(T); THE = toc.dung(); XM = {}; CH = {}; dinh = {}
 for t in VAT:
     for c in range(1 if t == 'khoT' else 2): k = f'{t}{c}'; CH[k] = [XV[f'{k}{h}'][0] for h in range(4)]
-toc.chuoi['bangT'] = np.array([[.035, 1.778, .108], [.052, 1.690, .160]]); toc.chuoi['bangP'] = np.array([[-.025, 1.778, .108], [-.042, 1.690, .160]])
 for k, p in toc.chuoi.items(): CH[k] = list(p)
 an = -.60; nb = lambda y, l: W_.diem(np.array([an]), np.array([y]), l)[0]; CH['ngoc'] = [nb(1.045, .024), nb(.955, .026), nb(.80, .030)]
 for k, p in CH.items():
@@ -58,7 +57,7 @@ def gop_uv(f, fu, uv):
 def pn(v, f): g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); N = np.zeros_like(v); [np.add.at(N, f[:, i], g) for i in range(3)]; return N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-12)
 def goi4(W): i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w = w / w.sum(1, keepdims=True); q = np.floor(w * 255 + .5).astype(int); q[:, 0] += 255 - q.sum(1); i[q == 0] = 0; return i.astype('u1'), q.astype('u1')
 # ---- biểu cảm ----
-E = 'expression/units/asian/'; BC = dict(nhamT={'eye-left-closure': 1}, nhamP={'eye-right-closure': 1}, mo={'mouth-open': 1}, cuoi={'mouth-corner-puller': 1, 'eye-left-slit': .25, 'eye-right-slit': .25}, cau={'eyebrows-left-down': 1, 'eyebrows-right-down': 1, 'eye-left-slit': .3, 'eye-right-slit': .3}, nhuong={'eyebrows-left-up': 1, 'eyebrows-right-up': 1, 'eye-left-opened-up': .6, 'eye-right-opened-up': .6}, lo={'eyebrows-left-inner-up': 1, 'eyebrows-right-inner-up': 1, 'mouth-depression': .5}, gan={'mouth-retraction': .6, 'nose-left-elevation': .6, 'nose-right-elevation': .6, 'mouth-part-later': .7})
+E = 'expression/units/asian/'; BC = dict(nhamT={'eye-left-closure': 1}, nhamP={'eye-right-closure': 1}, mo={'mouth-open': 1}, cuoi={'mouth-corner-puller': 1, 'eye-left-slit': .10, 'eye-right-slit': .10}, cau={'eyebrows-left-down': 1, 'eyebrows-right-down': 1, 'eye-left-slit': .3, 'eye-right-slit': .3}, nhuong={'eyebrows-left-up': 1, 'eyebrows-right-up': 1, 'eye-left-opened-up': .6, 'eye-right-opened-up': .6}, lo={'eyebrows-left-inner-up': 1, 'eyebrows-right-inner-up': 1, 'mouth-depression': .5}, gan={'mouth-retraction': .6, 'nose-left-elevation': .6, 'nose-right-elevation': .6, 'mouth-part-later': .7})
 VB = {k: T.k.dang(T.L | {E + a: w for a, w in L.items()}) for k, L in BC.items()}
 KH = []  # (vật liệu, v, n, uv, f, W, màu, biến dạng)
 # da: đầu cổ và hai bàn tay
@@ -72,7 +71,7 @@ def phu(l, i, o, w, vl, W, bd=False):
     a, b = tach(a), tach(b); n = pn(v, a); j, uv, g = gop_uv(a, b, p.uv); uv = np.stack([(o[0] + uv[:, 0] * w) / RA, (o[1] + (1 - uv[:, 1]) * w) / CA], 1) if o else uv * [1, -1] + [0, 1]
     if l in ('eyebrows', 'eyelashes'): n = np.broadcast_to([0, .25, .97], v.shape)
     KH.append((vl, v[j], n[j], uv, g, W(v[j]), None, {k: (T.qd(p.dat(V)) - v)[j] for k, V in VB.items()} if bd else None)); print(l, len(j), len(g))
-phu('eyes', 'brown', None, 0, 'mat', lambda v: mot(len(v), matT=1) * (v[:, :1] > 0) + mot(len(v), matP=1) * (v[:, :1] <= 0)); dw = lambda v: mot(len(v), dau=1); phu('eyebrows', MAY, (0, 1024), 512, 'toc', dw, True); phu('eyelashes', 'eyelashes01', (512, 1024), 512, 'toc', dw, True); phu('hair', 'ponytail01', (0, 0), 1024, 'toc', dw)
+phu('eyes', 'brown', None, 0, 'mat', lambda v: mot(len(v), matT=1) * (v[:, :1] > 0) + mot(len(v), matP=1) * (v[:, :1] <= 0)); dw = lambda v: mot(len(v), dau=1); 'duoi' in toc.chuoi and phu('eyebrows', MAY, (0, 1024), 512, 'toc', dw, True); phu('eyelashes', 'eyelashes01', (512, 1024), 512, 'toc', dw, True); dai = 'duoi' in toc.chuoi; dai and phu('hair', 'ponytail01', (0, 0), 1024, 'toc', dw)
 for v, n, uv, f, x, u in THE: KH.append(('toc', v, n, uv, tach(f), dw(v) if x == 'dau' else theo(v, x), None, None))
 # trang phục
 Z = np.load(uvf)
@@ -104,7 +103,7 @@ v, f, m = tron([(.004, .100), (.0085, .092), (.008, .075), (.0095, .04), (.0115,
 for (v, f, m), x in vat:
     n = pn(v, f); k = np.round(v * 1e5).astype(np.int64); _, iv = np.unique(k, axis=0, return_inverse=True); N = np.zeros((iv.max() + 1, 3)); np.add.at(N, iv.ravel(), n); n = N[iv.ravel()]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; KH.append(('ngoc', v, n, v[:, :2] * 0, f, mot(len(v), hong=.72, nguc=.28) if x == 'hong' else theo(v, x), m, None))
 # ---- ảnh ----
-import mat; sk = mat.anh(T); a = np.array(sk).astype('f4') / 255; l = a @ [.3, .6, .1]; h = (l - mo(l, 7)) * 9; h = mo(h, .7); N = np.stack([-np.gradient(h, axis=1), -np.gradient(h, axis=0), np.ones_like(h)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); dt = np.clip(l - mo(l, 40), -.25, .25); O = np.stack([np.ones_like(l), np.clip(.50 - dt * .8, .32, .72), np.zeros_like(l)], -1); im = lambda q: Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype('u1'))
+import mat; sk = mat.anh(T, ngan='duoi' not in toc.chuoi); a = np.array(sk).astype('f4') / 255; l = a @ [.3, .6, .1]; h = (l - mo(l, 7)) * 9; h = mo(h, .7); N = np.stack([-np.gradient(h, axis=1), -np.gradient(h, axis=0), np.ones_like(h)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); dt = np.clip(l - mo(l, 40), -.25, .25); O = np.stack([np.ones_like(l), np.clip(.50 - dt * .8, .32, .72), np.zeros_like(l)], -1); im = lambda q: Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype('u1'))
 pbr = lambda **k: dict(pbrMetallicRoughness=k); h_ = WD // 2
 def vl(ten, mau, phap=None, orm=None, w=WD, cl=86, **k): m = dict(name=ten) | pbr(baseColorTexture=anh(mau, w, cl), **({'metallicRoughnessTexture': anh(orm, w // 2, 84)} if orm is not None else dict(metallicFactor=0, roughnessFactor=k.pop('nham', .5)))); m |= dict(normalTexture=anh(phap, w, 84, True)) if phap is not None else {}; m |= dict(occlusionTexture=m['pbrMetallicRoughness']['metallicRoughnessTexture']) if orm is not None else {}; return m | k
 VL = ['da', 'mat', 'toc', 'ao', 'vat', 'ngoc', 'quan']; MT = [vl('da', im(a), im(N * .5 + .5), im(O), WD, 88), vl('mat', mat.mat(), w=512, nham=.08), vl('toc', da + '_toc.png', da + '_tocP.png', w=WD, nham=.42, doubleSided=True, alphaMode='MASK', alphaCutoff=.4), vl('ao', da + '_mau.png', da + '_phap.png', da + '_orm.png', WD), vl('vat', da + '_vat.png', da + '_vatP.png', da + '_vatO.png', 1024 if WD > 1024 else 512, doubleSided=True), dict(name='ngoc') | pbr(metallicFactor=.75, roughnessFactor=.24)]

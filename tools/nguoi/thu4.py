@@ -13,6 +13,6 @@ def phu(l,i,o,w):
     if l=='hair': m=~(bo_duoi(v,f)); f,fu=f[m],fu[m]
     if l=='eyes': u=p.uv[fu].mean(1); m=~((u[:,0]>.86)&(u[:,1]<.14)); f,fu=f[m],fu[m]
     uv=np.stack([(o[0]+p.uv[:,0]*w)*L[0],1-(o[1]+(1-p.uv[:,1])*w)*L[1]],1) if o else p.uv; vat.append((l,v,f,uv,fu,dict(anh=S0+'t_toc.png' if o else S0+'t_mat.png',trong=1,nham=.45 if o else .05)))
-phu('eyes','brown',None,0); phu('hair','ponytail01',(0,0),1024); phu('eyebrows',MAY,(0,1024),512); phu('eyelashes','eyelashes01',(512,1024),512)
+phu('eyes','brown',None,0); phu('eyelashes','eyelashes01',(512,1024),512)
 for i,(v,n,uv,f,x,u) in enumerate(Toc(T).dung()): vat.append((f't{i}',v,f,uv*[1,-1]+[0,1],f,dict(anh=S0+'t_toc.png',trong=1,nham=.45)))
-G=[(0,1.68,.05,.85,0,1,22),(0,1.68,.03,1.0,38,3,22),(0,1.62,0,1.5,90,4,24),(0,1.55,-.05,1.7,160,8,24)]; i=int(sys.argv[1]); S=xem.dung(vat); xem.chup(S,S0+f'h{i}',G[i:i+2],(560,640),mau=16,nhan=2)
+G=[(0,1.68,.05,.85,0,1,22),(0,1.68,.03,1.0,38,3,22),(0,1.70,0,1.0,90,4,24),(0,1.70,-.05,1.0,150,14,24)]; i=int(sys.argv[1]); S=xem.dung(vat); xem.chup(S,S0+f'h{i}',G[i:i+2],(560,640),mau=16,nhan=2)

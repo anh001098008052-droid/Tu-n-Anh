@@ -67,7 +67,7 @@ const hitFoeTH = hitFoe; hitFoe = function (f, d, o = {}) {
 };
 const hitMeTH = hitMe; hitMe = function (d, dir, o) { return hitMeTH(TH.k && TH.e === epoch ? d * THS.chiu : d, dir, o); };
 const updateTH = update; update = function (dt) {
-  updateTH(dt); if (!P1?.m) return; if (TH.k && (TH.e !== epoch || P1.dead || mode !== 'play')) thHet(); const to = TH.k ? THS.to : 1; if (TH.s !== to || P1.m.root.scale.x !== TH.s) { TH.s = Math.abs(to - TH.s) < .004 ? to : lerp(TH.s, to, Math.min(1, dt * 5)); P1.m.root.scale.setScalar(TH.s); } if (!TH.k || UI.modal) return;
+  updateTH(dt); if (!P1?.m) return; if (TH.k && (TH.e !== epoch || P1.dead || mode !== 'play')) thHet(); const to = TH.k ? THS.to : 1; if (TH.s !== to || P1.m.root.scale.x !== TH.s) { TH.s = Math.abs(to - TH.s) < .004 ? to : lerp(TH.s, to, Math.min(1, dt * 5)); P1.m.root.scale.setScalar(TH.s * (P1.m.nen || 1)) /* nen: tỷ lệ nền do refreshModel đặt */; } if (!TH.k || UI.modal) return;
   thKeo(dt); TH.cd -= dt; const k = TH.k, c = P1, S0 = GODS[k]; if (TH.ket) return; TH.t -= dt; if (TH.t <= 0) { thHet(); UY.v = 100; if (!thanGiangTH()) UY.v = 0; return; }
   if ((TH.nh -= dt) <= 0) { TH.nh = THS.nhip * (G.q === 0 ? 1.4 : 1); thTroi(k); } if ((TH.bong -= dt) <= 0 && Math.abs(c.vx) > 60) { TH.bong = .11; E.ghost(c, S0.a, .3); }
   if (c.on && Math.abs(c.vx) > 60 && (TH.buoc -= dt) <= 0) { TH.buoc = .26; const x = c.x; E.crack(x, S0.a, 60, .9); E.pillar(x, gnd(x), S0.b, 14, .4, 130); shake(.06); }

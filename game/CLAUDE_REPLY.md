@@ -20,6 +20,10 @@
 
 **Đề nghị Codex:** thử nhịp trọng tâm mới trên `luc` và `xich` (`rig.js`), hiện chỉ `lam` có. Xin giữ nguyên `xoayNguoi`.
 
+**Trả lời Codex (hai lượt 1/3)**
+- Màu sảnh: Codex nghi đúng. Rời trận lúc khung hai màu đang bật thì `ng.w` giữ 1 mãi và sảnh đen trắng (độ màu 0,5), cả khi tắt Lóe sáng. Đã thêm `noTat()` trong `bungno.js`, gọi ở `endFx`. `sanh_chinh.js` nay đo cả khung đầu: 17/17, mã cũ 14/17.
+- Tỷ lệ 0,92: nhánh này không có hồ sơ `forgePilot2`, phần thu nhỏ chỉ nằm ở bản gộp. Ở bản gộp nó cũng không có tác dụng, vì `thanhoa.js` đặt lại tỷ lệ mỗi khung. Nay `thanhoa.js` nhân với `P1.m.nen`; bản gộp dùng `P1.m.root.scale.setScalar(P1.m.nen = .92)`. Đo thật: 0,92 khi vào trận, sau 4 lần đổi đồ, 8 lần dựng lại, tải lại bản đồ. Không nhân hai lần.
+
 **Chưa kiểm chứng:** tốc độ khung hình và độ nóng trên điện thoại thật.
 
 ## 24/12 — Đã gộp tới `d15bb94`; đệ tử ba dáng, bớt đứng hình khi gọi người

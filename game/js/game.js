@@ -46,7 +46,10 @@ const petStat = () => { const k = Math.sqrt(1 + P.pet.sm / 900), up = P.pet.sm >
 function curLook() { let L = { ...RACES[P.race].look }; if (P.skin) L = { ...L, ...SKINS[P.skin].look }; if (P.eq.gang) L.glove = TIER_C[P.eq.gang.tier]; if (P.eq.ao && P.eq.ao.tier > 2 && !P.skin) L.plate = TIER_C[P.eq.ao.tier]; if (P1?.fuse > 0 && P.pet) { const q = RACES[P.pet.race]; L.hairC = q.up.hairC; L.hairK = 1.15; L.cape = L.cape || q.look.top; L.plate = L.plate || '#ffd23f'; L.belt = '#ffd23f'; } if (P.eq.vk) L.vk = [lookVk(), lookSt()]; if (P.eq.mu) L.mu = [P.eq.mu.tier]; if (P.eq.ao) L.va = [P.eq.ao.tier]; if (P.eq.vk2) L.kh = [P.eq.vk2.tier]; if (P.eq.giay) L.gi = [P.eq.giay.tier]; if (P.eq.canh) L.cw = [P.eq.canh.tier, P.eq.canh.rar, enhSt(enhLv('canh'))]; if (P.eq.ao) L.ar = enhSt(enhLv('ao')); if (P1?.form > 0) { L.hairC = RACES[P.race].up.hairC; L.hairK = 1.2; } return L; }
 const heroKey = () => 'full' + P.race + P.skin + (P1.form > 0) + (P1.fuse > 0) + ['gang', 'ao', 'mu', 'vk2', 'giay'].map(k => P.eq[k]?.tier ?? '-') + JSON.stringify([lookVk(), lookSt(), P.eq.vk && 1, P.eq.canh?.tier, P.eq.canh?.rar, enhSt(enhLv('canh')), enhSt(enhLv('ao'))]);
 function petLook() { const L = { ...RACES[P.pet.race].look, top: '#ff8a5a', pants: '#3a3560', belt: '#ffffff', plate: null }; if (P.pet.sm > 4e6) { L.hairC = RACES[P.pet.race].up.hairC; L.hairK = 1.2; } return L; }
-function refreshModel() { const o = P1.m; seeVk(); P1.m = makeHero(curLook()); P1.m.dir = P1.dir; P1.m.yaw = o ? o.yaw : 1; scene.add(P1.m.root); o?.dispose(); P1.m.root.position.set(P1.x * S, P1.y * S, 0); }
+function refreshModel() { const o = P1.m; seeVk(); P1.m = makeHero(curLook());
+  // Scale the complete rig once at its foot pivot, including attached gear.
+  if (P.slot === 'forgePilot2') P1.m.root.scale.multiplyScalar(.92);
+  P1.m.dir = P1.dir; P1.m.yaw = o ? o.yaw : 1; scene.add(P1.m.root); o?.dispose(); P1.m.root.position.set(P1.x * S, P1.y * S, 0); }
 
 /* ---------- Trợ giúp ---------- */
 const after = (t, f) => timers.push({ t, f, e: epoch });

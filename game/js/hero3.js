@@ -130,6 +130,31 @@ function rigHero3(L, rim) {
       if (O.win > 0) { O.win = Math.max(0, O.win - dt); if (key !== 'win') kT = 0; kp(H3Q.win, H3Q.wind, .14, .3); kk = 'win'; fN = fF = 'h'; const j = kT > .2 ? Math.sin(clamp((kT - .2) / .3, 0, 1) * Math.PI) : 0; tg[1] += j * 4 + Math.sin(T * 5) * 1.5; tg[6] += Math.sin(T * 5 - .5) * .04; if (O.wp) { tg[6] = -.72; tg[7] = 1.85; tg[4] = 2.9; tg[5] = .12; tg[22] = -.1; } }
       if (skidT > 0) { mixT(d * (q.sp || 0) < 0 ? H3Q.turn : H3Q.skid, qs(clamp(skidT / .2, 0, 1))); kk = 'skid'; }
     }
+    // Nhịp chuyển trọng tâm. Chân giữ nguyên điểm tiếp đất, tay theo sau vai.
+    if (!q.front && !q.guard && !O.emo && !O.win && !q.cast && q.atk >= 1) {
+      if (st === 'idle' && !iv && skidT <= 0) {
+        const ready = !!q.fg, cycle = T * (ready ? 3.35 : 1.46);
+        const shift = Math.sin(cycle + .19 * Math.sin(T * 1.2));
+        const load = .5 - .5 * Math.cos(2 * cycle - .5);
+        const reach = Math.sin(cycle - .54), armK = O.wp ? .52 : 1;
+        tg[0] += shift * (ready ? 6 : 4);
+        tg[1] -= load * (ready ? 5 : 2.5);
+        tg[18] += shift * .038;
+        tg[3] -= shift * .026;
+        tg[20] += 2.4 * shift;
+        tg[21] -= 2.4 * shift;
+        tg[4] -= reach * .105 * armK;
+        tg[5] += Math.sin(cycle - .86) * .12 * armK;
+        tg[6] += reach * .095;
+        tg[7] -= Math.sin(cycle - 1) * .08;
+        if (O.wp) tg[22] += .06 * Math.sin(cycle - 1.12);
+      } else if (st === 'run') {
+        const swing = Math.sin(ph * TAU - .35) * run;
+        tg[20] += swing * 2.5;
+        tg[21] -= swing * 2.5;
+        tg[3] -= swing * .026;
+      }
+    }
     if (turnT > 0 && (st === 'run' || st === 'idle') && q.atk >= 1) { const e = Math.sin(clamp(turnT / .17, 0, 1) * Math.PI); for (const i of [0, 1, 2, 3, 4, 6, 18]) tg[i] += (H3Q.turn[i] - tg[i]) * e * .6; }
     if (landT > 0 && !airb && st !== 'dead' && st !== 'hurt') { const e = qs(clamp(landT / .16, 0, 1)); for (let i = 0; i < 22; i++) if (i !== 1 && (st !== 'run' || i < 8 || i > 13)) tg[i] += (H3Q.land[i] - tg[i]) * e * (st === 'run' ? .4 : .85); if (st === 'idle') kk = 'land'; }
     if (riseT > 0 && st !== 'dead') { mixT(RQ3('rise'), qs(clamp(riseT / .7, 0, 1))); kk = 'rise'; }

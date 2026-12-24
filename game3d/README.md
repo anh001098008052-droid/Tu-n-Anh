@@ -14,7 +14,8 @@ Toàn bộ hình khối, chất liệu, âm thanh đều sinh bằng mã, không
 | `js/nguoi.js` | nhân vật, vải áo choàng, tư thế |
 | `js/rong.js` | Thanh Long, cách bay |
 | `js/hieu.js` | hạt, vệt kiếm, âm thanh |
-| `js/dich.js` | u linh, Cự Thạch, đạn |
+| `js/dich.js` | danh sách kẻ địch, trí khôn u linh và Cự Thạch, đạn |
+| `js/quai.js` | mười hai thân quái nặn bằng mã, xương, cử động, đòn đánh, báo trước, thanh máu, chỗ ở trên đảo |
 | `js/truyen.js` | bảy nhiệm vụ, rương, đoạn kết |
 | `js/choi.js` | điều khiển, máy quay, giao diện, vòng lặp |
 

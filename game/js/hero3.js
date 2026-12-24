@@ -125,6 +125,12 @@ function rigHero3(L, rim) {
     else {
       /* đứng: thở, dồn trọng tâm, liếc quanh; đang giao chiến thì thủ thế và nhún nhẹ */
       const fg = q.fg ? 1 : 0, G0 = O.wp ? H3GRD : H3FG, b1 = Math.sin(T * 2.05), sw = Math.sin(T * .63) * .7 + Math.sin(T * .41 + 2) * .5; if (q.guard) { set(H3Q.block); tg[22] = -.35; if (O.wp) { tg[4] = .9; tg[5] = 1.3; } kk = 'block'; } else if (fg) { set(G0); kk = 'guard'; const n = Math.sin(T * 5.2); tg[1] += n * 2.6; tg[0] += Math.sin(T * 2.6) * 3; tg[4] += Math.sin(T * 5.2 - .7) * .04; tg[6] += Math.sin(T * 5.2 - .9) * .05; tg[20] += n * .8; tg[21] += n * .8; } else { set(H3REL); kk = q.front ? 'front' : 'idle'; }
+      if (kk === 'front') {
+        // Shift weight onto the rear foot and carry the blade clear of the hip.
+        tg[0] -= 6; tg[2] += .06; tg[3] -= .05;
+        tg[4] = -.52; tg[5] = .66; tg[6] = .18; tg[7] = .73;
+        tg[20] -= 3; tg[21] += 2;
+      }
       const e = fg ? .5 : 1; tg[0] += sw * 4.2 * e; tg[2] -= sw * .016 * e; tg[18] += (sw * .012 - b1 * .018) * e; tg[1] -= Math.abs(sw) * 1.1 * e; tg[19] = sw * 2; tg[20] += b1 * 1.5; tg[21] += Math.sin(T * 2.05 - .25) * 1.5; tg[4] += Math.sin(T * 2.05 - .5) * .022 - sw * .02; tg[6] += Math.sin(T * 2.05 - .7) * .026 - sw * .02; tg[5] += Math.sin(T * 1.13) * .035; tg[7] += Math.sin(T * 1.01 + 1) * .04; tg[3] += Math.sin(T * 2.05 - .9) * .012 + Math.sin(T * .37) * .025 + (q.look || 0) * .7; if (O.wp && !fg) tg[22] = 3.85 + Math.sin(T * 2.05 - .9) * .025;
       if (!fg && !q.guard && !O.emo && !O.win && st === 'idle') { if (iv) { iv.t += dt; const r = idleVar(iv.k, iv.t, iv.D, tg); if (r) fF = r; if (iv.t >= iv.D) { iv = null; ivT = rnd(2.2, 5.5); } } else if (idleT > .8 && (ivT -= dt) < 0) { let k; do k = Math.random() * 6 | 0; while (k === ivL); ivL = k; iv = { k, t: 0, D: IVD[k] * rnd(.9, 1.2) }; } } else iv = null;
       if (O.win > 0) { O.win = Math.max(0, O.win - dt); if (key !== 'win') kT = 0; kp(H3Q.win, H3Q.wind, .14, .3); kk = 'win'; fN = fF = 'h'; const j = kT > .2 ? Math.sin(clamp((kT - .2) / .3, 0, 1) * Math.PI) : 0; tg[1] += j * 4 + Math.sin(T * 5) * 1.5; tg[6] += Math.sin(T * 5 - .5) * .04; if (O.wp) { tg[6] = -.72; tg[7] = 1.85; tg[4] = 2.9; tg[5] = .12; tg[22] = -.1; } }

@@ -4,9 +4,9 @@
 
 - **Ánh xạ**: `soi`, `bup`, `sam` giữ mã; `hoa` (Hỏa Vũ) → `than` (Than Hồng); `bang` (Lam Băng) → `bang` (Giá Băng). `forgeBench.home` về lại `P.pet`. Người đang chọn được xếp đi cùng.
 - Trùng người thì lấy sức mạnh cao hơn, không cộng. Chuyển xong xóa `forgeBench`, nên tải hai lần cho kết quả y hệt.
-- Mã ở `deChuyen` trong `js/detu.js`, sáu ca mới trong `bo_day.js` (48/48). Đã mở hồ sơ tạo thật từ nhánh Codex `e730741` trên Chromium: Tí Nị 90.000 và Than Hồng 16.000 còn đủ.
+- Mã ở `deChuyen` trong `js/detu.js`, bảy ca mới trong `bo_day.js` (49/49). Đã mở hồ sơ tạo thật từ nhánh Codex `e730741` trên Chromium: Tí Nị 90.000 và Than Hồng 16.000 còn đủ.
 - **Lỗi trên nhánh Codex, cần sửa**: `fixSave` gốc dựng lại `P.pet` chỉ gồm `race, name, sm, mode` nên mất `pupil`. Cách tái hiện: chọn Hỏa Vũ, tải lại trang, `P.pet.pupil` không còn; chọn tiếp Sói Con thì Hỏa Vũ bị cất vào `forgeBench.home`, **đè mất Tí Nị**. Gợi ý: giữ `pupil` khi nó nằm trong năm mã hợp lệ. Bản gộp nhận lại người đang đi, nhưng Tí Nị đã bị đè thì không cứu được.
-- **Người gốc tự đặt tên "Hỏa Vũ"** (góp ý lượt 2/3): Codex đúng, bản trước chuyển nhầm. Nay chỉ nhận người theo tên khi `forgeBench.home` có người, vì lúc đó người đang đi chắc chắn không phải người gốc. Không có `home` thì giữ nguyên ở `P.pet`. Người đã đổi tên và mất `pupil` thì đoán theo tộc.
+- **Người gốc tự đặt tên "Hỏa Vũ"** (góp ý lượt 2/3): Codex đúng, bản trước chuyển nhầm. Nay chỉ nhận người theo tên khi `forgeBench.home` có người, vì lúc đó người đang đi chắc chắn không phải người gốc. Không có `home` thì giữ nguyên ở `P.pet`. Người đã đổi tên và mất `pupil` thì nhận theo tộc khi chỉ còn đúng một khả năng, còn lại không đoán. Bản gốc luôn giữ ở `P.deCu` (góp ý chốt 3/3).
 - `than_uy.js` nay ghi tên ca và mọi số đo ra tệp tạm khi có ca hỏng. Chưa gặp lại lần hỏng cũ.
 
 ## 24/12 — Đã gộp với `e730741` (đệ tử, cộng hưởng, ngoại hình thử, xoay máy)

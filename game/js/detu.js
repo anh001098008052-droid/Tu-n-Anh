@@ -46,14 +46,15 @@ const deCo = k => P.des.find(q => q.k === k), dePic = k => tronCanh(deLook(k), '
 /* hồ sơ từ bản một đệ tử của Codex (P.pet.pupil, P.forgeBench): năm người đó sang P.des, đệ tử gốc về lại P.pet. Hỏa Vũ (hoa) thành Than Hồng (than), Lam Băng (bang) thành Giá Băng (bang).
    Trùng người thì lấy sức mạnh cao hơn, không cộng. Xong thì xóa forgeBench nên tải lần sau không chuyển lại. fixSave gốc bỏ mất pupil, nên hồ sơ từng tải lại phải nhận người theo tên,
    nhưng chỉ với người đang đi khi ngăn home có người: lúc đó chắc chắn người gốc đang nằm ở home. Còn lại giữ nguyên ở P.pet, để người gốc trùng tên không bị chuyển nhầm.
-   Người đang đi đã bị đổi tên thì đoán theo tộc, lấy mã chưa nằm trong forgeBench, để không ai mất. */
+   Người đang đi đã bị đổi tên thì nhận theo tộc nếu chỉ còn đúng một khả năng; còn hai khả năng thì không đoán.
+   Bản gốc luôn được giữ ở P.deCu để phục hồi. */
 const DECU = { soi: 'soi', bup: 'bup', sam: 'sam', hoa: 'than', bang: 'bang' }, DETEN = { 'Sói Con': 'soi', 'Búp Sen': 'bup', 'Sấm Nhí': 'sam', 'Hỏa Vũ': 'hoa', 'Lam Băng': 'bang' }, DETOC = { lam: ['soi', 'bang'], luc: ['bup'], xich: ['sam', 'hoa'] };
 function deChuyen(s) {
-  const vat = v => v && typeof v === 'object' && !Array.isArray(v) ? v : null, pet = vat(s.pet), B = vat(s.forgeBench), co = (o, k) => typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : null; if (!B && !co(DECU, pet?.pupil)) return;
-  const ai = (q, dangDi) => co(DECU, q.pupil) || (dangDi && vat(B?.home) && !co(DECU, B.home.pupil) ? co(DECU, co(DETEN, q.name)) || co(DECU, (co(DETOC, q.race) || []).find(k => !vat(B[k]))) : null), des = Array.isArray(s.des) ? s.des : [], deo = Array.isArray(s.deo) ? s.deo : [], goc = [];
+  const vat = v => v && typeof v === 'object' && !Array.isArray(v) ? v : null, pet = vat(s.pet), B = vat(s.forgeBench), co = (o, k) => typeof k === 'string' && Object.hasOwn(o, k) ? o[k] : null; if (!B && !co(DECU, pet?.pupil)) return; s.deCu = JSON.parse(JSON.stringify({ pet, forgeBench: B }));
+  const ai = (q, dangDi) => co(DECU, q.pupil) || (dangDi && vat(B?.home) && !co(DECU, B.home.pupil) ? co(DECU, co(DETEN, q.name)) || co(DECU, (L => L.length === 1 ? L[0] : null)((co(DETOC, q.race) || []).filter(k => !vat(B[k])))) : null), des = Array.isArray(s.des) ? s.des : [], deo = Array.isArray(s.deo) ? s.deo : [], goc = [];
   const them = (k, q) => { const sm = +q.sm || 0, r = des.find(o => o?.k === k); if (r) r.sm = Math.max(+r.sm || 0, sm); else des.push({ k, sm }); };
   for (const [id, q] of [['', pet], ...Object.entries(B || {})]) { if (!vat(q)) continue; const k = id && id !== 'home' ? co(DECU, id) : ai(q, !id); if (!k) { if (!id || id === 'home') goc.push(q); continue; } them(k, q); if (!id && !deo.includes(k)) deo.unshift(k); }
-  s.pet = goc.sort((a, b) => (+b.sm || 0) - (+a.sm || 0))[0] || null; s.des = des; s.deo = deo; delete s.forgeBench;
+  s.pet = (vat(B?.home) && goc.includes(B.home) ? B.home : goc[0]) || null; s.des = des; s.deo = deo; delete s.forgeBench;
 }
 { const n0 = newSave; newSave = function (...a) { return Object.assign(n0(...a), { des: [], deo: [] }); }; const f0 = fixSave; fixSave = function (s) { if (s && typeof s === 'object') deChuyen(s); const r = f0(s); if (!r) return r; const co = new Set(), so = v => clamp(Math.floor(+v || 0), 0, 1e15); r.des = (Array.isArray(r.des) ? r.des : []).filter(q => q && typeof q.k === 'string' && Object.hasOwn(DE, q.k) && !co.has(q.k) && co.add(q.k)).map(q => ({ k: q.k, sm: so(q.sm) })); r.deo = [...new Set(Array.isArray(r.deo) ? r.deo : [])].filter(k => co.has(k)).slice(0, DEO); return r; }; }
 /* chuyển sinh: người vẫn theo, sức mạnh về lại từ đầu như Tí Nị */

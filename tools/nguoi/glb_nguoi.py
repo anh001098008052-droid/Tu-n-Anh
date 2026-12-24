@@ -58,7 +58,8 @@ def gop_uv(f, fu, uv):
 def pn(v, f): g = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); N = np.zeros_like(v); [np.add.at(N, f[:, i], g) for i in range(3)]; return N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-12)
 def goi4(W): i = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, i, 1); w = w / w.sum(1, keepdims=True); q = np.floor(w * 255 + .5).astype(int); q[:, 0] += 255 - q.sum(1); i[q == 0] = 0; return i.astype('u1'), q.astype('u1')
 # ---- biểu cảm ----
-E = 'expression/units/asian/'; BC = dict(nhamT={'eye-left-closure': 1}, nhamP={'eye-right-closure': 1}, mo={'mouth-open': 1}, cuoi={'mouth-corner-puller': 1, 'eye-left-slit': .10, 'eye-right-slit': .10}, cau={'eyebrows-left-down': 1, 'eyebrows-right-down': 1, 'eye-left-slit': .3, 'eye-right-slit': .3}, nhuong={'eyebrows-left-up': 1, 'eyebrows-right-up': 1, 'eye-left-opened-up': .6, 'eye-right-opened-up': .6}, lo={'eyebrows-left-inner-up': 1, 'eyebrows-right-inner-up': 1, 'mouth-depression': .5}, gan={'mouth-retraction': .6, 'nose-left-elevation': .6, 'nose-right-elevation': .6, 'mouth-part-later': .7})
+E = 'expression/units/asian/'; BC = dict(nhamT={'eye-left-closure': 1}, nhamP={'eye-right-closure': 1}, mo={'mouth-open': 1}, cuoi={'mouth-corner-puller': 1, 'eye-left-slit': .10, 'eye-right-slit': .10}, cau={'eyebrows-left-down': 1, 'eyebrows-right-down': 1, 'eye-left-slit': .3, 'eye-right-slit': .3}, nhuong={'eyebrows-left-up': 1, 'eyebrows-right-up': 1, 'eye-left-opened-up': .6, 'eye-right-opened-up': .6}, lo={'eyebrows-left-inner-up': 1, 'eyebrows-right-inner-up': 1, 'mouth-depression': .5}, gan={'mouth-retraction': .6, 'nose-left-elevation': .6, 'nose-right-elevation': .6, 'mouth-part-later': .7},
+    toe={'mouth-corner-puller': 1.1, 'mouth-elevation': .55, 'mouth-part-later': .20, 'mouth-retraction': .75, 'eye-left-slit': .45, 'eye-right-slit': .45})  # cười hở răng
 VB = {k: T.k.dang(T.L | {E + a: w for a, w in L.items()}) for k, L in BC.items()}
 KH = []  # (vật liệu, v, n, uv, f, W, màu, biến dạng)
 # da: đầu cổ và hai bàn tay
@@ -69,10 +70,13 @@ def phu(l, i, o, w, vl, W, bd=False):
     p = Phu(lay(l, i).get('file') or C['eyeMesh']); v = T.qd(p.dat(T.V)); a, b = p.f, p.fu
     if l == 'hair': m = ~bo_duoi(v, a); a, b = a[m], b[m]
     if l == 'eyes': u = p.uv[b].mean(1); m = ~((u[:, 0] > .86) & (u[:, 1] < .14)); a, b = a[m], b[m]
+    rg = np.where(v[:, 1:2] > 1.6015, [[0, -.0012, .0045]], [[0, -.0072, .0020]]) if l == 'teeth' else 0  # hàm trên ra sát môi, hàm dưới hạ xuống cho môi dưới che
+    v = v + rg
     a, b = tach(a), tach(b); n = pn(v, a); j, uv, g = gop_uv(a, b, p.uv); uv = np.stack([(o[0] + uv[:, 0] * w) / RA, (o[1] + (1 - uv[:, 1]) * w) / CA], 1) if o else uv * [1, -1] + [0, 1]
     if l in ('eyebrows', 'eyelashes'): n = np.broadcast_to([0, .25, .97], v.shape)
-    KH.append((vl, v[j], n[j], uv, g, W(v[j]), None, {k: (T.qd(p.dat(V)) - v)[j] for k, V in VB.items()} if bd else None)); print(l, len(j), len(g))
-phu('eyes', 'brown', None, 0, 'mat', lambda v: mot(len(v), matT=1) * (v[:, :1] > 0) + mot(len(v), matP=1) * (v[:, :1] <= 0)); dw = lambda v: mot(len(v), dau=1); 'duoi' in toc.chuoi and phu('eyebrows', MAY, (0, 1024), 512, 'toc', dw, True); phu('eyelashes', 'eyelashes01', (512, 1024), 512, 'toc', dw, True); dai = 'duoi' in toc.chuoi; dai and phu('hair', 'ponytail01', (0, 0), 1024, 'toc', dw)
+    KH.append((vl, v[j], n[j], uv, g, W(v[j]), None, {k: (T.qd(p.dat(V)) + rg - v)[j] for k, V in VB.items()} if bd else None)); print(l, len(j), len(g))
+phu('eyes', 'brown', None, 0, 'mat', lambda v: mot(len(v), matT=1) * (v[:, :1] > 0) + mot(len(v), matP=1) * (v[:, :1] <= 0)); dw = lambda v: mot(len(v), dau=1); 'duoi' in toc.chuoi and phu('eyebrows', MAY, (0, 1024), 512, 'toc', dw, True); dai = 'duoi' in toc.chuoi; dai and phu('eyelashes', 'eyelashes01', (512, 1024), 512, 'toc', dw, True); dai and phu('hair', 'ponytail01', (0, 0), 1024, 'toc', dw)
+phu('teeth', 'teeth_base', None, 0, 'rang', dw, True)
 for v, n, uv, f, x, u in THE: KH.append(('toc', v, n, uv, tach(f), dw(v) if x == 'dau' else theo(v, x), None, None))
 # trang phục
 Z = np.load(uvf)
@@ -110,10 +114,10 @@ import mat; sk = mat.anh(T, ngan='duoi' not in toc.chuoi); a = np.array(sk).asty
 pbr = lambda **k: dict(pbrMetallicRoughness=k); h_ = WD // 2
 def vl(ten, mau, phap=None, orm=None, w=WD, cl=86, **k): m = dict(name=ten) | pbr(baseColorTexture=anh(mau, w, cl), **({'metallicRoughnessTexture': anh(orm, w // 2, 84)} if orm is not None else dict(metallicFactor=0, roughnessFactor=k.pop('nham', .5)))); m |= dict(normalTexture=anh(phap, w, 84, True)) if phap is not None else {}; m |= dict(occlusionTexture=m['pbrMetallicRoughness']['metallicRoughnessTexture']) if orm is not None else {}; return m | k
 VL = ['da', 'mat', 'toc', 'ao', 'vat', 'ngoc', 'quan']; MT = [vl('da', im(a), im(N * .5 + .5), im(O), WD, 88), vl('mat', mat.mat(), w=512, nham=.08), vl('toc', da + '_toc.png', da + '_tocP.png', w=WD, nham=.42, doubleSided=True, alphaMode='MASK', alphaCutoff=.4), vl('ao', da + '_mau.png', da + '_phap.png', da + '_orm.png', WD), (dict(name='vat') | pbr()) if SM else vl('vat', da + '_vat.png', da + '_vatP.png', da + '_vatO.png', 1024 if WD > 1024 else 512, doubleSided=True), dict(name='ngoc') | pbr(metallicFactor=.75, roughnessFactor=.24)]
-MT.append(MT[3] | dict(name='quan'))
+MT.append(MT[3] | dict(name='quan')); VL.append('rang'); MT.append(vl('rang', Image.open(A + 'web/textures/teeth_teeth_base.png').convert('RGB'), w=512, nham=.22))
 # ---- lưới ----
 pr = []; so = 0; BCN = list(BC)
-for k, tk in [('da', 1), ('da', 0), ('mat', 0), ('toc', 1), ('toc', 0), ('ao', 0), ('quan', 0), ('vat', 0), ('ngoc', 0)]:
+for k, tk in [('da', 1), ('da', 0), ('mat', 0), ('rang', 1), ('toc', 1), ('toc', 0), ('ao', 0), ('quan', 0), ('vat', 0), ('ngoc', 0)]:
     if not any(g[0] == k and (g[7] is not None) == bool(tk) for g in KH): continue
     G = [g for g in KH if g[0] == k and (g[7] is not None) == bool(tk)]; v, n, uv, W = (np.vstack([g[i] for g in G]) for i in (1, 2, 3, 5)); o = np.cumsum([0] + [len(g[1]) for g in G][:-1]); f = np.vstack([g[4] + b for g, b in zip(G, o)]); i, w = goi4(W); at = dict(POSITION=ac(v.astype('<f4'), 5126, 'VEC3', 34962, mm=True), NORMAL=ac(n.astype('<f4'), 5126, 'VEC3', 34962), JOINTS_0=ac(i, 5121, 'VEC4', 34962), WEIGHTS_0=ac(w, 5121, 'VEC4', 34962, True))
     if k != 'ngoc': at['TEXCOORD_0'] = ac(uv.astype('<f4'), 5126, 'VEC2', 34962)

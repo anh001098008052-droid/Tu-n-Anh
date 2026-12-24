@@ -667,9 +667,14 @@ UI.draw=function(...args){
 #win .pupils [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
 @media(prefers-reduced-motion:no-preference){#win .pupils img{animation:rise18 .3s ease-out}}</style>
 <script>
-function saveForgeChoice(data){
+function saveForgeChoice(data,limits){
  if(data.slot!=='forgePilot2'||!P1||!Number.isFinite(P1.hp)||!Number.isFinite(P1.ki))return false
  const forgeVitals={hp:P1.dead?1:Math.max(1,P1.hp),ki:Math.max(0,P1.ki)}
+ if(limits){
+  if(!(limits.hp>=1&&limits.ki>=0))return false
+  forgeVitals.hp=Math.min(forgeVitals.hp,limits.hp)
+  forgeVitals.ki=Math.min(forgeVitals.ki,limits.ki)
+ }
  if(!store.set(SKEY+data.slot,JSON.stringify({...data,forgeVitals})))return false
  P.forgeVitals=forgeVitals
  return true
@@ -808,7 +813,7 @@ document.addEventListener('click',e=>{
  const n=Number(b.dataset.rune),g=glove(),old=g.forgeRune
  if(!Number.isInteger(n)||n<0||n>4)return
  if(n)g.forgeRune=n;else delete g.forgeRune
- if(!saveForgeChoice(P)){
+ if(!saveForgeChoice(P,calc())){
   if(old===undefined)delete g.forgeRune;else g.forgeRune=old
   return toast('Chưa lưu được, giữ ngọc cũ')
  }

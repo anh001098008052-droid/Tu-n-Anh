@@ -696,12 +696,15 @@ function saveForgeChoice(data,limits){
  bang:['Sương trắng','Tuyết phủ','Băng liên',5,4,1]}
  const level=()=>gates.filter(v=>P.pet.sm>=v).length
  const pilot=()=>P?.slot==='forgePilot2'
+ const needsIdentity=()=>pilot()&&P.pet&&P.forgeBench?.home&&!active()
+ const eligible=()=>team.filter(([id,,race])=>race===P.pet.race&&!P.forgeBench[id])
  const panel=UI.p_de, strike=hitFoe, look=petLook
  const active=()=>pilot()&&team.find(a=>a[0]===P.pet?.pupil)
  petLook=function(){const l=look(),a=active();return a?{...l,top:a[3],belt:'#ffe598'}:l}
  UI.p_de=function(){
  if(!pilot())return panel.call(this)
  const a=active()
+ if(needsIdentity())return '<section class="runes"><h3>Khôi phục đệ tử</h3><p>Bản lưu cũ thiếu mã người đang đi cùng ('+Number(P.pet.sm)+' SM). Chọn đúng người để giữ tiến độ. Nếu chưa chắc, hãy đóng bảng này.</p><div>'+eligible().map(([id,name])=>'<button type="button" data-pupil="'+id+'">'+name+'</button>').join('')+'</div></section>'
  const cards=team.map(([id,n,r,c,k,d])=>'<button type="button" data-pupil="'+id+'" aria-pressed="'+(a?.[0]===id)+'" style="--accent:'+c+'"><img alt="" src="'+portrait({...RACES[r].look,top:c,belt:'#ffe598'},'trial'+id,1)+'"><strong>'+n+'</strong><span>'+k+'</span><small>'+d+'</small></button>').join('')
  let html=P.pet?panel.call(this):''
  if(a){
@@ -722,6 +725,13 @@ function saveForgeChoice(data,limits){
  e.stopPropagation()
  if(P1.dead||P1.fuse>0||pet?.dead)return toast('Đợi hồi sinh hoặc hết hợp thể')
  const id=b.dataset.pupil,a=team.find(x=>x[0]===id),old=P.pet,bank={...P.forgeBench}
+ if(needsIdentity()){
+  if(!eligible().includes(a)||!window.confirm('Xác nhận '+a[1]+' đang đi cùng? Người dự bị sẽ được giữ nguyên.'))return
+  const restored={...old,pupil:id}
+  const backup=P.forgeIdentityBackup||{pet:{...old},forgeBench:JSON.parse(JSON.stringify(bank))}
+  if(!saveForgeChoice({...P,pet:restored,forgeIdentityBackup:backup}))return toast('Chưa lưu được, giữ nguyên đội')
+  P.pet=restored;P.forgeIdentityBackup=backup;UI.refresh();return
+ }
  if(old)bank[active()?.[0]||'home']=old
  if(!a&&!(id==='home'&&bank.home))return
  const next=bank[id]||{pupil:id,name:a[1],race:a[2],sm:2000,mode:'danh'}
@@ -848,7 +858,7 @@ document.addEventListener('click',e=>{
   if(!pilotShop())return html
   const n=count(),w=wallet()
   return html+'<section class="runes">Cộng hưởng Thần Thoại trở lên · '+n+'/5<p>HP +'+2*n+'% · KI +'+2*n+'% · Công +'+n+'% · Giáp +'+5*n+' · Chí mạng +'+n+' điểm % (trần 75%) · Vàng và kinh nghiệm +'+2*n+'%</p></section>'+
-  '<section class="runes">Ngoại hình · '+w.balance+' tinh thạch<p>Thử miễn phí · Không tăng sức mạnh</p><button type="button" data-crystal="add">Nạp thử +100</button><div>'+
+  '<section class="runes">Ngoại hình · '+w.balance+' tinh thạch<p>Thử miễn phí · Không tăng sức mạnh</p><button type="button" data-crystal="add">Nhận 100 tinh thạch thử</button><div>'+
   items.map(([name,cost],i)=>'<button type="button" data-crystal="'+i+'">'+name+'<br>'+(w.owned&(1<<i)?w.on&(1<<i)?'Tháo':'Mặc':'Mua · '+cost)+'</button>').join('')+'</div></section>'
  }
  document.addEventListener('click',e=>{

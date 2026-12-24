@@ -57,6 +57,9 @@ def v_giap(p, n, cv):
     m = mx(mx(np.broadcast_to(THEP * .75, p.shape), THEPD, ss(-.25, .25, nh) * .8), THEPS, np.clip(ss(.035, 0, xuoc) * .4 + ss(.1, .4, cv * 6) * .6, 0, 1)); vien = np.maximum(ss(.80, .83, l), ss(.27, .22, c)); vien = np.maximum(vien, ss(.05, .02, l) * 0); m = mx(m, VANG, vien); th = ss(.10, .05, np.abs(((a * 2.6 + .5) % 1) - .5) * 1.6 + np.abs(l - .45) * .8) * (1 - vien); vm = ss(.30, .36, l) * ss(.72, .66, l) * van_may(a * 3.0, l * 1.0 + .5) * (1 - vien); m = mx(m, VANG, np.maximum(th, vm * .8)); dinh = ss(.0036, .0030, np.hypot((np.abs(a) - 1.02) * .10, (l - .66) * .055)); m = mx(m, VANG, dinh); h = vien * .0010 + vm * .0006 + dinh * .0012 + nh * .0004; return h, m, .36 + nh * .18 + ss(.03, 0, xuoc) * .1 - vien * .06, np.full(len(p), .92)
 def v_day(p, n, cv): x, y, z = p.T; nh = nhieu(p, 18.); m, h, r = da(p, nh, cv, .85); q = (x + .115) * .8 + (y - 1.46) * .6; e = np.abs(q); st = vach(e, .0128, .0146, .0004) * (np.sin((x * .6 - y * .8) * 900 + z * 900) > -.2); m = mx(m, KEMD, st * .8); return h + st * .0004, m, .55 + nh * .15, nh * 0
 VE = dict(ao=v_ao, trong=v_trong, daiV=v_daiV, daiD=v_daiD, quan=v_quan, ung=v_ung, bao=v_bao, khan=v_khan, giap=v_giap, day=v_day)
+SM = os.environ.get('BO') == 'somi'
+if SM:
+    sys.modules.setdefault('ve_do', sys.modules[__name__]); import somi; VE = somi.bang_ve()
 def luu(A, f): Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)).save(f)
 def ta(ra, W=1024):
     """tà áo và dải trước, vẽ phẳng: ba ô ngang (tà trước, tà sau) và dải"""
@@ -74,10 +77,10 @@ def ta(ra, W=1024):
         mon = ss(.93, 1., v + nh * .06); m = mx(m, C('#4d4131'), mon * .4); MAU[c] = m * (.93 + .09 * s[:, None]); D[c] = h * 1.6 + s * .35; K[c] = kim
     D = mo(D, .6); N = np.stack([-np.gradient(D, axis=1), -np.gradient(D, axis=0), np.ones_like(D)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); luu(MAU ** (1 / 2.2), ra + '_vat.png'); luu(N * .5 + .5, ra + '_vatP.png'); luu(np.stack([np.ones_like(K), .84 - K * .7, K], -1), ra + '_vatO.png')
 if __name__ == '__main__':
-    import time; t0 = time.time(); d, uvf, thf, ra = sys.argv[1:5]; W = int(sys.argv[5]) if len(sys.argv) > 5 else 2048; H = W; ta(ra); Z = np.load(uvf); V = {t: Vol(np.load(f'{d}/{t}.npz')) for t in VE}; B = Vol(dict(D=np.load(thf), lo=V['ao'].lo, h=V['ao'].h)); U = Vol(dict(D=np.minimum.reduce([q.D for q in V.values()] + [B.D]), lo=B.lo, h=B.h))
+    import time; t0 = time.time(); d, uvf, thf, ra = sys.argv[1:5]; W = int(sys.argv[5]) if len(sys.argv) > 5 else 2048; H = W; SM or ta(ra); Z = np.load(uvf); V = {t: Vol(np.load(f'{d}/{t}.npz')) for t in VE}; B = Vol(dict(D=np.load(thf), lo=next(iter(V.values())).lo, h=next(iter(V.values())).h)); U = Vol(dict(D=np.minimum.reduce([q.D for q in V.values()] + [B.D]), lo=B.lo, h=B.h))
     MAU = np.zeros((H, W, 3), F); PH = MAU.copy(); PH[..., 2] = 1; OR = MAU.copy(); CO = np.zeros((H, W), bool)
     for t, f in VE.items():
-        v, n, uv, I = Z[t + '_v'], Z[t + '_n'], Z[t + '_uv'], Z[t + '_f']; pos = np.zeros((H, W, 3), F); nor = pos.copy(); tt = pos.copy(); bb = pos.copy(); ma = np.zeros((H, W), np.int32); rai(uv[I].astype(F), v[I].astype(F), n[I].astype(F), W, H, pos, nor, tt, bb, ma); m = ma > 0; p, nn, Tg, Bt = pos[m].astype(F), nor[m], tt[m], bb[m]; nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9; q = V[t]; g = q.phap(p, 1.1).astype(F)
+        v, n, uv, I = Z[t + '_v'], Z[t + '_n'], Z[t + '_uv'], Z[t + '_f']; pos = np.zeros((H, W, 3), F); nor = pos.copy(); tt = pos.copy(); bb = pos.copy(); ma = np.zeros((H, W), np.int32); rai(uv[I].astype(F), v[I].astype(F), n[I].astype(F), W, H, pos, nor, tt, bb, ma); m = ma > 0; p, nn, Tg, Bt = pos[m].astype(F), nor[m], tt[m], bb[m]; nn /= np.linalg.norm(nn, axis=1, keepdims=True) + 1e-9; q = V[t]; g = (nn if t == 'coao' else q.phap(p, 1.1)).astype(F)
         L = Vol(dict(D=mo(q.D, 2.2) - q.D, lo=q.lo, h=q.h)); cv = L.tai(p) / q.h * .5  # dương: chỗ lồi
         lt, lb = np.linalg.norm(Tg, axis=1), np.linalg.norm(Bt, axis=1); Tn, Bn = Tg / (lt[:, None] + 1e-12), Bt / (lb[:, None] + 1e-12); b = float(np.median(lt)) * .9; h0, mau, nham, kim = f(p, g, cv); hx = (f((p + Tn * b).astype(F), g, cv)[0] - h0) / b; hy = (f((p + Bn * b).astype(F), g, cv)[0] - h0) / b
         ph = np.stack([(g * Tn).sum(1) - np.clip(hx, -.9, .9), (g * Bn).sum(1) - np.clip(hy, -.9, .9), np.maximum((g * nn).sum(1), .3)], 1); ph /= np.linalg.norm(ph, axis=1, keepdims=True); ao = 0

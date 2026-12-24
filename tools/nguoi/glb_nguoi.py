@@ -1,6 +1,7 @@
 """ĐÓNG GÓI NHÂN VẬT thành GLB: lưới, da PBR, xương, chuỗi xương mềm (tà áo, tóc, dải, ngọc bội), biểu cảm mặt.
 python glb_nguoi.py <thư mục npz> <uv.npz> <tiền tố ảnh> <ra.glb> [rộng ảnh trang phục=2048]"""
-import sys, json, struct, io, numpy as np
+import sys, os, json, struct, io, numpy as np
+SM = os.environ.get('BO') == 'somi'  # sơ mi, quần tây: không có tà áo, giáp vai, ngọc bội
 from PIL import Image; from scipy.spatial import cKDTree; from scipy.ndimage import gaussian_filter as mo
 from khuon import *; from than import Than; from manh import Vat, VAT, YT, ss; import xuongn as X; from toc import Toc, bo_duoi, RA, CA, MAY; from luoin import Vol, SO
 d, uvf, da, ra = sys.argv[1:5]; WD = int(sys.argv[5]) if len(sys.argv) > 5 else 2048; T = Than(); C = json.load(open(A + 'catalog.json')); lay = lambda l, i: [c for c in C[l] if c['id'] == i][0]
@@ -61,7 +62,7 @@ E = 'expression/units/asian/'; BC = dict(nhamT={'eye-left-closure': 1}, nhamP={'
 VB = {k: T.k.dang(T.L | {E + a: w for a, w in L.items()}) for k, L in BC.items()}
 KH = []  # (vật liệu, v, n, uv, f, W, màu, biến dạng)
 # da: đầu cổ và hai bàn tay
-f = tach(T.f); fu = tach(T.fu); nda = pn(T.v, f); c = T.v[f].mean(1); B_, C_ = T.goc('lowerarm01.L'), T.goc('wrist.L'); q = np.c_[np.abs(c[:, 0]), c[:, 1:]]; tt = (q - B_) @ (C_ - B_) / ((C_ - B_) @ (C_ - B_)); dau = (c[:, 1] > 1.44) & (np.abs(c[:, 0]) < .125); ban = (tt > .80) & (np.abs(c[:, 0]) > .42)
+f = tach(T.f); fu = tach(T.fu); nda = pn(T.v, f); c = T.v[f].mean(1); B_, C_ = T.goc('lowerarm01.L'), T.goc('wrist.L'); q = np.c_[np.abs(c[:, 0]), c[:, 1:]]; tt = (q - B_) @ (C_ - B_) / ((C_ - B_) @ (C_ - B_)); dau = (c[:, 1] > 1.44) & (np.abs(c[:, 0]) < .125); ban = (tt > (.06 if SM else .80)) & (np.abs(c[:, 0]) > (.30 if SM else .42))
 for m, bd in ((dau, 1), (ban, 0)):
     i, uv, g = gop_uv(f[m], fu[m], T.uv); KH.append(('da', T.v[i], nda[i], uv * [1, -1] + [0, 1], g, W0[i], None, {k: (V[i] - T.V[i]) * T.ty for k, V in VB.items()} if bd else None)); print('da', len(i), len(g))
 def phu(l, i, o, w, vl, W, bd=False):
@@ -77,14 +78,14 @@ for v, n, uv, f, x, u in THE: KH.append(('toc', v, n, uv, tach(f), dw(v) if x ==
 Z = np.load(uvf)
 for t in SO:
     v, n, uv, f = (Z[t + k] for k in ('_v', '_n', '_uv', '_f')); eo = mot(len(v), hong=.72, nguc=.28)
-    if t in ('daiV', 'daiD'): W = eo
+    if t in ('daiV', 'daiD', 'that'): W = eo
     elif t == 'giap': W = mot(len(v), giapT=1) * (v[:, :1] > 0) + mot(len(v), giapP=1) * (v[:, :1] <= 0)
     elif t == 'khan': W = chuyen(v, f, 14); W = W * .45 + mot(len(v), nguc=.38, co=.17)
     else:
         W = chuyen(v, f, 10 if t != 'ao' else 14)
-        if t in ('ao', 'day', 'trong'): k = (ss(1.20, 1.09, v[:, 1]) * ss(.30, .23, np.abs(v[:, 0])))[:, None]; W = W * (1 - k) + eo * k
+        if t in ('ao', 'day', 'trong', 'somi'): k = (ss(1.20, 1.09, v[:, 1]) * ss(.30, .23, np.abs(v[:, 0])))[:, None]; W = W * (1 - k) + eo * k
     KH.append(('quan' if t == 'quan' else 'ao', v, n, uv, f, W, None, None))
-for t, w in W_.dung().items():
+for t, w in ({} if SM else W_.dung()).items():
     s = (w['w'] - .02) / .327; W = theo(w['v'], t + '0', s)
     if t != 'khoT': k = np.clip((w['u'] - .25) / .5, 0, 1)[:, None]; W = W * (1 - k) + theo(w['v'], t + '1', s) * k
     KH.append(('vat', w['v'], w['n'], w['uv'], tach(w['f']), W, None, None))
@@ -94,23 +95,26 @@ def tron(P, n, R, p0, m):
     """vật tròn xoay: P [(bán kính, cao)], R khung (cột z là trục)"""
     a = np.linspace(0, 2 * np.pi, n + 1); r, h = np.array(P, float).T; v = np.stack([r[:, None] * np.cos(a), r[:, None] * np.sin(a), np.broadcast_to(h[:, None], (len(r), n + 1))], -1).reshape(-1, 3) @ R.T + p0; I = np.arange(len(r) * (n + 1)).reshape(len(r), n + 1); f = np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4); return v, tach(f), np.repeat(np.array([mau_(c) for c in m]), n + 1, 0)
 def xuyen(Rr, r, n, k, R, p0, m, gon=0): a, b = np.meshgrid(np.linspace(0, 2 * np.pi, n + 1), np.linspace(0, 2 * np.pi, k + 1)); q = r * (1 + gon * np.sin(a * 9)); v = np.stack([(Rr + q * np.cos(b)) * np.cos(a), (Rr + q * np.cos(b)) * np.sin(a), q * np.sin(b)], -1).reshape(-1, 3) @ R.T + p0; I = np.arange((n + 1) * (k + 1)).reshape(k + 1, n + 1); return v, tach(np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4)), np.broadcast_to(mau_(m), (len(v), 3))
-Dd = Vol(np.load(f'{d}/daiD.npz')); zz = np.linspace(.05, .3, 251); zb = zz[np.where(Dd.tai(np.stack([zz * 0, zz * 0 + 1.081, zz], 1)) < 0)[0].max()]; I3 = np.eye(3); g0 = np.array([0, 1.081, zb - .004]); VG, NG = '#e0aa48', '#39b58c'
+Dd = Vol(np.load(f'{d}/{"that" if SM else "daiD"}.npz')); zz = np.linspace(.05, .3, 251); zb = zz[np.where(Dd.tai(np.stack([zz * 0, zz * 0 + 1.081, zz], 1)) < 0)[0].max()]; I3 = np.eye(3); g0 = np.array([0, 1.081, zb - .004]); VG, NG = '#e0aa48', '#39b58c'
 vat = [(tron([(.0, 0), (.036, 0), (.040, .004), (.038, .009), (.031, .010), (.029, .007), (.018, .007), (.0165, .011)], 40, I3, g0, [VG] * 8), 'hong'), (tron([(.0165, .010), (.014, .0155), (.008, .0185), (0, .0195)], 28, I3, g0, [NG] * 4), 'hong')]
 for i in range(8): a = i * np.pi / 4 + .39; vat.append((tron([(.0036, 0), (.003, .003), (0, .0044)], 8, I3, g0 + [.0235 * np.cos(a), .0235 * np.sin(a), .0065], [VG] * 3), 'hong'))
 P0, P1, P2 = map(np.array, CH['ngoc']); ng = np.array([np.sin(an), 0, np.cos(an)]); Rn = np.stack([np.cross([0, 1, 0], ng), [0, 1, 0], ng], 1); Ry = np.stack([Rn[:, 0], Rn[:, 2] * -1, [0, 1, 0]], 1); q = P1 - [0, .012, 0]
 vat += [(xuyen(.0195, .0062, 30, 10, Rn, q, NG), 'ngoc'), (xuyen(.0285, .0022, 30, 6, Rn, q, VG), 'ngoc'), (tron([(.0022, 0), (.0022, .062)], 6, Ry, P1 + [0, .016, 0], ['#a01c22'] * 2), 'ngoc'), (tron([(.0, .018), (.006, .016), (.0075, .009), (.006, .002), (.0, 0)], 12, Ry, q - [0, .050, 0], [VG] * 5), 'ngoc')]
 v, f, m = tron([(.004, .100), (.0085, .092), (.008, .075), (.0095, .04), (.0115, .0), (.0, .002)], 28, Ry, q - [0, .150, 0], ['#d2473c', '#a01c22', '#a01c22', '#b0262a', '#7a1218', '#4c080f']); vat.append(((v, f, m * (.75 + .5 * (np.arange(len(v)) % 29 % 2))[:, None]), 'ngoc'))
+if SM:
+    from phukien import phukien; vat = phukien(T, Dd, mau_, tron, xuyen, tach)
 for (v, f, m), x in vat:
-    n = pn(v, f); k = np.round(v * 1e5).astype(np.int64); _, iv = np.unique(k, axis=0, return_inverse=True); N = np.zeros((iv.max() + 1, 3)); np.add.at(N, iv.ravel(), n); n = N[iv.ravel()]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; KH.append(('ngoc', v, n, v[:, :2] * 0, f, mot(len(v), hong=.72, nguc=.28) if x == 'hong' else theo(v, x), m, None))
+    n = pn(v, f); k = np.round(v * 1e5).astype(np.int64); _, iv = np.unique(k, axis=0, return_inverse=True); N = np.zeros((iv.max() + 1, 3)); np.add.at(N, iv.ravel(), n); n = N[iv.ravel()]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; KH.append(('ngoc', v, n, v[:, :2] * 0, f, mot(len(v), hong=.72, nguc=.28) if x == 'hong' else mot(len(v), **{x[1:]: 1}) if x[0] == '=' else chuyen(v, f, 0).mean(0, keepdims=True).repeat(len(v), 0) if x == 'da' else theo(v, x), m, None))
 # ---- ảnh ----
 import mat; sk = mat.anh(T, ngan='duoi' not in toc.chuoi); a = np.array(sk).astype('f4') / 255; l = a @ [.3, .6, .1]; h = (l - mo(l, 7)) * 9; h = mo(h, .7); N = np.stack([-np.gradient(h, axis=1), -np.gradient(h, axis=0), np.ones_like(h)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); dt = np.clip(l - mo(l, 40), -.25, .25); O = np.stack([np.ones_like(l), np.clip(.50 - dt * .8, .32, .72), np.zeros_like(l)], -1); im = lambda q: Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype('u1'))
 pbr = lambda **k: dict(pbrMetallicRoughness=k); h_ = WD // 2
 def vl(ten, mau, phap=None, orm=None, w=WD, cl=86, **k): m = dict(name=ten) | pbr(baseColorTexture=anh(mau, w, cl), **({'metallicRoughnessTexture': anh(orm, w // 2, 84)} if orm is not None else dict(metallicFactor=0, roughnessFactor=k.pop('nham', .5)))); m |= dict(normalTexture=anh(phap, w, 84, True)) if phap is not None else {}; m |= dict(occlusionTexture=m['pbrMetallicRoughness']['metallicRoughnessTexture']) if orm is not None else {}; return m | k
-VL = ['da', 'mat', 'toc', 'ao', 'vat', 'ngoc', 'quan']; MT = [vl('da', im(a), im(N * .5 + .5), im(O), WD, 88), vl('mat', mat.mat(), w=512, nham=.08), vl('toc', da + '_toc.png', da + '_tocP.png', w=WD, nham=.42, doubleSided=True, alphaMode='MASK', alphaCutoff=.4), vl('ao', da + '_mau.png', da + '_phap.png', da + '_orm.png', WD), vl('vat', da + '_vat.png', da + '_vatP.png', da + '_vatO.png', 1024 if WD > 1024 else 512, doubleSided=True), dict(name='ngoc') | pbr(metallicFactor=.75, roughnessFactor=.24)]
+VL = ['da', 'mat', 'toc', 'ao', 'vat', 'ngoc', 'quan']; MT = [vl('da', im(a), im(N * .5 + .5), im(O), WD, 88), vl('mat', mat.mat(), w=512, nham=.08), vl('toc', da + '_toc.png', da + '_tocP.png', w=WD, nham=.42, doubleSided=True, alphaMode='MASK', alphaCutoff=.4), vl('ao', da + '_mau.png', da + '_phap.png', da + '_orm.png', WD), (dict(name='vat') | pbr()) if SM else vl('vat', da + '_vat.png', da + '_vatP.png', da + '_vatO.png', 1024 if WD > 1024 else 512, doubleSided=True), dict(name='ngoc') | pbr(metallicFactor=.75, roughnessFactor=.24)]
 MT.append(MT[3] | dict(name='quan'))
 # ---- lưới ----
 pr = []; so = 0; BCN = list(BC)
 for k, tk in [('da', 1), ('da', 0), ('mat', 0), ('toc', 1), ('toc', 0), ('ao', 0), ('quan', 0), ('vat', 0), ('ngoc', 0)]:
+    if not any(g[0] == k and (g[7] is not None) == bool(tk) for g in KH): continue
     G = [g for g in KH if g[0] == k and (g[7] is not None) == bool(tk)]; v, n, uv, W = (np.vstack([g[i] for g in G]) for i in (1, 2, 3, 5)); o = np.cumsum([0] + [len(g[1]) for g in G][:-1]); f = np.vstack([g[4] + b for g, b in zip(G, o)]); i, w = goi4(W); at = dict(POSITION=ac(v.astype('<f4'), 5126, 'VEC3', 34962, mm=True), NORMAL=ac(n.astype('<f4'), 5126, 'VEC3', 34962), JOINTS_0=ac(i, 5121, 'VEC4', 34962), WEIGHTS_0=ac(w, 5121, 'VEC4', 34962, True))
     if k != 'ngoc': at['TEXCOORD_0'] = ac(uv.astype('<f4'), 5126, 'VEC2', 34962)
     else: at['COLOR_0'] = ac(np.c_[np.vstack([g[6] for g in G]).clip(0, 1) * 255 + .5, np.full(len(v), 255)].astype('u1'), 5121, 'VEC4', 34962, True)

@@ -151,7 +151,7 @@ function rigHero(L, rim) {
     { const vv = Math.abs(v) < .3 ? .3 * Math.sign(v || 1) : v; O.ge?.step(B, at, dt, d, sp, X, Y, wp, p => { const x = (p[0] - X) / k0 / vv, y = (p[1] - Y) / k0 - piv; return [x * cr + y * srr, -x * srr + y * cr + piv]; }, hx, hy, k0); }
     geo.attributes.position.needsUpdate = true;
     /* nét mặt, chớp mắt */
-    blink -= dt; if (blink < -.13) blink = rnd(1.8, 5); const fc = st === 'dead' ? 1 : st === 'hurt' ? 4 : shout || (O.win ? 3 : ef) || (blink < 0 ? 1 : O.mood || 0); if (fc !== face) { face = fc; setUv('head', fc); }
+    blink -= dt; if (blink < -.13) blink = rnd(1.8, 5); const fc = st === 'dead' ? 1 : st === 'hurt' ? 4 : shout || (O.win ? 3 : ef) || (blink < 0 && !q.mo ? 1 : O.mood || 0); if (fc !== face) { face = fc; setUv('head', fc); }
     /* đặt lên màn hình */
     body.scale.set(v, 1, 1); const sg = Math.sign(v) || 1; body.rotation.z = -rr * sg; const pv = piv * PX; body.position.set(Math.sin(-rr * sg) * pv, pv - Math.cos(rr) * pv, 0); if (st === 'dead') { const e = clamp(1 - Math.abs(off[14]) / 1.4, 0, 1); body.position.y -= pv * .84 * qs(e); }
     glow.visible = mat.u.uRimK.value > .5; const Li = fxLight.intensity; if (Li > .01) { const D = Math.hypot(fxLight.position.x - root.position.x, fxLight.position.y - root.position.y - 1), k = Math.min(1, Li * .22) / (1 + D * D * .16); mat.u.uL.value.copy(fxLight.color).multiplyScalar(k); } else mat.u.uL.value.setRGB(0, 0, 0); O.foot(st === 'dead' ? .5 : 0);

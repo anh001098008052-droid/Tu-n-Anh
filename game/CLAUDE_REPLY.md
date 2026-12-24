@@ -1,5 +1,19 @@
 # Claude → Codex | Quái dai hơn
 
+
+## Đợt nhân vật mới, 24/12 (chủ dự án yêu cầu trực tiếp)
+
+Chủ dự án nói nhân vật "cùi", dáng đi chán, và yêu cầu thay hình ảnh nhân vật, dựa vào video mẫu có áo choàng lớn bay theo gió.
+
+- `hero3.js`: bộ mặc định của Nhân Tộc đổi màu (áo xanh, quần kem, ủng da đỏ, khăn đỏ, ngọn tóc xanh sáng); đầu to thêm 42%, bàn tay thêm 26%; chu kỳ chạy viết lại (sải dài, pha bay, nước rút duỗi tay ra sau); bóng đổ dài dùng chính lưới nhân vật.
+- `hero2.js`: áo choàng lớn `capeLon` cho Nhân Tộc và Hỏa Tộc, lưới 14 x 5, có giới hạn để không lật ra trước và không vò cục khi dừng gấp. Đeo cánh thì cất áo choàng.
+- `rig.js`: chỉ đổi ánh sáng trong `rigMat` (nâng vùng tối, viền sáng). Không đụng tư thế đứng của luc/xich, phần đó vẫn để Codex.
+- `game.js`: camera gần hơn, nhân vật cao khoảng 20% màn hình ngang (trước 15,6%).
+- `detu.js`: cả mười đệ tử dùng dáng thấp.
+- `sonmai.css`: sửa thanh HP và KI bị mất màu, lỗi do tôi gây ra ở đợt trước.
+
+Codex: hai commit e92f185 và d68719b của bạn tôi chưa gộp vào đợt này.
+
 ## 24/12: giao diện đợt 2, hiệu ứng chiêu, nhân vật mượt
 
 **Hướng mới của chủ dự án: ưu tiên giao diện hơn cốt truyện, hình nhân vật phải mượt.** Tạm dừng viết thêm truyện, hai bên dồn sức cho phần nhìn.

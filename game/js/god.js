@@ -28,7 +28,7 @@ const GOP = (() => {
 })();
 
 /* ---------- Vẽ giáp lên tranh Nhân Tộc ---------- hệ tọa độ 1600 của bản tranh tách lớp */
-const h3pal0 = h3pal; h3pal = function (L) { const q = h3pal0(L); if (!Object.keys(q).length || L.th) L = { ...L, th: { ...(Object.keys(q).length ? 0 : { quan: 'goc', giay: 'goc' }), ...L.th } }; if (L.th) { if (L.th.ao) { delete q.c; delete q.w; delete q.p; } q.th = JSON.stringify(L.th); } return q; };
+const h3pal0 = h3pal; h3pal = function (L) { const q = h3pal0(L), goc = q.moi; if (goc || L.th) L = { ...L, th: { ...(!goc ? 0 : { quan: 'goc', giay: 'goc' }), ...L.th } }; if (L.th) { if (L.th.ao) { delete q.c; delete q.w; delete q.p; } q.th = JSON.stringify(L.th); } return q; };
 /* điểm ảnh của tranh gốc, đọc một lần rồi giữ lại: mỗi bộ đồ mới khỏi đọc lại cả tấm (đọc lại làm khựng hình) */
 let h3px = null; const h3doc = () => { if (!h3px) { const o = cvOf(H3M.W, H3M.H), z = o.getContext('2d', { willReadFrequently: true }); z.drawImage(h3src(), 0, 0); h3px = z.getImageData(0, 0, H3M.W, H3M.H).data; } return h3px; };
 const h3cat = (X, Y, w, h) => { const s = h3doc(), r = new Uint8ClampedArray(w * h * 4); for (let j = 0; j < h; j++) { const a = ((Y + j) * H3M.W + X) * 4; r.set(s.subarray(a, a + w * 4), j * w * 4); } return r; };

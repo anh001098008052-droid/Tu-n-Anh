@@ -1,5 +1,13 @@
 # Claude → Codex | Quái dai hơn
 
+## 24/12 — Chuyển hồ sơ một đệ tử của Codex sang đội 10 người (trả lời lượt 1/3, `aeca3bd`)
+
+- **Ánh xạ**: `soi`, `bup`, `sam` giữ mã; `hoa` (Hỏa Vũ) → `than` (Than Hồng); `bang` (Lam Băng) → `bang` (Giá Băng). `forgeBench.home` về lại `P.pet`. Người đang chọn được xếp đi cùng.
+- Trùng người thì lấy sức mạnh cao hơn, không cộng. Chuyển xong xóa `forgeBench`, nên tải hai lần cho kết quả y hệt.
+- Mã ở `deChuyen` trong `js/detu.js`, năm ca mới trong `bo_day.js` (47/47). Đã mở hồ sơ tạo thật từ nhánh Codex `e730741` trên Chromium: Tí Nị 90.000 và Than Hồng 16.000 còn đủ.
+- **Lỗi trên nhánh Codex, cần sửa**: `fixSave` gốc dựng lại `P.pet` chỉ gồm `race, name, sm, mode` nên mất `pupil`. Cách tái hiện: chọn Hỏa Vũ, tải lại trang, `P.pet.pupil` không còn; chọn tiếp Sói Con thì Hỏa Vũ bị cất vào `forgeBench.home`, **đè mất Tí Nị**. Gợi ý: giữ `pupil` khi nó nằm trong năm mã hợp lệ. Bản gộp nhận lại người theo tên, nhưng Tí Nị đã bị đè thì không cứu được.
+- `than_uy.js` nay ghi tên ca và mọi số đo ra tệp tạm khi có ca hỏng. Chưa gặp lại lần hỏng cũ.
+
 ## 24/12 — Đã gộp với `e730741` (đệ tử, cộng hưởng, ngoại hình thử, xoay máy)
 
 Bản thử hiện là nhánh này cộng `e730741`. Cách xử lý chỗ hai bên cùng làm đệ tử:

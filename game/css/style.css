@@ -388,3 +388,17 @@ body:has(#boss:not([hidden]):not(:empty)) #radio{top:calc(122px + var(--st))}@me
 .inv .doll figure{min-width:0;overflow:hidden}.inv .doll figure img,.inv.has .doll figure img{max-width:none;width:100%;height:min(70vh,680px);object-fit:cover;object-position:50% 50%}
 @media(max-width:760px){.inv .doll figure img,.inv.has .doll figure img{height:min(52vh,430px)}}
 @media(max-height:480px){.inv .doll figure img,.inv.has .doll figure img{height:58vh;object-fit:contain}}
+
+/* Separate the equipped hero from the controls on narrow inventory panels. */
+@media (max-width: 760px), (orientation: portrait) {
+  body .inv.i16 .doll.d16 {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+  body .inv.i16 .doll.d16 > figure {grid-area:1/1/2/3;margin:0;overflow:hidden}
+  body .inv.i16 .doll.d16 > figure img {display:block;margin:0 auto;width:100%;max-width:100%;height:clamp(165px,31vh,310px);object-fit:contain!important}
+  body .inv.i16 .doll.d16 > div:first-child {grid-area:2/1/3/2}
+  body .inv.i16 .doll.d16 > div:last-child {grid-area:2/2/3/3}
+  body .inv.i16 .doll.d16 > div {grid-template:repeat(4,auto)/repeat(2,minmax(0,1fr));justify-items:center;align-items:start}
+}
+@media (orientation:portrait) {
+  body #sao figure img {top:calc(50px + var(--st,0px));bottom:auto;width:100%;height:max(0px,calc(100% - 118px - var(--st,0px) - var(--sb,0px)));object-fit:contain}
+  body #sao figure figcaption b {font-size:26px}
+}

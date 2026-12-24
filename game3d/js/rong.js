@@ -18,7 +18,7 @@ ${m.ten === 'mang' || m.ten === 'long' ? `{vec3 L=directionalLights[0].direction
 outgoingLight+=uSang.rgb*(uSang.a*(.12+f*1.6));}\n#include <opaque_fragment>`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + GIU); }; BMR.push(M2); return M2; }
 RG.uSang = { value: new T.Vector4(.3, 1.6, 1.3, 0) }; /* màu và độ mạnh của ánh linh khí phủ lên thân khi tung chiêu */
 
-async function taiRong(b) { const nhe = CD.muc < 2 || innerWidth < 900 && DT; RG.glb = await docGLB(await taiTep('ho/thanhlong' + (nhe ? '-nhe' : '') + '.glb', b), nhe && CD.muc < 1 ? 1024 : 4096); }
+async function taiRong(b) { const nhe = CD.muc < 2 || innerWidth < 900 && DT; let t; try { t = await taiTep('ho/thanhlong' + (nhe ? '-nhe' : '') + '.glb', b); } catch { await taiMa('ho/duphong.js'); const c = atob(RONG_DP), o = new Uint8Array(c.length); for (let i = 0; i < c.length; i++) o[i] = c.charCodeAt(i); t = o.buffer; window.RONG_DP = null; } RG.glb = await docGLB(t, nhe && CD.muc < 1 ? 1024 : 4096); }
 const TUYT = {}, MAT_R = {}; /* tên xương -> số; các nhóm xương để đè hoạt ảnh */
 function dungRong() {
   const G = RG.glb, root = new T.Group(), bs = G.xuong.map((x, i) => { const b = new T.Bone(); b.name = x.ten; b.position.fromArray(x.p); TUYT[x.ten] = i; return b; }); G.xuong.forEach((x, i) => x.con.forEach(c => bs[i].add(bs[c]))); root.add(bs[0]); scene.add(root); moiR = moiTruong(); const vl = G.vl.map(vatLieuR), sk = new T.Skeleton(bs, G.xuong.map(x => x.ng)), L = G.luoi.map((m, i) => { const g = new T.Group(); for (const q of m.manh) { const s = new T.SkinnedMesh(q.g, vl[q.vl]); s.bind(sk, new T.Matrix4()); s.frustumCulled = false; s.receiveShadow = true; g.add(s); } root.add(g); return g; });

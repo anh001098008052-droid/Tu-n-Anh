@@ -188,7 +188,7 @@ function makeDragon() {
       bg.attributes.position.needsUpdate = bg.attributes.normal.needsUpdate = mg.attributes.position.needsUpdate = true;
       head.position.copy(h).add(hp.set(0, .15, .5)); head.rotation.set(.12 + Math.sin(t) * .05, Math.sin(t * .5) * .25, Math.sin(t * .7) * .05);
       for (const w of wh) { w.pts.forEach((p, i) => { const v = i / 11; p.set(h.x + w.s * (.5 + v * 2.6), h.y + .1 - v * v * 1.6 + Math.sin(t * 2.4 - v * 5) * .4 * v, h.z + 2.3 - v * 1.2); }); w.l.geometry.dispose(); w.l.geometry = new T3.TubeGeometry(new T3.CatmullRomCurve3(w.pts), 22, .05, 5); }
-    }, dispose() { bg.dispose(); bm.dispose(); mg.dispose(); mane.material.dispose(); root.parent?.remove(root); },
+    }, dispose() { bg.dispose(); bm.dispose(); mg.dispose(); mane.material.dispose(); root.traverse(m => m.geometry?.dispose()); /* cả râu, mắt, vuốt */ root.parent?.remove(root); },
   };
 }
 

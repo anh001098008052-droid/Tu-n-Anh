@@ -8,7 +8,7 @@ const SXD = {
   rock(x, c) { x.translate(128, 128); const p = new Path2D('M-30-108L40-104L92-60L110 12L72 82L10 112L-62 90L-108 28L-92-54Z'), g = x.createRadialGradient(-30, -40, 10, 0, 0, 120); g.addColorStop(0, '#a8705a'); g.addColorStop(.6, '#5a3040'); g.addColorStop(1, '#2a1424'); x.lineJoin = x.lineCap = 'round'; x.lineWidth = 14; x.strokeStyle = '#180a14'; x.stroke(p); x.fillStyle = g; x.fill(p); for (const [w, s] of [[15, c], [6, '#fff6c0']]) { x.lineWidth = w; x.strokeStyle = s; x.stroke(new Path2D('M-70-40L-20-10L6-62M-20-10L-34 50L16 84M-34 50L-82 44M34 10L78-22M34 10L50 58M34 10L-20-10')); } },
 };
 let sxCv = (n, c) => { const v = cvOf(256, 256); SXD[n](v.getContext('2d'), c); return v; };
-const sxM = (n, c, w, h = w) => { const t = texOf('sx' + n + c, () => sxCv(n, c)); t.ref = (t.ref || 0) + 1; const m = new T3.Mesh(gQuad, paintMat(t)); m.scale.set(w / 2 * S, h / 2 * S, 1); m.renderOrder = 6; m.frustumCulled = false; return m; };
+const sxM = (n, c, w, h = w) => { const t = texOf('sx' + n + c, () => sxCv(n, c)); const m = new T3.Mesh(gQuad, paintMat(t)); /* khóa sx không bao giờ bị dọn nên không cần đếm ref */ m.scale.set(w / 2 * S, h / 2 * S, 1); m.renderOrder = 6; m.frustumCulled = false; return m; };
 const near = (x, r) => foes.filter(f => !f.dead && Math.abs(f.x - x) < r + f.r);
 
 const SKX = {

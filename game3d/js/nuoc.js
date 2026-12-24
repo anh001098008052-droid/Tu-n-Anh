@@ -1,36 +1,42 @@
 /* TRỜI, BIỂN, HỒ, THÁC, MÂY */
 const mauTroi = { dinh: new T.Color('#2f78cf'), chan: new T.Color('#f3d9b0'), may: new T.Color('#fff6e8'), bong: new T.Color('#a9b9cc') };
-const CHAN = T.ShaderChunk.fog_pars_fragment.match(/vec3 chanTroi[^\n]*/)[0] + '\n';
-const troiM = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { nh: { value: nhieuTex }, uT, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, n: { value: NANG }, dem: { value: 0 } }, vertexShader: 'varying vec3 r;void main(){r=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w;}', fragmentShader: `${CHAN}uniform sampler2D nh;uniform float uT,dem;uniform vec3 d,c,m,b,n;varying vec3 r;
-float f(vec2 p){return texture2D(nh,p).r*.62+texture2D(nh,p*3.1+.3).r*.26+texture2D(nh,p*9.3).g*.12;}
-void main(){vec3 e=normalize(r);float h=max(e.y,0.),s=max(dot(e,n),0.);vec3 H=chanTroi(e);vec3 a=mix(H,d,1.-exp(-h*3.4));a=mix(a,vec3(1.1,.78,.44),pow(s,5.)*.5);
-vec2 p=e.xz/(h+.12)*.11+vec2(uT*.0011,uT*.0004);float k=f(p),g=f(p+n.xz*.035),q=smoothstep(.54,.72,k)*smoothstep(.03,.24,h);vec3 w=mix(m*1.12,b,clamp((g-.52)*2.2,0.,.85));w+=m*pow(s,9.)*.9*(1.-q*.5);a=mix(a,w,q*.9);
-a+=vec3(1.,.78,.45)*(smoothstep(.99935,.9997,s)*14.+pow(s,350.)*2.2+pow(s,24.)*.28)*(1.-q*.75);
-if(dem>0.){vec2 t=e.xz/(h+.3)*62.;vec2 i=floor(t);float z=fract(sin(dot(i,vec2(12.9,78.2)))*43758.5);float o=step(.972,z)*smoothstep(.06+fract(z*77.)*.17,.0,length(fract(t)-.5))*(.6+.4*sin(uT*2.+z*90.));a=mix(a,a*.12+vec3(.012,.02,.06),dem)+o*dem*(1.-q)*2.4*smoothstep(0.,.15,h);}
+const CHAN = 'uniform vec3 uKK[16];\n' + T.ShaderChunk.fog_pars_fragment.match(/vec3 chanTroi[^\n]*/)[0] + '\n';
+/* troi.js điều khiển: mây dày thêm, độ rõ của mặt trời, chớp ở xa (hướng, độ sáng), đêm */
+const uMayT = { value: 0 }, uSang = { value: 1 }, uSet = { value: new T.Vector4(0, 1, 0, 0) }, uDem = { value: 0 }, SAOT = `uniform float uMay,uSang;uniform vec4 uSet;
+vec3 saoTroi(vec3 e,vec3 t){vec3 c=vec3(0.);for(int k=0;k<2;k++){vec3 p=e*(k<1?78.:150.),i=floor(p);float z=fract(sin(dot(i,vec3(12.99,78.23,37.72)))*43758.5),y=fract(z*917.3);vec3 f=fract(p)-.5-(vec3(y,fract(y*31.),fract(y*77.))-.5)*.5;c+=mix(vec3(.75,.85,1.2),vec3(1.2,1.,.75),fract(y*13.))*step(k<1?.984:.972,z)*smoothstep(k<1?.17:.2,0.,length(f))*(k<1?2.6:.9)*(.7+.3*sin(uT*(1.+y*2.)+y*60.));}
+float g=dot(e,normalize(vec3(.62,.30,-.52))),b=exp(-g*g*13.),n=texture2D(nh,e.xy*.55+e.z*.4).r,m=texture2D(nh,e.zy*1.3+e.x*.9).g;c+=mix(vec3(.10,.13,.25),vec3(.30,.22,.24),n)*b*smoothstep(.25,.75,n*.6+m*.5)*.62*(1.-smoothstep(.5,.62,m)*exp(-g*g*70.)*.7);
+float a=dot(e,t);vec2 q=vec2(dot(e,normalize(cross(t,vec3(0.,1.,0.)))),e.y-t.y)*26.;c*=1.-smoothstep(.9988,.99935,a);c+=vec3(1.,.96,.86)*smoothstep(.99925,.99938,a)*(1.05-.5*smoothstep(.42,.62,texture2D(nh,q*.16+.2).r))*1.7+vec3(.35,.42,.62)*(pow(max(a,0.),600.)*.5+pow(max(a,0.),40.)*.22);return c;}
+`;
+const troiM = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { nh: { value: nhieuTex }, uT, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, n: { value: NANG }, uKK, uMay: uMayT, uSang, uSet, dem: { value: 0 } }, vertexShader: 'varying vec3 r;void main(){r=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w;}', fragmentShader: `${CHAN}uniform sampler2D nh;uniform float uT,dem;uniform vec3 d,c,m,b,n;varying vec3 r;
+${SAOT}float f(vec2 p){return texture2D(nh,p).r*.62+texture2D(nh,p*3.1+.3).r*.26+texture2D(nh,p*9.3).g*.12;}
+void main(){vec3 e=normalize(r);float h=max(e.y,0.),s=max(dot(e,n),0.);vec3 H=chanTroi(e);vec3 a=mix(H,d,1.-exp(-h*3.4));a=mix(a,vec3(1.1,.78,.44),pow(s,5.)*.5*uSang);
+vec2 p=e.xz/(h+.12)*.11+vec2(uT*.0011,uT*.0004);float k=f(p),g=f(p+n.xz*.035),q=smoothstep(.54-uMay,.72-uMay*.8,k)*smoothstep(.03-uMay*.1,.24-uMay*.35,h);vec3 w=mix(m*1.12,b,clamp((g-.52+uMay*.6)*2.2,0.,.85+uMay*.2));w+=m*pow(s,9.)*.9*(1.-q*.5)*uSang;a=mix(a,w,q*.9);
+a+=vec3(1.,.78,.45)*(smoothstep(.99935,.9997,s)*14.+pow(s,350.)*2.2+pow(s,24.)*.28)*(1.-q*.75)*uSang;
+if(dem>.01)a+=saoTroi(e,n)*dem*(1.-min(1.,q*1.25))*smoothstep(-.02,.2,e.y);a+=vec3(.62,.70,1.)*uSet.w*(.12+q*.9)*(.12+pow(max(dot(e,uSet.xyz),0.),7.));
 gl_FragColor=vec4(a,1.);}` });
 const troiDom = new T.Mesh(new T.SphereGeometry(1, 32, 20), troiM); troiDom.frustumCulled = false; troiDom.renderOrder = -10; scene.add(troiDom);
 
-const nuocM = (muc, bien) => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, da: { value: datTex }, uT, y: { value: muc }, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, n: { value: NANG }, sau: { value: new T.Color(bien ? '#0b5f94' : '#12676e') }, nong: { value: new T.Color(bien ? '#3fdcd2' : '#4fb8a0') } },
+const nuocM = (muc, bien) => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, da: { value: datTex }, uT, y: { value: muc }, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, n: { value: NANG }, uKK, uSang, sau: { value: new T.Color(bien ? '#0b5f94' : '#12676e') }, nong: { value: new T.Color(bien ? '#3fdcd2' : '#4fb8a0') } },
   vertexShader: '#include <fog_pars_vertex>\nvarying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 mvPosition=viewMatrix*p;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
-uniform sampler2D nh,da;uniform float uT,y;uniform vec3 d,c,n,sau,nong;varying vec3 w;
-void main(){vec2 p=w.xz;float D=length(cameraPosition-w);vec2 u=(p+${fv(NUA)})/${fv(RONG)};float ng=step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5),h=mix(-12.,texture2D(da,u).r*20.-12.,ng),z=max(y-h,0.);
-float xa=1./(1.+D*.006);vec2 a=texture2D(nh,p*.013+vec2(uT*.008,uT*.005)).rg-.5,b=texture2D(nh,p*.047-vec2(uT*.011,-uT*.014)).rg-.5,e=texture2D(nh,p*.17+vec2(uT*.03,uT*.02)).gb-.5;vec3 N=normalize(vec3((a*.5+b*.55+e*.42*xa)*mix(.35,1.,xa),1.).xzy);
-vec3 V=normalize(cameraPosition-w),r=reflect(-V,N);r.y=abs(r.y);float f=.03+.97*pow(1.-max(dot(N,V),0.),4.6);vec3 sky=mix(chanTroi(r),d,1.-exp(-r.y*3.4)),s=mix(nong,sau,1.-exp(-z*.26));s*=.55+.5*max(n.y,0.)+a.x*.35;s+=nong*max(0.,a.y+b.x)*.5*exp(-z*.12);
-vec3 o=mix(s,sky,min(f*.8,.62));float g=pow(max(dot(r,n),0.),190.)*7.+pow(max(dot(r,n),0.),26.)*.35;o+=vec3(1.,.82,.52)*g;
-float bo=z+(texture2D(nh,p*.05).r-.5)*1.4,l=sin(bo*3.4-uT*1.15+texture2D(nh,p*.02).r*7.),q=smoothstep(.55,.95,l)*smoothstep(2.2,.3,z)+smoothstep(.45,.0,z);q*=smoothstep(.36,.62,texture2D(nh,p*.21+uT*.012).g)*1.25;o=mix(o,vec3(.96,.98,.97),clamp(q,0.,.92));
+uniform sampler2D nh,da;uniform float uT,y,uSang;uniform vec3 d,c,n,sau,nong;varying vec3 w;
+${GONM}void main(){vec2 p=w.xz;float D=length(cameraPosition-w);vec2 u=(p+${fv(NUA)})/${fv(RONG)};float ng=step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5),h=mix(-12.,texture2D(da,u).r*20.-12.,ng),z=max(y-h,0.);
+float xa=1./(1.+D*.006);vec2 gm=uKK[6].z>.01&&D<70.?gonMua(p)*uKK[6].z*smoothstep(70.,20.,D):vec2(0.);vec2 a=texture2D(nh,p*.013+vec2(uT*.008,uT*.005)).rg-.5,b=texture2D(nh,p*.047-vec2(uT*.011,-uT*.014)).rg-.5,e=texture2D(nh,p*.17+vec2(uT*.03,uT*.02)).gb-.5;vec3 N=normalize(vec3((a*.5+b*.55+e*.42*xa)*mix(.35,1.,xa)*(1.+uKK[6].z*.5)+gm*.55,1.).xzy);
+vec3 V=normalize(cameraPosition-w),r=reflect(-V,N);r.y=abs(r.y);float f=.03+.97*pow(1.-max(dot(N,V),0.),4.6);vec3 sky=mix(chanTroi(r),d,1.-exp(-r.y*3.4)),s=mix(nong,sau,1.-exp(-z*.26));s*=(.55+.5*max(n.y,0.)+a.x*.35)*uKK[7];s+=uKK[7]*nong*max(0.,a.y+b.x)*.5*exp(-z*.12);
+vec3 o=mix(s,sky,min(f*.8,.62));float g=pow(max(dot(r,n),0.),190.)*7.+pow(max(dot(r,n),0.),26.)*.35;o+=vec3(1.,.82,.52)*g*uSang;
+float bo=z+(texture2D(nh,p*.05).r-.5)*1.4,l=sin(bo*3.4-uT*1.15+texture2D(nh,p*.02).r*7.),q=smoothstep(.55,.95,l)*smoothstep(2.2,.3,z)+smoothstep(.45,.0,z);q*=smoothstep(.36,.62,texture2D(nh,p*.21+uT*.012).g)*1.25;o=mix(o,vec3(.96,.98,.97)*uKK[7],clamp(q,0.,.92));
 gl_FragColor=vec4(o,clamp(1.-exp(-z*.75)+f*.6+q,0.,.985));
 #ifdef USE_FOG
 gl_FragColor.rgb=suong(gl_FragColor.rgb,vFogW);
 #endif
 }` });
-const thacM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, uT }, vertexShader: '#include <fog_pars_vertex>\nvarying vec2 v;void main(){v=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
-uniform sampler2D nh;uniform float uT;varying vec2 v;void main(){float t=uT*.55;float a=texture2D(nh,vec2(v.x*1.3,v.y*.42+t)).r,b=texture2D(nh,vec2(v.x*3.7+.4,v.y*.9+t*1.5)).g,c=a*.6+b*.55;float e=smoothstep(0.,.16,v.x+(b-.5)*.12)*smoothstep(1.,.84,v.x+(b-.5)*.12);vec3 o=mix(vec3(.38,.66,.76),vec3(1.05,1.08,1.08),smoothstep(.42,.72,c));gl_FragColor=vec4(o,e*smoothstep(.2,.52,c+.22)*(.72+.28*v.y));
+const thacM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, uKK, nh: { value: nhieuTex }, uT }, vertexShader: '#include <fog_pars_vertex>\nvarying vec2 v;void main(){v=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
+uniform sampler2D nh;uniform float uT;varying vec2 v;void main(){float t=uT*.55;float a=texture2D(nh,vec2(v.x*1.3,v.y*.42+t)).r,b=texture2D(nh,vec2(v.x*3.7+.4,v.y*.9+t*1.5)).g,c=a*.6+b*.55;float e=smoothstep(0.,.16,v.x+(b-.5)*.12)*smoothstep(1.,.84,v.x+(b-.5)*.12);vec3 o=mix(vec3(.38,.66,.76),vec3(1.05,1.08,1.08),smoothstep(.42,.72,c));gl_FragColor=vec4(o*uKK[7],e*smoothstep(.2,.52,c+.22)*(.72+.28*v.y));
 #ifdef USE_FOG
 gl_FragColor.rgb=suong(gl_FragColor.rgb,vFogW);
 #endif
 }` });
 /* tấm mềm luôn quay về người nhìn: mây, hơi nước, khói */
-const mayM = o => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, uT, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, al: { value: o } }, vertexShader: `#include <fog_pars_vertex>
+const mayM = o => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, uT, uKK, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, al: { value: o } }, vertexShader: `#include <fog_pars_vertex>
 attribute vec4 k;varying vec2 v;varying float s;uniform float uT;void main(){v=uv;s=k.w;vec4 mvPosition=viewMatrix*vec4(k.xyz+vec3(sin(uT*.05+k.w)*6.,0.,uT*0.),1.);mvPosition.xy+=position.xy;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`, fragmentShader: `#include <fog_pars_fragment>
 uniform sampler2D nh;uniform vec3 m,b;uniform float uT,al;varying vec2 v;varying float s;void main(){vec2 p=v-.5;float r=length(p)*2.,n=texture2D(nh,v*.5+vec2(s*.37+uT*.004,s*.71)).r*.7+texture2D(nh,v*1.7+s-uT*.006).r*.3,a=smoothstep(1.,.25,r+(.5-n)*1.5);vec3 o=mix(b*1.05,m*1.18,smoothstep(.25,.8,v.y+(n-.5)*.8));gl_FragColor=vec4(o,a*a*al);
 #ifdef USE_FOG

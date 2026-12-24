@@ -521,7 +521,7 @@ update=function(dt){
   const result=damageHit(f,dmg,o)
   if(P?.slot==='forgePilot2'&&!reduced.matches&&hp>0&&f.hp<hp&&Number.isFinite(x+y)){
    if(impacts.length>=3)impacts.shift()
-   impacts.push({x,y,map,t:G.time,power:f.hp<=0?1.35:o.pet ? .65:f.forge?1.12:.85,color:o.pet?'#47faff':o.c||'#ff9136'})
+   impacts.push({x,y,map,t:G.time,power:f.hp<=0?1.35:o.pet ? .65:f.forge?1.12:.85,wing:!!o.pet,color:o.pet?(o.c||'#47faff'):o.c||'#ff9136'})
   }
   return result
  }
@@ -549,7 +549,23 @@ update=function(dt){
     ctx.beginPath();ctx.ellipse(0,0,r*(1+i*.34),r*(.83-i*.56),-.25,0,Math.PI*2)
     ctx.strokeStyle=i?'#fff6d9':b.color;ctx.lineWidth=(1-u)*(i?2:5);ctx.stroke()
    }
-   for(let j=0;j<19;j++){
+   if(b.wing){
+    ctx.save()
+    ctx.translate(0,-u*30)
+    for(let side=0;side<2;side++){
+     ctx.scale(-1,1)
+     for(let feather=0;feather<4;feather++){
+      const x=r*(2.05-feather*.28),y=r*(-1.12+feather*.45+u*.36)
+      ctx.beginPath();ctx.moveTo(4,5)
+      ctx.quadraticCurveTo(x*.42,y-12,x,y-25)
+      ctx.quadraticCurveTo(x*.82,y+5,4,5)
+      ctx.fillStyle=b.color;ctx.fill()
+      ctx.strokeStyle='#f9ffff';ctx.lineWidth=1.4;ctx.stroke()
+     }
+    }
+    ctx.restore()
+   }
+   for(let j=0;j<(b.wing?8:19);j++){
     ctx.rotate(2.4)
     const tip=r*(.8+j%5*.22),w=(1-u)*(j%3?2:5)
     ctx.fillStyle=j%3?b.color:'#fffce5'
@@ -561,6 +577,7 @@ update=function(dt){
  UI.overlay=function(){
   overlay.call(this)
   drawImpacts()
+  if(effect&&foes.some(f=>f.forge&&!f.dead&&f.pulse>=2&&!f.open)){effect=null;return}
   if(!effect||!P1||UI.modal||P1.dead||effect.map!==W.map||reduced.matches||P.slot!=='forgePilot2')return
   const {i,t,d}=effect,u=(G.time-t)/(i?.55:.32)
   if(u<0||u>=1){effect=null;return}

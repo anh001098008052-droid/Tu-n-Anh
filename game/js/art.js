@@ -74,6 +74,8 @@ function artOf(L) {
 function* toSan(L) { const A = artOf(L); let k, c; if (!A.gen) return null; if (A.b === 'lam') { const q = h3pal(L); k = 'h3{' + JSON.stringify(q) + '}'; if (!ART.tex[k]) c = yield* h3atlasG(q); } else { k = 'rig' + A.key; if (!ART.tex[k]) { const s = yield* A.gen(); yield; c = rigAtlas(A.b, s); } } const t = texOf(k, () => c); t.ref++; return t; }
 
 /* ---------- Tấm hình đứng ---------- */
+/* Quay người theo góc thật quanh trục đứng: vào chậm, giữa nhanh, ra chậm, khoảng 0,13 giây. O.qg: góc từ -1 (trái) đến 1 (phải) */
+function xoayNguoi(O, dt, hep) { if (O.qg == null) O.qg = O.dir; O.qg = O.dir > 0 ? Math.min(1, O.qg + dt * 15) : Math.max(-1, O.qg - dt * 15); O.sx = Math.sin(O.qg * Math.PI / 2); const m = Math.sqrt(hep * hep + (1 - hep * hep) * O.sx * O.sx); return O.qg < 0 || !O.qg && O.dir < 0 ? -m : m; }
 function paintMat(tex) {
   return new T3.ShaderMaterial({ transparent: true, depthWrite: false, side: T3.DoubleSide, blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneMinusSrcAlphaFactor,
     uniforms: { map: { value: tex }, rc: { value: new T3.Vector4(0, 0, 1, 1) }, uFlash: { value: 0 }, uRim: { value: col('#ffffff') }, uRimK: { value: 0 }, uTint: { value: new T3.Color(1, 1, 1) }, a: { value: 1 }, px: { value: new T3.Vector2(1 / tex.image.width, 1 / tex.image.height) } },

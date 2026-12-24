@@ -1,5 +1,5 @@
 /* node sanh_chinh.js <thư mục game> : màn hình chính phải có màu, tranh nền phải dọn sạch khi vào game và quay ra, chữ không tràn ô */
-const { chromium } = require('playwright'), path = require('path'), dir = path.resolve(process.argv[2] || path.join(__dirname, '../../game'));
+const { chromium } = require('playwright'), path = require('path'), dir = path.resolve(process.argv[2] || process.env.GAME || path.join(__dirname, '../../game'));
 let sai = 0, n = 0; const kt = (t, d, x = '') => { n++; if (!d) sai++; console.log((d ? 'đạt  ' : 'HỎNG ') + t + (d ? '' : '  ' + x)); };
 (async () => {
   setTimeout(() => { console.log('QUÁ GIỜ'); process.exit(1); }, 110000);
@@ -15,8 +15,8 @@ let sai = 0, n = 0; const kt = (t, d, x = '') => { n++; if (!d) sai++; console.l
     kt(`${w}x${h} ${kieu}: không gì ra ngoài màn hình, không đè nhau`, !r.o.length && !r.de && !r.tr, JSON.stringify(r));
   }
   await p.setViewportSize({ width: 844, height: 390 });
-  const L = []; for (let i = 0; i < 9; i++) { L.push(await p.evaluate(() => { const s = newSave('lam', 'Thử', 2); s.cn.p0 = 1; startGame(s); UI.daily = () => {}; UI.modal = null; for (let i = 0; i < 10; i++) update(1 / 60); drawFrame(); return { tex: R3.info.memory.textures, geo: R3.info.memory.geometries, sky: sky.visible }; })); const d = await dem(); if (!i) kt('vào game: bầu trời và cảnh hiện lại, không còn tranh nền', L[0].sky && !d.tranh, JSON.stringify([L[0], d])); await p.evaluate(() => showTitle()); await mau(); }
-  kt('ra vào chín lần không tích thêm ảnh hay lưới', L[8].tex <= L[5].tex + 1 && L[8].geo <= L[5].geo + 1, JSON.stringify(L));
+  /* ảnh nền nạp dần nên số ảnh tăng vài vòng đầu: chờ đứng yên 4 vòng liền; rò thật thì không bao giờ đứng */ const L = [], yen = () => L.length > 5 && L.slice(-4).every(q => q.tex <= L[L.length - 4].tex && q.geo <= L[L.length - 4].geo + 1); for (let i = 0; i < 30 && !yen(); i++) { L.push(await p.evaluate(() => { const s = newSave('lam', 'Thử', 2); s.cn.p0 = 1; startGame(s); UI.daily = () => {}; UI.modal = null; for (let i = 0; i < 10; i++) update(1 / 60); drawFrame(); return { tex: R3.info.memory.textures, geo: R3.info.memory.geometries, sky: sky.visible }; })); const d = await dem(); if (!i) kt('vào game: bầu trời và cảnh hiện lại, không còn tranh nền', L[0].sky && !d.tranh, JSON.stringify([L[0], d])); await p.evaluate(() => showTitle()); await mau(); }
+  kt('ra vào nhiều lần: số ảnh và lưới đứng yên, sau ' + L.length + ' vòng', yen(), JSON.stringify(L));
   m = await mau(); kt('quay lại màn hình chính vẫn có màu', m > 25, m.toFixed(1)); kt('không lỗi trang', !loi.length, loi.slice(0, 3).join(' | '));
   console.log(`${n - sai}/${n}`); await b.close(); process.exit(sai ? 1 : 0);
 })().catch(e => { console.log('LỖI', e.message); process.exit(1); });

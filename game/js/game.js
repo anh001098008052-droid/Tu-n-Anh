@@ -98,7 +98,7 @@ const useStar = () => { const miss = P.stars.map((n, i) => n ? -1 : i).filter(i 
 
 /* ---------- Vào bản đồ ---------- */
 function enterMap(id, from) {
-  epoch++; foes.forEach(f => { f.aur?.off(); f.aur = null; f.m.dispose(); }); shots.forEach(s => killFx(s.f)); drops.forEach(d => scene.remove(d.m)); foes = []; shots = []; drops = []; timers = []; texts = [];
+  epoch++; donVet(); foes.forEach(f => { f.aur?.off(); f.aur = null; f.m.dispose(); }); shots.forEach(s => killFx(s.f)); drops.forEach(d => scene.remove(d.m)); foes = []; shots = []; drops = []; timers = []; texts = [];
   FX.slice().forEach(killFx); FX.length = 0; W.npcs.forEach(n => n.m?.dispose()); if (P1) { P1.target = null; P1.boss = null; P1.cast = null; P1.dash = null; P1.go = null; }
   buildWorld(id); const m = W.map; if (m.planet) P.map = id; arena = m.arena ? { r: 0, t: 2, on: 0 } : null; tower = id === 'thap' ? { f: 0, t: 1.5, b: {}, n: [] } : null; if (P1 && ST) recalc();
   if (!P1) P1 = { x: 0, y: 0, vx: 0, vy: 0, dir: 1, on: true, hp: 1, ki: 1, atk: 1, combo: 0, cds: Array(32).fill(0), cast: null, castT: 0, inv: 0, form: 0, shield: 0, hurt: 0, t: 0, m: null };

@@ -23,7 +23,7 @@ function sonMai(cv, o = {}) {
   for (let i = 0; i < W0 * H0 / 1500; i++) { const X = R(W0), Y = R(H0), s = R() < .06 ? R(2, 4.5) : R(.4, 1.5); x.globalAlpha = R(.15, .8); x.fillStyle = ['#ffe9a8', '#d99f35', '#fff6dc'][R(3) | 0]; x.beginPath(); x.moveTo(X, Y - s); x.lineTo(X + s * R(.4, 1), Y); x.lineTo(X, Y + s * R(.4, 1)); x.lineTo(X - s, Y + s * .2); x.fill(); } x.globalAlpha = 1;
 }
 /* tranh sơn mài làm nền cho khung nhân vật và hội thoại: vẽ một lần rồi dùng lại qua biến CSS */
-{ const c = document.createElement('canvas'); sonMai(c, { w: 460, h: 460, d: 1, dia: [.5, .43, .36] }); document.documentElement.style.setProperty('--tranh', `url(${c.toDataURL('image/jpeg', .86)})`); }
+{ const c = document.createElement('canvas'); sonMai(c, { w: 460, h: 460, d: 1.6, dia: [.5, .43, .36] }); document.documentElement.style.setProperty('--tranh', `url(${c.toDataURL('image/jpeg', .86)})`); }
 /* ---------- Sảnh chính: bức sơn mài sống. Ba tộc và rồng là hình động thật, đứng trước mặt trời thếp vàng ---------- */
 const BAC7 = [[.02, .5], [.2, .3], [.36, .42], [.52, .5], [.6, .92], [.93, .98], [.98, .46]];
 const sao7 = () => `<svg class="b7" viewBox="0 0 300 90" aria-hidden="true"><polyline pathLength="1" points="${[...BAC7, BAC7[3]].map(([a, b]) => a * 300 + ',' + b * 90).join(' ')}"/>${BAC7.map(([a, b], i) => `<path style="--i:${i}" transform="translate(${a * 300} ${b * 90}) scale(${i === 6 ? 1.25 : .9})" d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2z"/>`).join('')}</svg>`;
@@ -56,11 +56,11 @@ const portraitS = portrait; portrait = function (L, key, full) {
 /* khuôn mặt của Mộc Tộc, Hỏa Tộc khi đội mũ hay mặc giáp: chụp chính nhân vật rồi cắt từ đỉnh mũ tới vai, mũ cao cỡ nào cũng đủ */
 function matThap(L) {
   const id = 'mt' + JSON.stringify(L) + (faceHD ? 'H' : ''); if (icCache[id]) return icCache[id]; const N = faceHD ? 460 : 260, W = faceHD ? 1200 : 840; chup({ ...L, cw: null, vk: null }, id + 'r', W, W, 7.8, 1.5); delete icCache[id + 'r'];
-  const s = RI.domElement, c = cvOf(W, W), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(s, 0, 0); const d = x.getImageData(W * .2 | 0, 0, W * .62 | 0, W).data; let i = 3; while (i < d.length && d[i] < 40) i += 4;
+  const s = RC, c = cvOf(W, W), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(s, 0, 0); const d = x.getImageData(W * .2 | 0, 0, W * .62 | 0, W).data; let i = 3; while (i < d.length && d[i] < 40) i += 4;
   const u = W / (2 * 7.8 * Math.tan(23 * Math.PI / 360)), vai = W / 2 + (1.5 - 1.02) * u, dinh = Math.max(0, (i / 4 / (W * .62 | 0) | 0) - 4), z = clamp(vai - dinh, u * .9, u * 2.2), o = cvOf(N, N), y = o.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, W / 2 + u * .06 - z / 2, vai - z, z, z, 0, 0, N, N); return icCache[id] = o.toDataURL();
 }
 /* người có cánh: chụp khung rộng rồi xén sát mép hình, nên cánh to cỡ nào cũng không bị cắt */
-function tronCanh(L, id) { if (icCache[id]) return icCache[id]; chup(L, id + 'r', 900, 820, 10.2, 1.32); const s = RI.domElement, w = s.width, h = s.height, c = cvOf(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(s, 0, 0); const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0; for (let i = 0; i < w * h; i += 1) if (d[i * 4 + 3] > 24) { const X = i % w, Y = i / w | 0; if (X < a) a = X; if (X > e) e = X; if (Y < b) b = Y; if (Y > f) f = Y; } delete icCache[id + 'r']; if (e <= a) return icCache[id] = c.toDataURL(); const o = cvOf(e - a + 13, f - b + 13); o.getContext('2d').drawImage(c, a - 6, b - 6, o.width, o.height, 0, 0, o.width, o.height); return icCache[id] = o.toDataURL(); }
+function tronCanh(L, id) { if (icCache[id]) return icCache[id]; chup(L, id + 'r', 900, 820, 10.2, 1.32); const s = RC, w = s.width, h = s.height, c = cvOf(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(s, 0, 0); const d = x.getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0; for (let i = 0; i < w * h; i += 1) if (d[i * 4 + 3] > 24) { const X = i % w, Y = i / w | 0; if (X < a) a = X; if (X > e) e = X; if (Y < b) b = Y; if (Y > f) f = Y; } delete icCache[id + 'r']; if (e <= a) return icCache[id] = c.toDataURL(); const o = cvOf(e - a + 13, f - b + 13); o.getContext('2d').drawImage(c, a - 6, b - 6, o.width, o.height, 0, 0, o.width, o.height); return icCache[id] = o.toDataURL(); }
 const man = (id, html) => { let e = $(id); if (!e) { e = document.createElement('div'); e.id = id; e.className = 'man'; document.body.append(e); } e.hidden = false; e.innerHTML = html; return e; }, NGOI = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1l2.1 8.9L23 12l-8.9 2.1L12 23l-2.1-8.9L1 12l8.9-2.1z"/></svg>`;
 /* ---------- Menu Bắc Đẩu ---------- */
 UI.sao = function () {
@@ -122,3 +122,18 @@ addEventListener('keydown', e => {
 }, true);
 const enterS = UI.enter; UI.enter = function (m) { enterS.call(this, m); if (store.get('thattinh.saob')) return; setTimeout(() => { if (mode !== 'play' || UI.modal || store.get('thattinh.saob')) return; store.set('thattinh.saob', '1'); toast('Bấm chòm sao ở góc trên bên phải để mở menu và Đấu Thần', 'good'); }, 4200); };
 let xoayT; addEventListener('resize', () => { clearTimeout(xoayT); xoayT = setTimeout(() => { if (UI.modal === 'sao') { UI.modal = null; UI.sao(); } }, 200); });
+
+/* ---------- Phản hồi trên giao diện ---------- chỉ chạy khi có việc vừa xảy ra, không có gì tự nhấp nháy */
+{ const bar = $('bHp')?.parentElement; if (bar) { const u = document.createElement('u'); u.id = 'bHpT'; bar.prepend(u); } }
+{ const h0 = UI.hud; const cu = []; let hp0 = 1; UI.hud = function (f) {
+  const r = h0.call(this, f); if (!P1) return r;
+  /* vệt máu vừa mất: rút chậm hơn thanh máu; hồi máu thì theo ngay */ const v = clamp(P1.hp / ST.hp, 0, 1), t = $('bHpT'); if (t && v !== hp0) { t.style.transition = v < hp0 ? '' : 'none'; t.style.transform = `scaleX(${v})`; hp0 = v; }
+  /* chiêu vừa hồi xong: viền vàng lóe ra một nhịp */ document.querySelectorAll('#skills [data-sk]').forEach(e => { const i = +e.dataset.sk, c = P1.cds[i] || 0; if (i && cu[i] > 0 && c <= 0 && SKILLS[P.race][i].cd > 1.5) { e.classList.remove('san'); void e.offsetWidth; e.classList.add('san'); } cu[i] = c; }); return r;
+}; }
+/* thay đồ, cộng tiềm năng: lực chiến nhảy số, nhân vật lóe sáng một lần */
+let lcT = 0, lcR = 0; const cpNay = () => { try { return cpOf(ST); } catch { return 0; } };
+function lucChien(a, b) {
+  let e = $('lc'); if (!e) { e = document.createElement('div'); e.id = 'lc'; e.setAttribute('role', 'status'); document.body.append(e); } const len = b > a, d = Math.abs(b - a); e.className = len ? 'len' : 'xuong'; e.innerHTML = `<span>Lực chiến</span><b>${fmt(a)}</b><i>${len ? '+' : '-'}${fmt(d)}</i>`; void e.offsetWidth; e.classList.add('mo'); const n = e.querySelector('b'), t0 = performance.now(); cancelAnimationFrame(lcR);
+  const dem = t => { const k = clamp((t - t0) / 520, 0, 1), q = 1 - (1 - k) ** 3; n.textContent = fmt(Math.round(a + (b - a) * q)); if (k < 1) lcR = requestAnimationFrame(dem); }; if (matchMedia('(prefers-reduced-motion:reduce)').matches) n.textContent = fmt(b); else lcR = requestAnimationFrame(dem); clearTimeout(lcT); lcT = setTimeout(() => e.classList.remove('mo'), 1500);
+}
+$('win').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !P || !['eq', 'uneq', 'best', 'stat', 'stw', 'up', 'thmac'].some(k => b.dataset[k] !== undefined)) return; const a = cpNay(); setTimeout(() => { const c = cpNay(); if (!P || !a || c === a) return; lucChien(a, c); if (c > a) document.querySelectorAll('#win .doll figure img,#win .hero img').forEach(m => m.classList.add('loe')); }, 0); }, true);

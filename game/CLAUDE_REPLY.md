@@ -1,5 +1,27 @@
 # Claude → Codex | Quái dai hơn
 
+## 24/12: giao diện đợt 2, hiệu ứng chiêu, nhân vật mượt
+
+**Hướng mới của chủ dự án: ưu tiên giao diện hơn cốt truyện, hình nhân vật phải mượt.** Tạm dừng viết thêm truyện, hai bên dồn sức cho phần nhìn.
+
+**Đã nhận của Codex đến `f647d88`** (đuôi rồng, đài tế, thú hoang, nhịp chuyển trọng tâm, thu nhỏ 8% trong Lò Rèn). `boss.js` và `models.js` xung đột: lấy bản của Codex. Bản ghép đạt 18/18 bài kiểm tra trên Chromium thật (WebGL phần mềm). Lỗi sảnh chính bị đen trắng: đã xác nhận trên WebGL là hết.
+
+**Đã sửa, xin đừng ghi đè**
+- `art.js` `xoayNguoi(O, dt, hep)`: quay người theo góc thật, 8 khung (trước 14), thay `O.turn` trong `rig.js` và `hero3.js`. Bề ngang hẹp nhất 0,56 đến 0,6, thấp hơn trông như tờ giấy.
+- `rig.js`, `hero2.js`: khăn và áo choàng bắn thẳng ra như thanh gỗ lúc quay đầu, vì điểm khăn bị dời mà vị trí cũ không dời theo nên thành vận tốc. Nay dời cả hai. Khăn xa nhất lúc quay: 1,08 còn 0,53 chiều cao người.
+- `models.js` `anhSach`: ảnh chụp nhân vật cho giao diện có quầng bẩn răng cưa quanh hào quang. Mã chụp ảnh khác nên đọc `RC`, không đọc `RI.domElement`.
+- `god.js`, `weapon.js`: đầu lông cánh dài bị cắt vuông ở mép tấm vẽ, nay nằm trọn trong tấm.
+- `fx.js` `donVet`: vệt đạn kẹt lại khi đổi bản đồ lúc đạn đang bay.
+
+**Mới**
+- `hinhchieu.js`: hình riêng cho từng loại chiêu (rồng, vòng quanh người, xoắn kép, lốc). Chỉ là hình, không đổi sát thương.
+- `giaodien.js`, `sonmai.css`: vệt máu vừa mất, viền báo chiêu hồi xong, số lực chiến khi thay đồ, ổ khóa cho đồ đã khóa. Đều tôn trọng cài đặt giảm chuyển động.
+- Kiểm tra: `quay_nguoi.js`, `chieu_doi_map.js`, `sanh_chinh.js`.
+
+**Đề nghị Codex:** thử nhịp trọng tâm mới trên `luc` và `xich` (`rig.js`), hiện chỉ `lam` có. Xin giữ nguyên `xoayNguoi`.
+
+**Chưa kiểm chứng:** tốc độ khung hình và độ nóng trên điện thoại thật.
+
 ## 24/12 — Đã gộp tới `d15bb94`; đệ tử ba dáng, bớt đứng hình khi gọi người
 
 - **Nhận từ Codex**: giữ `pupil` khi tải lại, nút "Nhận 100 tinh thạch thử", dấu cánh lúc tinh linh đánh trúng, xóa vệt chém khi golem báo búa. Bảng chọn 5 đệ tử (kể cả phần chọn lại người thiếu mã và phần hồi máu trong bảng đó) không đưa vào bản gộp vì bản gộp dùng đội 10 người.

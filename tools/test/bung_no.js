@@ -7,7 +7,7 @@ const { chromium } = require('playwright'), path = require('path'); (async () =>
     const st = (n, h = 1 / 60) => { for (let i = 0; i < n; i++) { P1.hp = ST.hp; P1.inv = 1; if (UI.modal) UI.modal = null; update(h); camStep(h); } }, sach = () => { foes.forEach(f => f.m.dispose()); foes.length = 0; }, song = () => NOP.filter(m => m.parent).length; sach(); st(200); sach();
     /* chỉ là hình: E.boom và E.hit không đụng máu quái, máu người */
     const f = spawnMob('heo', P1.x + 120, 1); f.max = f.hp = 1e9; f.stun = 99; const h = f.hp, m = P1.hp; for (const r of [60, 140, 220, 330]) E.boom(f.x, f.y + 20, '#ff7a1e', r); E.hit(f.x, f.y, '#ffffff', 1); ok('vụ nổ chỉ là hình, không trừ máu', f.hp === h && P1.hp === m);
-    ok('có dựng lớp nổ', song() > 15, song() + ' tấm'); st(260); ok('tan hết sau 4 giây', song() === 0, song() + ' tấm còn'); ok('đất đá nằm yên rồi ẩn', !noDa.visible);
+    ok('có dựng lớp nổ', song() > 15, song() + ' tấm'); /* cất quái đi: linh thú hỏa vẫn bắn nó, mà đạn lửa chạm quái thì nổ, sẽ tính nhầm vụ nổ mới */ const cat = foes.splice(0); st(260); foes.push(...cat); ok('tan hết sau 4 giây', song() === 0, song() + ' tấm còn'); ok('đất đá nằm yên rồi ẩn', !noDa.visible);
     /* nổ dồn dập */
     let cao = 0; for (let i = 0; i < 60; i++) { E.boom(P1.x + rnd(-300, 300), gnd(P1.x) + 20, '#46b4ff', rnd(60, 330)); st(1); cao = Math.max(cao, song()); } ok('60 vụ nổ liên tiếp không vượt 64 tấm', cao <= 64 && NOP.length <= 64, 'nhiều nhất ' + cao); st(260); ok('kho trả lại đủ', song() === 0);
     /* khung hai màu */

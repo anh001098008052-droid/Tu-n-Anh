@@ -1,6 +1,6 @@
 /* TRỜI, BIỂN, HỒ, THÁC, MÂY */
 const mauTroi = { dinh: new T.Color('#2f78cf'), chan: new T.Color('#f3d9b0'), may: new T.Color('#fff6e8'), bong: new T.Color('#a9b9cc') };
-const CHAN = 'uniform vec3 uKK[16];\n' + T.ShaderChunk.fog_pars_fragment.match(/vec3 chanTroi[^\n]*/)[0] + '\n';
+const CHAN = 'uniform vec3 uKK[17];\n' + T.ShaderChunk.fog_pars_fragment.match(/vec3 chanTroi[^\n]*/)[0] + '\n';
 /* troi.js điều khiển: mây dày thêm, độ rõ của mặt trời, chớp ở xa (hướng, độ sáng), đêm */
 const uMayT = { value: 0 }, uSang = { value: 1 }, uSet = { value: new T.Vector4(0, 1, 0, 0) }, uDem = { value: 0 }, SAOT = `uniform float uMay,uSang;uniform vec4 uSet;
 vec3 saoTroi(vec3 e,vec3 t){vec3 c=vec3(0.);for(int k=0;k<2;k++){vec3 p=e*(k<1?78.:150.),i=floor(p);float z=fract(sin(dot(i,vec3(12.99,78.23,37.72)))*43758.5),y=fract(z*917.3);vec3 f=fract(p)-.5-(vec3(y,fract(y*31.),fract(y*77.))-.5)*.5;c+=mix(vec3(.75,.85,1.2),vec3(1.2,1.,.75),fract(y*13.))*step(k<1?.984:.972,z)*smoothstep(k<1?.17:.2,0.,length(f))*(k<1?2.6:.9)*(.7+.3*sin(uT*(1.+y*2.)+y*60.));}
@@ -10,9 +10,10 @@ float a=dot(e,t);vec2 q=vec2(dot(e,normalize(cross(t,vec3(0.,1.,0.)))),e.y-t.y)*
 const troiM = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, depthTest: false, uniforms: { nh: { value: nhieuTex }, uT, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, n: { value: NANG }, uKK, uMay: uMayT, uSang, uSet, dem: { value: 0 } }, vertexShader: 'varying vec3 r;void main(){r=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w;}', fragmentShader: `${CHAN}uniform sampler2D nh;uniform float uT,dem;uniform vec3 d,c,m,b,n;varying vec3 r;
 ${SAOT}float f(vec2 p){return texture2D(nh,p).r*.62+texture2D(nh,p*3.1+.3).r*.26+texture2D(nh,p*9.3).g*.12;}
 void main(){vec3 e=normalize(r);float h=max(e.y,0.),s=max(dot(e,n),0.);vec3 H=chanTroi(e);vec3 a=mix(H,d,1.-exp(-h*3.4));a=mix(a,vec3(1.1,.78,.44),pow(s,5.)*.5*uSang);
-vec2 p=e.xz/(h+.12)*.11+vec2(uT*.0011,uT*.0004);float k=f(p),g=f(p+n.xz*.035),q=smoothstep(.54-uMay,.72-uMay*.8,k)*smoothstep(.03-uMay*.1,.24-uMay*.35,h);vec3 w=mix(m*1.12,b,clamp((g-.52+uMay*.6)*2.2,0.,.85+uMay*.2));w+=m*pow(s,9.)*.9*(1.-q*.5)*uSang;a=mix(a,w,q*.9);
+vec2 p=e.xz/(h+.12)*.11+vec2(uT*.0011,uT*.0004);float k=f(p),g=f(p+n.xz*.035),q=smoothstep(.54-uMay,.72-uMay*.8,k)*smoothstep(.03-uMay*.1,.24-uMay*.35,h);vec3 w=mix(m*1.12,b,clamp((g-.52+uMay*.6)*2.2,0.,.85+uMay*.2));w+=m*pow(s,9.)*.9*(1.-q*.5)*uSang;{/* tầng cao: mây tơ mảnh trôi chậm */vec2 z=mat2(.8,.6,-.6,.8)*(e.xz/(h+.28)*.06+vec2(uT*.0005,0.))*vec2(1.,3.4);float t=smoothstep(.50,.80,f(z))*smoothstep(.10,.38,h)*.34;a=mix(a,m*1.05+m*pow(s,7.)*.5*uSang,t);}a=mix(a,w,q*.9);
+if(uMay>.03){/* tầng thấp: mây dày, đáy sẫm, trôi nhanh khi trời xấu */vec2 z=e.xz/(h+.07)*.05+vec2(uT*.0031,uT*.0012);float t=f(z*1.3),g2=f(z*1.3+n.xz*.03),k2=smoothstep(.60-uMay*.8,.76-uMay*.7,t)*smoothstep(0.,.1,h)*smoothstep(.03,.16,uMay);a=mix(a,mix(m*.92,b*mix(.9,.62,smoothstep(.1,.34,uMay)),clamp((g2-.42)*3.2,0.,1.)),k2*.88);q=max(q,k2);}
 a+=vec3(1.,.78,.45)*(smoothstep(.99935,.9997,s)*14.+pow(s,350.)*2.2+pow(s,24.)*.28)*(1.-q*.75)*uSang;
-if(dem>.01)a+=saoTroi(e,n)*dem*(1.-min(1.,q*1.25))*smoothstep(-.02,.2,e.y);a+=vec3(.62,.70,1.)*uSet.w*(.12+q*.9)*(.12+pow(max(dot(e,uSet.xyz),0.),7.));
+if(dem>.01)a+=saoTroi(e,n)*dem*(1.-min(1.,q*1.25))*smoothstep(-.02,.2,e.y);a=mix(a,H,uKK[16].z*(1.-.5*h));a+=vec3(.62,.70,1.)*uSet.w*(.12+q*.9)*(.12+pow(max(dot(e,uSet.xyz),0.),7.));
 gl_FragColor=vec4(a,1.);}` });
 const troiDom = new T.Mesh(new T.SphereGeometry(1, 32, 20), troiM); troiDom.frustumCulled = false; troiDom.renderOrder = -10; scene.add(troiDom);
 

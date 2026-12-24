@@ -19,13 +19,13 @@ const M = () => MUC[CD.muc];
 /* ---- nắng và sương ---- hướng nắng cố định, thấp để bóng đổ dài */
 const NANG = new V3(-.68, .37, -.64).normalize(), NANGA = NANG.clone(), NANGB = new V3(.27, .4, .88).normalize(); /* A: đảo, B: thung lũng */
 const fv = v => v.toFixed(4);
-/* bảng màu trời dùng chung cho mọi bộ đổ bóng có sương, troi.js đổi theo giờ và thời tiết. 0 hướng nắng; 1, 2, 3 chân trời lạnh, ấm, quầng nắng ở đảo; 4, 5 độ ấm và quầng nắng ở thung lũng; 6 (ướt, tuyết, hạt mưa); 7 sắc chung của trời, mây, nước; 8 (sức đèn, dải sương thấp, pha trôi); 9 đến 15 bảy ngọn đèn gần nhất */
-const uKK = { value: new Float32Array([...NANG.toArray(), .50, .70, .80, .98, .74, .46, .26, .15, .03, 1, .72, .42, .55, .36, .14, 0, 0, 0, 1, 1, 1, ...Array(24).fill(-9999).fill(0, 0, 3)]) }, datKK = (i, a, b, c) => { const v = uKK.value; v[i * 3] = a; v[i * 3 + 1] = b; v[i * 3 + 2] = c; };
+/* bảng màu trời dùng chung cho mọi bộ đổ bóng có sương, troi.js đổi theo giờ và thời tiết. 0 hướng nắng; 1, 2, 3 chân trời lạnh, ấm, quầng nắng ở đảo; 4, 5 độ ấm và quầng nắng ở thung lũng; 6 (ướt, tuyết, hạt mưa); 7 sắc chung của trời, mây, nước; 8 (sức đèn, dải sương thấp, pha trôi); 9 đến 15 bảy ngọn đèn gần nhất; 16 (bóng mây trôi, cát phủ, màn sương che trời) */
+const uKK = { value: new Float32Array([...NANG.toArray(), .50, .70, .80, .98, .74, .46, .26, .15, .03, 1, .72, .42, .55, .36, .14, 0, 0, 0, 1, 1, 1, ...Array(27).fill(-9999).fill(0, 0, 3).fill(0, 24)]) }, datKK = (i, a, b, c) => { const v = uKK.value; v[i * 3] = a; v[i * 3 + 1] = b; v[i * 3 + 2] = c; };
 for (const k in T.ShaderLib) if (T.ShaderLib[k].uniforms?.fogColor) T.ShaderLib[k].uniforms.uKK = uKK; /* mảng số không bị chép riêng nên mọi vật liệu cùng đọc một bảng */
 T.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
 T.ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvFogW=mvPosition.xyz*mat3(viewMatrix);\n#endif';
 T.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
-uniform vec3 fogColor;varying vec3 vFogW;uniform vec3 uKK[16];
+uniform vec3 fogColor;varying vec3 vFogW;uniform vec3 uKK[17];
 float daiS(vec3 r){if(uKK[8].y<.01)return 1.;vec3 p=cameraPosition+r*.6;float t=uKK[8].z,n=sin(p.x*.021+t+1.3*sin(p.z*.017-t*.7))*sin(p.z*.026+t*.6+sin(p.x*.031));return 1.+uKK[8].y*(.75*n+.9*exp(-max(p.y,0.)*.05));}
 #ifdef FOG_EXP2
 uniform float fogDensity;
@@ -37,9 +37,9 @@ vec3 chanTroi(vec3 e){return fogColor;}
 vec3 suong(vec3 c,vec3 r){float d=length(r);vec3 f=r/d;float y=max(cameraPosition.y,0.)*.011,z=max(cameraPosition.y+r.y,0.)*.011,e=z-y,h=abs(e)>.01?(exp(-y)-exp(-z))/e:exp(-y),k=1.-exp(-d*(fogNear*h*daiS(r)+.00008));float s=max(dot(f,uKK[0]),0.);vec3 m=mix(fogColor,uKK[4],pow(s,2.4)*fogFar)+uKK[5]*pow(s,14.)*fogFar;return mix(c,m,min(k,.985));}
 #endif
 /* đèn lồng ban đêm rọi sáng quanh nó; ướt: sẫm lại; tuyết: phủ dần lên mặt ngửa. n là pháp tuyến trong hệ máy quay, kt và ku là mức nhận tuyết và nước */
-void apTroi(inout vec3 c,vec3 n,float kt,float ku){if(uKK[8].x>.01){vec3 p=cameraPosition+vFogW;float s=0.;for(int i=9;i<16;i++){vec3 q=uKK[i]-p;float d=dot(q,q);s+=smoothstep(520.,60.,d)/(1.+d*.075);}c*=1.+vec3(1.,.50,.17)*s*uKK[8].x;}float u=uKK[6].x*ku,t=uKK[6].y*kt;if(u+t<.004)return;float y=dot(n,viewMatrix[1].xyz);c*=mix(1.,.55,u*(.6+.4*smoothstep(-.2,.6,y)));if(t>.004){vec3 p=cameraPosition+vFogW;float q=.5+.25*sin(p.x*2.3+1.7*sin(p.z*1.9))+.25*sin(p.z*3.1+1.3*sin(p.x*2.7+p.y*2.)),k=smoothstep(1.-t*.8,1.22-t*.62,y*.9+q*.26);c=mix(c,vec3(.80,.86,.95),k*min(1.,t*1.5)*.96);}}
+void apTroi(inout vec3 c,vec3 n,float kt,float ku){if(uKK[8].x>.01){vec3 p=cameraPosition+vFogW;float s=0.;for(int i=9;i<16;i++){vec3 q=uKK[i]-p;float d=dot(q,q);s+=smoothstep(520.,60.,d)/(1.+d*.075);}c*=1.+vec3(1.,.50,.17)*s*uKK[8].x;}if(uKK[16].x>.01){vec3 p=cameraPosition+vFogW;float t=uKK[8].z*2.,n=sin(p.x*.011+t+1.7*sin(p.z*.013-t*.4))+sin(p.z*.017+t*.8+1.3*sin(p.x*.019))*.7+sin((p.x+p.z)*.041+t*2.)*.25;c*=1.-uKK[16].x*smoothstep(-.35,.75,n);}if(uKK[16].y>.01)c=mix(c,vec3(.62,.42,.20)*(.5+dot(c,vec3(.6))),uKK[16].y*(.22+.42*smoothstep(.2,.9,dot(n,viewMatrix[1].xyz))));float u=uKK[6].x*ku,t=uKK[6].y*kt;if(u+t<.004)return;float y=dot(n,viewMatrix[1].xyz);c*=mix(1.,.55,u*(.6+.4*smoothstep(-.2,.6,y)));if(t>.004){vec3 p=cameraPosition+vFogW;float q=.5+.25*sin(p.x*2.3+1.7*sin(p.z*1.9))+.25*sin(p.z*3.1+1.3*sin(p.x*2.7+p.y*2.)),k=smoothstep(1.-t*.8,1.22-t*.62,y*.9+q*.26);c=mix(c,mix(vec3(.74,.79,.88),vec3(.88,.92,.98),q),k*min(1.,t*1.5)*.96);}}
 /* lớp nước mỏng trên mặt ướt phản chiếu trời */
-vec3 bongUot(vec3 n,float k){float u=uKK[6].x*k*(1.-uKK[6].y);if(u<.01)return vec3(0.);vec3 N=n*mat3(viewMatrix),V=-normalize(vFogW),r=reflect(-V,N);float f=.035+.965*pow(1.-clamp(dot(N,V),0.,1.),5.);r.y=abs(r.y);return(chanTroi(r)*f*.75+uKK[7]*pow(max(dot(r,uKK[0]),0.),50.)*.5)*u;}
+vec3 bongUot(vec3 n,float k){float u=uKK[6].x*k*(1.-uKK[6].y);if(u<.01)return vec3(0.);vec3 N=n*mat3(viewMatrix),V=-normalize(vFogW),r=reflect(-V,N);float f=.035+min(.7,k*k*.4)*pow(1.-clamp(dot(N,V),0.,1.),5.);r.y=abs(r.y);return(chanTroi(r)*f*.75+uKK[7]*pow(max(dot(r,uKK[0]),0.),50.)*.5)*u;}
 #endif`;
 /* gợn tròn do hạt mưa rơi xuống mặt nước, dùng cho biển, sông và vũng nước */
 const GONM = `vec2 gonMua(vec2 p){vec2 g=vec2(0.);for(int i=0;i<2;i++){vec2 q=p*(1.25+float(i)*.95)+float(i)*7.3,c=floor(q),f=fract(q)-.5;float h=fract(sin(dot(c,vec2(127.1,311.7)))*43758.5),t=fract(uT*1.35+h);vec2 d=f-(fract(h*vec2(17.3,31.7))-.5)*.5;float r=length(d),e=r-t*.36;g+=d/max(r,.01)*sin(e*52.)*smoothstep(.075,0.,abs(e))*(1.-t);}return g;}\n`;
@@ -51,7 +51,7 @@ const scene = new T.Scene(); scene.fog = new T.FogExp2('#bcd3dd', .00135);
 const cam = new T.PerspectiveCamera(58, 1, .15, 7000);
 const den = new T.DirectionalLight('#ffe3b0', 3.3), troi = new T.HemisphereLight('#bcd8ff', '#7a6a48', 1.5); scene.add(den, den.target, troi);
 den.castShadow = true; den.shadow.bias = -.0006; den.shadow.normalBias = .05; { const c = den.shadow.camera; c.left = c.bottom = -46; c.right = c.top = 46; c.near = 1; c.far = 260; }
-const uT = { value: 0 }, uGio = { value: 1 }, uHuong = { value: new T.Vector2(.8, .6) }, CANH = { s: scene, b: 46, mo: 0 }; /* cảnh đang vẽ, nửa bề rộng vùng đổ bóng, độ nhòe chuyển động */
+const uT = { value: 0 }, uGio = { value: 1 }, uHuong = { value: new T.Vector2(.8, .6) }, uDe = { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, 1, 0)) }, /* cỏ rạp: x, z, bán kính, sức ép */ GIO = Object.assign(new V3(1.2, 0, .9), { s: 1, con: .5 }), /* gió chung cho tóc, áo, cây: vectơ là vận tốc (m/giây), s là sức gió (1 là gió nhẹ, 3 là giông), con là nhịp cơn giật 0 đến 1 */ CANH = { s: scene, b: 46, mo: 0 }; /* cảnh đang vẽ, nửa bề rộng vùng đổ bóng, độ nhòe chuyển động */
 
 /* đèn đổ bóng bám theo người chơi, nhảy theo từng điểm ảnh của bản đồ bóng nên bóng không rung */
 const _p = new V3(), _r = new V3(), _u = new V3(); function theoNang(p) { const s = CANH.b * 2 / den.shadow.mapSize.x; _r.crossVectors(new V3(0, 1, 0), NANG).normalize(); _u.crossVectors(NANG, _r); const a = Math.round(p.dot(_r) / s) * s, b = Math.round(p.dot(_u) / s) * s, c = p.dot(NANG); _p.set(0, 0, 0).addScaledVector(_r, a).addScaledVector(_u, b).addScaledVector(NANG, c); den.target.position.copy(_p); den.position.copy(_p).addScaledVector(NANG, 130); }

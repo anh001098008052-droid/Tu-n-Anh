@@ -1,4 +1,4 @@
-/* THỜI TIẾT VÀ NGÀY ĐÊM: mười một kiểu trời, năm giờ trong ngày, dùng cho cả đảo và thung lũng.
+/* THỜI TIẾT VÀ NGÀY ĐÊM: mười bốn kiểu trời, năm giờ trong ngày, dùng cho cả đảo và thung lũng.
    Mọi con số là hệ số nhân lên vẻ gốc (chiều vàng, trời quang), nên ở mặc định cảnh giữ nguyên.
    doiTroi(tên) và doiGio(tên) để đổi, bỏ trống thì sang kiểu kế; troiBuoc(dt) gọi ở cuối mỗi khung */
 
@@ -21,6 +21,7 @@ const KTROI = (() => { /* chỗ nào không ghi thì như trời quang */ const 
   suong: k('sương mù', { nang: .42, ha: 1.02, sang: .3, may: .08, xam: .6, mu: [.90, .93, .96], suong: 7, uot: .22, gio: .6, dai: 1 }),
   baoCat: k('bão cát', { nang: .50, ha: .92, sang: .22, may: .07, xam: .15, mu: [1.02, .73, .44], suong: 7, cat: 1, gio: 2.8, dai: .9 }),
   linhKhi: k('mưa linh khí', { nang: .74, ha: 1.04, sang: .6, may: .07, xam: .1, mu: [.78, 1, 1.02], suong: 1.5, uot: .3, linh: 1, gio: .8, dai: .5 }),
+  huyetVan: k('huyết vân', { nang: .5, ha: .7, sang: .2, may: .32, xam: .5, mu: [.66, .25, .22], suong: 1.35, la: 0, gio: 1.9, dai: .2 }),
   tro: k('mưa tro', { nang: .60, ha: .74, sang: .4, may: .19, xam: .12, mu: [1.02, .70, .56], suong: 1.7, tr: .32, gio: 1.2, dai: .3 }),
   hoaDao: k('gió hoa đào', { nang: 1, ha: 1.04, may: .02, mu: [1.03, .97, 1], suong: 1.05, la: .85, hong: 1, gio: 1.35 }),
   gioLa: k('gió lá đỏ', { may: .03, xam: .06, mu: [1, .98, .96], suong: 1.15, la: 1, bong: .12, gio: 2.35 }) }; })();

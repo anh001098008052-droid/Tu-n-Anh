@@ -14,3 +14,7 @@ Tất cả đều là giấy phép CC0 (dùng tự do, kể cả thương mại)
 | van | brown_planks_04 | Texture Haven |
 
 Ảnh đã được thu về 1024 điểm và chia cho màu trung bình bằng `tools/lam_be_mat.py`.
+
+## Người dân (`ho/dan.glb`)
+
+Lưới cơ thể, ảnh da mặt, mắt, lông mày và tóc: MakeHuman base mesh và tài nguyên đi kèm (Data Collection AB, Joel Palmius, Jonas Hauquier), giấy phép CC0 1.0, lấy từ gói npm `ara3d-data` 1.4.0. Áo quần, giáp, khăn, nón và việc ghép vào bộ xương: tự làm, dựng bằng `tools/nguoi/dan_nguoi.py`. Các gương mặt là khuôn chung, không phải người thật.

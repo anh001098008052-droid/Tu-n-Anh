@@ -51,7 +51,7 @@ vec3 mtDoc(vec3 r,float l){vec3 c=min(textureLod(uMT[0],r,l).rgb,vec3(6.)),d=min
 /* ánh trời tới từ mỗi phía một khác: phía hoàng hôn ấm, phía đối diện xanh */
 vec3 mtTan(vec3 n){if(uMK.x<.5)return vec3(1.);vec3 N=n*mat3(viewMatrix);float h=length(N.xz);if(h<.02)return vec3(1.);vec3 e=vec3(N.x/h,.28,N.z/h),a=textureLod(uMT[0],normalize(e),4.6).rgb,b=textureLod(uMT[0],normalize(vec3(-e.x,.28,-e.z)),4.6).rgb;return mix(vec3(1.),2.*a/(a+b+.002),.72*h);}
 /* phản chiếu theo độ nhám: trời quanh vật và nắng thẳng (GGX), dd là nắng tán xạ đã qua bóng đổ */
-vec3 mtBong(vec3 n,vec3 al,vec3 dd){if(uMK.x<.5)return vec3(0.);vec3 N=n*mat3(viewMatrix),V=-normalize(vFogW),r=reflect(-V,N);float nv=clamp(dot(N,V),0.,1.),g=clamp(nhamB,.06,1.),F=.04+max(0.,(1.-g)*.9-.04)*pow(1.-nv,5.);vec3 o=mtDoc(r,g*(1.7-.7*g)*uMK.y)*F*(.45+.55*smoothstep(-.3,.6,N.y));
+vec3 mtBong(vec3 n,vec3 al,vec3 dd){if(uMK.x<.5)return vec3(0.);vec3 N=n*mat3(viewMatrix),V=-normalize(vFogW),r=reflect(-V,N);float nv=clamp(dot(N,V),0.,1.),g=clamp(nhamB,.06,1.),F=.04+max(0.,(1.-g)*.9-.04)*pow(1.-nv,5.);vec3 o=mtDoc(r,g*(1.7-.7*g)*uMK.y)*F*(.06+.94*smoothstep(-.4,.4,N.y));
 #ifdef LAMBERT
 vec3 h=normalize(V+uKK[0]);float nh=max(dot(N,h),0.),q=g*g;q*=q;float d=nh*nh*(q-1.)+1.;o+=min(dd/(al+.05)*q/(d*d)*.25*(.04+.96*pow(1.-max(dot(V,h),0.),5.)),vec3(3.));
 #endif

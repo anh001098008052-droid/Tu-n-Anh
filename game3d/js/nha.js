@@ -36,7 +36,7 @@ function dungNha() {
   /* ---- đài Thất Tinh trên đỉnh ---- */
   { const [x, z] = DIEM.dinh, y = cao(x, z), k = new Xay().them(tru(10, 11, 1, 7), NG_.da, 0, .1, 0).them(tru(7, 7.6, .6, 7), '#b9b2a6', 0, .8, 0); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; k.them(tru(.36, .5, 3.6, 8), '#c2bbb0', Math.cos(a) * 8.4, 2.2, Math.sin(a) * 8.4).them(tru(.7, .4, .4, 8), NG_.vang, Math.cos(a) * 8.4, 4.1, Math.sin(a) * 8.4); themVat(x + Math.cos(a) * 8.4, z + Math.sin(a) * 8.4, .6); const s = new T.Mesh(new T.OctahedronGeometry(.42), new T.MeshBasicMaterial({ color: new T.Color(.1, .12, .2) })); s.position.set(x + Math.cos(a) * 8.4, y + 4.9, z + Math.sin(a) * 8.4); scene.add(s); COT.push(s); } datNha(k.gom(), x, y, z); SANG.push({ x, z, r: 10.2, y: y + .6 }, { x, z, r: 7, y: y + 1.1 }); }
   /* lồng đèn: gom thành một lưới */
-  { const g = new T.SphereGeometry(1, 12, 9).scale(1, 1.18, 1), m = new T.InstancedMesh(g, denDoM, denDuong.length); denDuong.forEach((d, i) => m.setMatrixAt(i, _m.compose(new V3(d[0], d[1], d[2]), new T.Quaternion(), new V3(d[3], d[3], d[3])))); m.computeBoundingSphere(); scene.add(m); }
+  treoLon(denDuong);
 }
 const HD = { x: 0, y: 0, z: 0, h: 24.05, v: 3.4, a1: 1 }, CAU = { x: 0, z: 0 }, THUYEN = [], COT = []; const long = (x, y, z, s) => denDuong.push([x, y, z, s]);
 /* mặt đứng được cao nhất không quá tầm chân */

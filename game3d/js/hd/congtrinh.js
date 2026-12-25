@@ -1,8 +1,8 @@
 /* HÀNH ĐỘNG, CÔNG TRÌNH RIÊNG: biệt thự của nhân vật, quảng trường chợ, đồn công an, cây xăng, gara, bệnh viện */
 /* sàn tầng và cầu thang: chữ nhật theo trục, y0 ở đầu nhỏ, y1 ở đầu lớn theo trục dốc */
 const SANP = new Map(), themSan = (x0, x1, z0, z1, y0, y1 = y0, truc = 'x') => { const s = { x0, x1, z0, z1, y0, y1, truc }; for (let i = x0 >> 3; i <= x1 >> 3; i++) for (let j = z0 >> 3; j <= z1 >> 3; j++) { const k = i * 4096 + j; (SANP.get(k) || SANP.set(k, []).get(k)).push(s); } };
-const cao9 = cao; cao = function (x, z) { const m = matPho(x, z); return m === null ? cao9(x, z) : m; };
-const san9 = san; san = function (x, z, y) { const m = matPho(x, z); let h = m === null ? san9(x, z, y) : m; const L = SANP.get((x >> 3) * 4096 + (z >> 3)); if (L) for (const s of L) { if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue; const t = s.y0 === s.y1 ? s.y0 : lerp(s.y0, s.y1, s.truc === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0)); if (t > h && t <= y + .75) h = t; } return h; };
+const cao9 = cao; cao = function (x, z) { const m = matPho(x, z); if (m !== null) return m; const h = cao9(x, z), q = ganQL(x, z); return q && !trenCau(q.s) && !q.ngoai && Math.abs(q.l) < rongQL(q.s) ? Math.max(h, q.y + .05) : h; };
+const san9 = san; san = function (x, z, y) { const m = matPho(x, z); let h = m === null ? san9(x, z, y) : m; if (m === null) { const q = matQL(x, z, y); if (q !== null && q > h) h = q; } const L = SANP.get((x >> 3) * 4096 + (z >> 3)); if (L) for (const s of L) { if (x < s.x0 || x > s.x1 || z < s.z0 || z > s.z1) continue; const t = s.y0 === s.y1 ? s.y0 : lerp(s.y0, s.y1, s.truc === 'x' ? (x - s.x0) / (s.x1 - s.x0) : (z - s.z0) / (s.z1 - s.z0)); if (t > h && t <= y + .75) h = t; } return h; };
 const NOIP = {}; /* các điểm quan trọng để nhiệm vụ dùng: {x, z, y, h} */
 const kinhG = []; /* tấm kính trong suốt: [x, y, z, rộng, cao, a] */
 /* hộp góc vát, dùng cho đồ đạc: mặt phẳng và cạnh bo bắt sáng */

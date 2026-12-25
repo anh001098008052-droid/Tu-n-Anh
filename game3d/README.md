@@ -40,3 +40,13 @@ Trang riêng, mã riêng ở `js/hd/`, giao diện ở `css/hd.css`, khóa lưu 
 Tất cả tệp chung một phạm vi biến toàn cục, nên tên ở cấp ngoài cùng phải khác nhau, kể cả so với các tệp ở `js/`. Nguồn và giấy phép của mô hình, ảnh: `anh/NGUON.md`.
 
 Chưa làm: đo FPS trên máy thật, thuyền và trực thăng lái được, vùng quê, cầu nối sang đảo chính.
+
+### Quốc lộ, cầu Vịnh Xanh và vùng quê
+
+- `js/hd/quoclo.js`: tuyến đường 2,36 km từ phố qua cầu dây văng (dài khoảng 900 m) tới đồi ruộng; san đất, mặt đường, vạch, đèn, lan can, biển chỉ đường. Dốc lớn nhất 6,9%.
+- `js/hd/quoclo2.js`: xe chạy hai chiều trên quốc lộ, nhập và tách khỏi dòng xe trong phố; chỉ đường và công an cũng đi theo tuyến này.
+- `js/hd/vungque.js`: hai quán ven đường, người đi bộ đội nón, người làm ruộng, hai việc chở hàng (chợ lên đồi, đồi về chợ).
+
+Đã kiểm: máy tự lái đi hết tuyến không rời mặt đường, không xuyên lan can cầu; 34 đến 44 xe trên quốc lộ, không chồng nhau; sáu nhiệm vụ cốt truyện chạy tới kết; `index.html` (game cũ) vẫn mở bình thường.
+Chưa kiểm: tốc độ khung hình trên máy thật, công an đuổi trên quốc lộ. Người làm ruộng đang dùng tạm động tác đứng làm bằng tay, chưa có động tác cấy hoặc gặt.
+Đã sửa: xe lái qua cầu từng bị coi là chìm dưới biển (`js/hd/nhanvat.js`).

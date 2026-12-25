@@ -4,8 +4,8 @@
 
 /* q: độ xoay hướng nắng, c: độ cao (sin) của mặt trời hay trăng, null là hướng gốc; nang: màu nắng, ha: ánh trời, tr: sắc trời, ch và am: chân trời phía lạnh và phía nắng */
 const KGIO = {
-  chieu: { ten: 'chiều vàng', q: 0, c: null, nang: [1, 1, 1], ha: [1, 1, 1], tr: [1, 1, 1], ch: [1, 1, 1], am: [1, 1, 1], tia: 1, sang: 1, dem: 0, den: 0, x: 1, suong: 1 },
-  hoangHon: { ten: 'hoàng hôn', q: 0, c: .135, nang: [.98, .54, .30], ha: [.72, .60, .80], tr: [.74, .56, .70], ch: [.74, .52, .62], am: [1.12, .62, .42], tia: 1.35, sang: 1, dem: 0, den: .5, x: 1.06, suong: 1.1 },
+  chieu: { ten: 'chiều vàng', q: 0, c: .27, nang: [1.06, .95, .80], ha: [1, 1, 1], tr: [1, 1, 1], ch: [1, 1, 1], am: [1, 1, 1], tia: 1, sang: 1, dem: 0, den: 0, x: 1, suong: 1 },
+  hoangHon: { ten: 'hoàng hôn', q: 0, c: .135, nang: [1.12, .60, .30], ha: [.80, .64, .70], tr: [.84, .62, .56], ch: [.92, .62, .52], am: [1.22, .70, .42], tia: 1.35, sang: 1, dem: 0, den: .5, x: 1.06, suong: 1.1 },
   dem: { ten: 'đêm trăng', q: .75, c: .55, nang: [.115, .185, .42], ha: [.23, .33, .66], tr: [.050, .078, .150], ch: [.115, .150, .245], am: [.075, .125, .30], tia: .28, sang: .05, dem: 1, den: 1, x: 1.32, suong: .9 },
   binhMinh: { ten: 'bình minh', q: 2.1, c: .19, nang: [.92, .66, .56], ha: [.80, .80, 1], tr: [.84, .76, .90], ch: [.86, .74, .88], am: [1.06, .76, .84], tia: 1.1, sang: 1, dem: 0, den: .3, x: 1.03, suong: 1.7 },
   trua: { ten: 'trưa', q: .5, c: .9, nang: [1.02, 1.10, 1.34], ha: [1.02, 1.06, 1.12], tr: [.96, 1.04, 1.12], ch: [1.02, 1.05, 1.12], am: [.60, .92, 1.45], tia: .35, sang: 1, dem: 0, den: 0, x: 1, suong: .8 } };

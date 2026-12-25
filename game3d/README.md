@@ -21,3 +21,22 @@ Hình khối, chất liệu, âm thanh sinh bằng mã hoặc bằng công cụ 
 | `js/choi.js` | điều khiển, máy quay, giao diện, vòng lặp |
 
 Phím: WASD đi, Space nhảy (bấm lần nữa trên không để lượn), chuột trái hoặc J chém, K né, Shift chạy nhanh, R gọi rồng, E mở rương hoặc thắp đèn, M bản đồ.
+
+## Phố Biển: game hành động thế giới mở (`hanhdong.html`)
+
+Trang riêng, mã riêng ở `js/hd/`, giao diện ở `css/hd.css`, khóa lưu `hanhDongViet`. Bản phiêu lưu (`index.html`) không bị đổi và không chung dữ liệu lưu. Chạy qua máy chủ tĩnh, ví dụ `python3 -m http.server` rồi mở `hanhdong.html`.
+
+| Phần | Tệp trong `js/hd/` |
+| --- | --- |
+| Đường, nhà, công trình, vật liệu, ánh đèn | `duongpho`, `nhapho`, `congtrinh`, `thanhpho`, `vlpho`, `nen2` |
+| Xe, vật lý lái, xe tự chạy | `xe`, `lai`, `giaothong` |
+| Đón trả khách, hàng chở, áo mưa, lượng xe theo giờ | `nhippho` |
+| Người phố, người đi bộ | `nguoipho`, `danpho` |
+| Nhân vật chính: mặt và tóc, động tác, điều khiển | `matchinh`, `dienvien`, `nhanvat` |
+| Đánh nhau, súng, công an | `dau` |
+| Cốt truyện, bảng điều khiển, bản đồ, cửa hàng, lưu | `nhiemvu`, `bang` |
+| Âm thanh, mở game | `am`, `vao` |
+
+Tất cả tệp chung một phạm vi biến toàn cục, nên tên ở cấp ngoài cùng phải khác nhau, kể cả so với các tệp ở `js/`. Nguồn và giấy phép của mô hình, ảnh: `anh/NGUON.md`.
+
+Chưa làm: đo FPS trên máy thật, thuyền và trực thăng lái được, vùng quê, cầu nối sang đảo chính.

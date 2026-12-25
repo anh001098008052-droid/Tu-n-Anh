@@ -48,7 +48,10 @@ const heroKey = () => 'full' + P.race + P.skin + (P1.form > 0) + (P1.fuse > 0) +
 function petLook() { const L = { ...RACES[P.pet.race].look, top: '#ff8a5a', pants: '#3a3560', belt: '#ffffff', plate: null }; if (P.pet.sm > 4e6) { L.hairC = RACES[P.pet.race].up.hairC; L.hairK = 1.2; } return L; }
 function refreshModel() { const o = P1.m; seeVk(); P1.m = makeHero(curLook());
   // Scale the complete rig once at its foot pivot, including attached gear.
-  if (P.slot === 'forgePilot2') P1.m.root.scale.multiplyScalar(.92);
+  if (P.slot === 'forgePilot2') {
+    P1.m.nen = .92;
+    P1.m.root.scale.setScalar(P1.m.nen);
+  }
   P1.m.dir = P1.dir; P1.m.yaw = o ? o.yaw : 1; scene.add(P1.m.root); o?.dispose(); P1.m.root.position.set(P1.x * S, P1.y * S, 0); }
 
 /* ---------- Trợ giúp ---------- */

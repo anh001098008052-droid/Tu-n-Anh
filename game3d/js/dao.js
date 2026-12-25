@@ -56,7 +56,7 @@ function mauDao(D, x, z, h, ny, c, p) {
   c.lerp(mD(k === 'lua' ? '#2a2424' : k === 'tuyet' ? '#8fa9b8' : '#b99f6c'), ss(.9, .1, h) * (k === 'sanho' ? .3 : .8)); c.lerp(mD(k === 'sanho' ? '#7fb8a8' : '#8a9a78'), ss(-1, -7, h));
 }
 /* màu phần nối thêm của đảo chính; trả hệ số cỏ */
-function mauNoi(x, z, h, ny, c) { let g = 1; { const [a, b, r] = VUNGM.ruong, d = Math.hypot(x - a, (z - b) * .92) + fbm(x * .012, z * .012, 3) * 60, k = ss(r * 1.1, r * .95, d); if (k > 0 && h > 7) { const i = Math.floor(h / 2.6 + .3), q = ((Math.sin(i * 12.9 + Math.floor((x + z * .3) / 46) * 7.1) * 437) % 1 + 1) % 1, bo = ss(.95, .8, ny); c.lerp(mD(q < .34 ? '#d8b648' : q < .78 ? '#8db23e' : '#6f8f7c'), k * .85); c.lerp(mD('#5e6b34'), bo * k * .8); g = 1 - k * (q < .78 ? .1 : 1) * .9 - bo * k * .1; } } return g; }
+function mauNoi(x, z, h, ny, c) { let g = 1; { const [a, b, r] = VUNGM.ruong, d = Math.hypot(x - a, (z - b) * .92) + fbm(x * .012, z * .012, 3) * 60, k = ss(r * 1.1, r * .95, d); if (k > 0 && h > 7) { const i = Math.floor(h / 2.6 + .3), q = ((Math.sin(i * 12.9 + Math.floor((x + z * .3) / 46) * 7.1) * 437) % 1 + 1) % 1, bo = ss(.95, .8, ny); c.lerp(mD('#5d4c2e'), k * .8); c.lerp(mD('#61752f'), bo * k * .9); g = 1 - k * (1 - bo) * .97; } } return g; }
 const daoTai = (x, z, k = 1.15) => { for (const D of DAOM) if ((x - D.x) ** 2 + (z - D.z) ** 2 < (D.r * k) ** 2) return D; return null; };
 const vungTai = (x, z) => { const D = daoTai(x, z, 1.05); if (D) return D.k; for (const k in VUNGM) { const [a, b, r] = VUNGM[k]; if (Math.hypot(x - a, z - b) < r * 1.3) return k; } return Math.hypot(x, z) < 900 ? 'chinh' : 'bien'; };
 /* mặt nước tại một điểm: hồ nào phủ lên đó, không có thì là mực biển */

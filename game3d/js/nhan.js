@@ -4,7 +4,7 @@ const NV = { glb: null };
 async function taiNhan(b) { const nhe = CD.muc < 2 || innerWidth < 900 && DT; let t; try { t = await taiTep('ho/nhan' + (CD.bo ? '' : '-sm') + (nhe ? '-nhe' : '') + '.glb', b); } catch { await taiMa('ho/duphong-nhan.js'); const c = atob(NHAN_DP), o = new Uint8Array(c.length); for (let i = 0; i < c.length; i++) o[i] = c.charCodeAt(i); t = o.buffer; window.NHAN_DP = null; } NV.glb = await docGLB(t, nhe && CD.muc < 1 ? 1024 : 2048); }
 /* TRANG PHỤC: 0 = sơ mi, quần tây (mặc định), 1 = võ phục Bắc Đẩu có áo choàng và khăn. Đổi ngay trong lúc chơi */
 const BODO = ['sơ mi', 'võ phục']; let dangDoi = 0;
-const coChoang = () => !!CD.bo;
+const coChoang = () => !!CD.bo || SM.ao > 0; /* áo sơ mi vào sa mạc thì khoác thêm áo choàng chắn cát */
 /* lời thoại nhắc tới khăn đỏ khi mặc võ phục; mặc sơ mi thì đổi sang tay áo xắn hai vòng */
 const LOIDO = [['một chiếc khăn đỏ và', 'một chiếc áo kẻ sọc và'], ['Chiếc khăn đỏ', 'Hai vòng tay áo'], ['Người buộc khăn', 'Người xắn tay áo'], ['Gió lớn, phải buộc hai vòng', 'Đi thuyền thì phải xắn hai vòng'], ['Khăn đỏ. Thanh kiếm', 'Tay áo xắn hai vòng. Thanh kiếm'], ['Khăn của con sổ mép rồi kìa. Để bà khâu cho', 'Cúc áo con sắp đứt rồi kìa. Để bà đơm lại cho'], ['Bà đang buộc khăn cho ai đó', 'Bà đang xắn tay áo cho ai đó'], ['Khăn phải buộc hai vòng, trên cao gió lớn', 'Tay áo phải xắn hai vòng, kẻo vướng dây cương'], ['người ấy quàng khăn đỏ', 'người ấy mặc áo kẻ sọc, tay xắn hai vòng'], ['thấy khăn đỏ thì', 'thấy áo kẻ sọc thì'], ['Anh khăn đỏ', 'Anh áo sọc']];
 const theoDo = s => { if (!CD.bo) for (const [a, b] of LOIDO) s = s.replace(a, b); return s; };

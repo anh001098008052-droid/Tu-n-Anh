@@ -1,6 +1,6 @@
 /* TRỜI, BIỂN, HỒ, THÁC, MÂY */
 const mauTroi = { dinh: new T.Color('#1c5fc6'), chan: new T.Color('#f3d9b0'), may: new T.Color('#fff6e8'), bong: new T.Color('#93a6c0') };
-const CHAN = 'uniform vec3 uKK[17];\n' + T.ShaderChunk.fog_pars_fragment.match(/vec3 chanTroi[^\n]*/)[0] + '\n';
+const CHAN = 'uniform vec3 uKK[18];\n' + T.ShaderChunk.fog_pars_fragment.match(/vec3 chanTroi[^\n]*/)[0] + '\n' + SMK;
 /* troi.js điều khiển: mây dày thêm, độ rõ của mặt trời, chớp ở xa (hướng, độ sáng), đêm */
 const uMayT = { value: 0 }, uSang = { value: 1 }, uSet = { value: new T.Vector4(0, 1, 0, 0) }, uDem = { value: 0 }, SAOT = `uniform float uMay,uSang;uniform vec4 uSet;
 vec3 saoTroi(vec3 e,vec3 t){vec3 c=vec3(0.);for(int k=0;k<2;k++){vec3 p=e*(k<1?78.:150.),i=floor(p);float z=fract(sin(dot(i,vec3(12.99,78.23,37.72)))*43758.5),y=fract(z*917.3);vec3 f=fract(p)-.5-(vec3(y,fract(y*31.),fract(y*77.))-.5)*.5;c+=mix(vec3(.75,.85,1.2),vec3(1.2,1.,.75),fract(y*13.))*step(k<1?.958:.925,z)*smoothstep(k<1?.17:.2,0.,length(f))*(k<1?3.4*(.35+y):1.15)*(.7+.3*sin(uT*(1.+y*2.)+y*60.));}
@@ -14,6 +14,7 @@ vec2 p=e.xz/(h+.12)*.11+vec2(uT*.0011,uT*.0004);float k=f(p),g=f(p+n.xz*.035),q=
 if(uMay>.03){/* tầng thấp: mây dày, đáy sẫm, trôi nhanh khi trời xấu */vec2 z=e.xz/(h+.07)*.05+vec2(uT*.0031,uT*.0012);float t=f(z*1.3),g2=f(z*1.3+n.xz*.03),k2=smoothstep(.60-uMay*.8,.76-uMay*.7,t)*smoothstep(0.,.1,h)*smoothstep(.03,.16,uMay);a=mix(a,mix(m*.92,b*mix(.9,.62,smoothstep(.1,.34,uMay)),clamp((g2-.42)*3.2,0.,1.)),k2*.88);q=max(q,k2);}
 a+=vec3(1.,.78,.45)*(smoothstep(.99935,.9997,s)*14.+pow(s,350.)*2.2+pow(s,24.)*.28)*(1.-q*.75)*uSang;
 if(dem>.01)a+=saoTroi(e,n)*dem*(1.-min(1.,q*1.25))*smoothstep(-.02,.2,e.y);a=mix(a,H,uKK[16].z*(1.-.5*h));a+=vec3(.62,.70,1.)*uSet.w*(.12+q*.9)*(.12+pow(max(dot(e,uSet.xyz),0.),7.));
+if(uKK[17].x>.01){float y=max(e.y,.015),o=uKK[17].x*exp(-max(cameraPosition.y-uKK[17].z,0.)*.026)*(.30/y+.95),g2=texture2D(nh,vec2(atan(e.x,e.z)*.9-uT*.004,e.y*1.6)).r;a=mix(a,smMau(e)*(.94+.14*g2),1.-exp(-o*(.7+.6*g2)));a+=vec3(4.6,3.9,2.7)*smoothstep(.99925,.99945,s)*exp(-o*.16)*uSang*uKK[7]*step(-.01,e.y);}
 gl_FragColor=vec4(a,1.);}` });
 const troiDom = new T.Mesh(new T.SphereGeometry(1, 32, 20), troiM); troiDom.frustumCulled = false; troiDom.renderOrder = -10; scene.add(troiDom);
 
@@ -39,7 +40,7 @@ gl_FragColor.rgb=suong(gl_FragColor.rgb,vFogW);
 /* tấm mềm luôn quay về người nhìn: mây, hơi nước, khói */
 const mayM = o => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, uT, uKK, m: { value: mauTroi.may }, b: { value: mauTroi.bong }, al: { value: o } }, vertexShader: `#include <fog_pars_vertex>
 attribute vec4 k;varying vec2 v;varying float s;uniform float uT;void main(){v=uv;s=k.w;vec4 mvPosition=viewMatrix*vec4(k.xyz+vec3(sin(uT*.05+k.w)*6.,0.,uT*0.),1.);mvPosition.xy+=position.xy;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}`, fragmentShader: `#include <fog_pars_fragment>
-uniform sampler2D nh;uniform vec3 m,b;uniform float uT,al;varying vec2 v;varying float s;void main(){vec2 p=v-.5;float r=length(p)*2.,n=texture2D(nh,v*.5+vec2(s*.37+uT*.004,s*.71)).r*.7+texture2D(nh,v*1.7+s-uT*.006).r*.3,a=smoothstep(1.,.25,r+(.5-n)*1.5);vec3 o=mix(b*1.05,m*1.18,smoothstep(.25,.8,v.y+(n-.5)*.8));gl_FragColor=vec4(o,a*a*al);
+uniform sampler2D nh;uniform vec3 m,b;uniform float uT,al;varying vec2 v;varying float s;void main(){vec2 p=v-.5;float r=length(p)*2.,n=texture2D(nh,v*.5+vec2(s*.37+uT*.004,s*.71)).r*.7+texture2D(nh,v*1.7+s-uT*.006).r*.3,a=smoothstep(1.,.25,r+(.5-n)*1.5);vec3 o=mix(b*1.05,m*1.18,smoothstep(.25,.8,v.y+(n-.5)*.8));gl_FragColor=vec4(o,a*a*al*(1.-.9*min(1.,uKK[17].x)));
 #ifdef USE_FOG
 gl_FragColor.rgb=mix(gl_FragColor.rgb,suong(gl_FragColor.rgb,vFogW),.6);
 #endif

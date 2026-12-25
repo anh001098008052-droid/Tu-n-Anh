@@ -92,3 +92,8 @@ h1{font:700 clamp(50px,10.5vw,118px)/.86 var(--de);margin:0;color:var(--vang);ma
 #dauSuc{position:fixed;left:50%;top:11%;transform:translateX(-50%);width:min(440px,72vw);z-index:6;text-align:center;pointer-events:none;text-shadow:0 1px 3px #1c0508,0 0 9px #1c0508}#dauSuc b{display:block;font:700 34px/1 var(--de);color:var(--vang);margin-bottom:9px}#dauSuc i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#38d6ae calc(var(--v,.5)*100%),#e2432c 0);box-shadow:0 0 0 2px rgba(28,5,8,.8)}#dauSuc span{display:block;margin-top:8px;font-size:16px;font-weight:600}.pc #dauSuc .chiCham,body:not(.pc) #dauSuc .chiPC{display:none}
 @media(orientation:portrait){#dauSuc{top:27%}}@media(max-width:1240px){.pc #bossB{top:max(14px,env(safe-area-inset-top));bottom:auto;width:36vw}.pc:has(#bossB.co) #viec{opacity:0}}
 body:has(#dauSuc:not([hidden])) #bossB{opacity:0!important}
+/* đoạn phim ngắn lúc tới sa mạc: ẩn giao diện, hai dải đen */
+.smPhim .hud,.smPhim #chieu,.smPhim #toast,.smPhim #nut,.smPhim #thoai,.smPhim #can{opacity:0!important;pointer-events:none!important}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#0a0607;z-index:5;pointer-events:none;transition:height .7s cubic-bezier(.2,.7,.2,1)}body::before{top:0}body::after{bottom:0}
+body.smPhim::before,body.smPhim::after{height:9vh}
+@media(prefers-reduced-motion:reduce){body::before,body::after{transition:none}}

@@ -34,3 +34,4 @@
 @media(prefers-reduced-motion:reduce){#sao.mat svg.co{animation:none;opacity:.5}*{transition-duration:.01s!important}}
 
 .mobang #hud{visibility:hidden}#bang nav button:focus-visible{outline-offset:-3px}
+.cam #can{left:calc(env(safe-area-inset-left,0px) + 108px);top:calc(100% - env(safe-area-inset-bottom,0px) - 100px)}.cam.choi:not(.phim):not(.mobang) #can{opacity:.6}.cam.choi:not(.phim):not(.mobang) #can.co{opacity:1}

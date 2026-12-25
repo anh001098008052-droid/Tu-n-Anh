@@ -35,3 +35,4 @@
 
 .mobang #hud{visibility:hidden}#bang nav button:focus-visible{outline-offset:-3px}
 .cam #can{left:calc(env(safe-area-inset-left,0px) + 108px);top:calc(100% - env(safe-area-inset-bottom,0px) - 100px)}.cam.choi:not(.phim):not(.mobang) #can{opacity:.6}.cam.choi:not(.phim):not(.mobang) #can.co{opacity:1}
+#hud:has(#cauchu:not(:empty)) #goi{visibility:hidden}body:not(.cam):not(.phim) #cauchu{max-width:min(720px,calc(100vw - 540px))}

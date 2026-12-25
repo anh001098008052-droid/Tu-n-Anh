@@ -26,7 +26,7 @@ if(uMay>.03){/* tầng thấp: mây dày, đáy sẫm, trôi nhanh khi trời x�
 }
 a+=vec3(1.,.78,.45)*(smoothstep(.99935,.9997,s)*14.+pow(s,350.)*2.2+pow(s,24.)*.28)*(1.-q*.75)*uSang;
 if(dem>.01)a+=saoTroi(e,n)*dem*(1.-min(1.,q*1.25))*smoothstep(-.02,.2,e.y);a=mix(a,H,uKK[16].z*(1.-.5*h));a+=vec3(.62,.70,1.)*uSet.w*(.12+q*.9)*(.12+pow(max(dot(e,uSet.xyz),0.),7.));
-if(uKK[17].x>.01){float y=max(e.y,.015),o=uKK[17].x*exp(-max(cameraPosition.y-uKK[17].z,0.)*.026)*(.30/y+.95*min(1.,uKK[17].x)),g2=texture2D(nh,vec2(atan(e.x,e.z)*.9-uT*.004,e.y*1.6)).r;a=mix(a,smMau(e)*(.94+.14*g2),1.-exp(-o*(.7+.6*g2)));a+=vec3(4.6,3.9,2.7)*smoothstep(.99925,.99945,s)*exp(-o*.16)*uSang*uKK[7]*step(-.01,e.y);}
+if(uKK[17].x>.01){float y=max(e.y,.015),o=uKK[17].x*exp(-max(cameraPosition.y-uKK[17].z,0.)*.026)*(.30/y+.95*min(1.,uKK[17].x)),g2=texture2D(nh,vec2(atan(e.x,e.z)*.954930-uT*.004,e.y*1.6)).r;a=mix(a,smMau(e)*(.94+.14*g2),1.-exp(-o*(.7+.6*g2)));a+=vec3(4.6,3.9,2.7)*smoothstep(.99925,.99945,s)*exp(-o*.16)*uSang*uKK[7]*step(-.01,e.y);}
 gl_FragColor=vec4(a,1.);}` });
 const troiDom = new T.Mesh(new T.SphereGeometry(1, 32, 20), troiM); troiDom.frustumCulled = false; troiDom.renderOrder = -10; scene.add(troiDom);
 

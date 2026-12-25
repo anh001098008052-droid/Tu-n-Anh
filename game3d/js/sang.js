@@ -25,7 +25,7 @@ const theTichM = new T.ShaderMaterial({ defines: { BN: 18 }, depthTest: false, d
 uniform sampler2D D,s0,s1;uniform mat4 m0,m1,iVP;uniform vec3 o,n;uniform float k,y0,hai;varying vec2 v;
 float S(sampler2D m,vec4 c){return step(c.z-.0008,unpackRGBAToDepth(texture2D(m,c.xy)));}
 void main(){vec4 w=iVP*vec4(v*2.-1.,texture2D(D,v).r*2.-1.,1.);vec3 d=w.xyz/w.w-o;float L=length(d);d/=L;L=min(L,210.);vec2 g=floor(mod(gl_FragCoord.xy,4.));float h=fract(dot(g,vec2(.25,.0625))+.5*mod(g.x+g.y,2.)+.03),a=0.,t0=0.;
-for(int i=0;i<BN;i++){float u=(float(i)+1.)/float(BN),t1=L*u*u,t=mix(t0,t1,h);vec3 p=o+d*t;vec4 c=m0*vec4(p,1.);float s=1.;if(all(lessThan(abs(c.xyz-.5),vec3(.495))))s=S(s0,c);if(hai>.5&&s>.5){c=m1*vec4(p,1.);if(all(lessThan(abs(c.xyz-.5),vec3(.495))))s=S(s1,c);}a+=s*(t1-t0)*exp(-t*.011)*exp(-max(p.y-y0,0.)*.022);t0=t1;}
+for(int i=0;i<BN;i++){float u=(float(i)+1.)/float(BN),t1=L*u*u,t=mix(t0,t1,h);vec3 p=o+d*t;vec4 c=m0*vec4(p,1.);float s=1.;if(all(lessThan(abs(c.xyz-.5),vec3(.495))))s=S(s0,c);if(hai>.5&&s>.5){c=m1*vec4(p,1.);vec3 q=abs(c.xyz-.5);if(all(lessThan(q,vec3(.495))))s=mix(1.,S(s1,c),smoothstep(.495,.30,max(q.x,q.y)));}a+=s*(t1-t0)*exp(-t*.011)*exp(-max(p.y-y0,0.)*.022);t0=t1;}
 float c=dot(d,n),f=.045+.55*pow(max(c*.5+.5,0.),9.)+1.25*pow(max(c,0.),18.);gl_FragColor=vec4(vec3(a*f*k),1.);}` });
 
 /* ---- nước soi cảnh ---- mặt nước là mặt phẳng nên tính được chỗ nào là nước, rồi dò tia phản chiếu trên hình đã vẽ */

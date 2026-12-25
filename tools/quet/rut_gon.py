@@ -8,7 +8,7 @@ N, N2, N3, N5, C = [os.path.join(kho, 'polyhaven-models-' + s) for s in ('nature
 # cỡ ảnh 0..3: bốn tảng đá khô dùng chung một ảnh 1024 chia bốn ô, cho cùng một chất liệu
 # tên, kho, tam giác gần, xa, cỡ ảnh, tách từng mảnh?, chuẩn hoá về bán kính 1?
 DS = [('rock_moss_set_01', N5, 1300, 220, 1024, 1, 1), ('rock_moss_set_02', N5, 1300, 220, 1024, 1, 1), ('boulder_01', N, 1500, 240, 0, 0, 1), ('namaqualand_boulder_02', N3, 1500, 240, 1, 0, 1), ('namaqualand_boulder_04', N3, 1500, 240, 2, 0, 1), ('coast_rocks_05', N, 1500, 240, 3, 0, 1),
-      ('coastal_cliff_02', N, 9000, 1500, 1024, 0, 0), ('namaqualand_cliff_02', N3, 7000, 1200, 1024, 0, 0), ('namaqualand_cliff_01', N3, 5000, 800, 1024, 0, 0), ('mountainside', N3, 6000, 900, 1024, 0, 0),
+      ('coastal_cliff_02', N, 9000, 1500, 1024, 0, 0),
       ('tree_stump_01', N5, 2200, 300, 512, 0, 0), ('dead_tree_trunk', N, 2200, 300, 512, 0, 0),
       ('wine_barrel_01', C, 2200, 360, 512, 0, 0), ('wooden_crate_01', C, 1600, 200, 512, 0, 0), ('wooden_crate_02', C, 1600, 200, 512, 0, 0), ('wooden_bucket_01', C, 1500, 260, 512, 0, 0), ('wooden_bucket_02', C, 1700, 260, 512, 0, 0), ('wicker_basket_01', C, 3600, 420, 512, 0, 0), ('wicker_basket_02', C, 3200, 400, 512, 0, 0), ('treasure_chest', C, 7000, 700, 1024, 0, 0)]
 BIN = bytearray(); J = dict(asset=dict(version='2.0', generator='rut_gon.py'), buffers=[], bufferViews=[], accessors=[], meshes=[], materials=[], textures=[], images=[])

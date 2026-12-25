@@ -82,6 +82,6 @@ function songP(dt, gio) { const B = P.B, t = uT.value, s = Math.hypot(P.v.x, P.v
   /* đứng yên: hai tay buông sát người */ { const w = P.thaTay = damp(P.thaTay || 0, dat && s < 1 && !P.cam && !(P.danh > 0) && !P.thi ? 1 : 0, 6, dt); if (w > .01) for (const [h, e] of [['T', 1], ['P', -1]]) B['vai' + h].quaternion.premultiply(_mq.setFromAxisAngle(_m0.set(0, 0, 1), -e * .17 * w)); }
   B.root.updateMatrixWorld(true); chanNguoi(B, dt, dat && !BY.on ? 1 - ss(3.2, 6, s) * .75 : 0);
   /* mũi giày gập khi nhấc gót */ for (const h of ['T', 'P']) { const e = B['chan' + h].matrixWorld.elements, g = clamp(e[9] * -1, 0, .8); B['mui' + h].rotation.x = dat ? -g * .85 : 0; }
-  tayNguoi(B, dt, P.cuoi ? .72 : P.boi ? .06 : P.danh > 0 || P.thi ? .5 : lerp(.10, .52, ss(2, 7, s)), P.cam ? .96 : P.cuoi ? .72 : P.boi ? .06 : lerp(.12, .55, ss(2, 7, s)));
+  tayNguoi(B, dt, P.cuoi ? .72 : P.boi ? .06 : P.danh > 0 || P.thi ? .5 : lerp(.30, .74, ss(2, 6, s)), P.cam ? .96 : P.cuoi ? .72 : P.boi ? .06 : lerp(.32, .76, ss(2, 6, s)));
   const vui = (P.vui = Math.max(0, (P.vui || 0) - dt)) > 0; matNguoi(B, dt, P.dau > 0 || P.hp <= 0 ? { nham: .75, lo: 1, gan: .6, mo: .25 } : P.danh > 0 || P.thi ? { cau: .9, gan: .55, mo: P.thi ? .3 : .12, nhin: [0, 0] } : P.cuoi ? { cau: .25, nham: .12 } : { cau: P.thoM * .25, mo: P.thoM * .16 + (tho > .6 ? P.thoM * .08 : 0), cuoi: vui || s < 2 ? .1 : .25, toe: vui ? .95 : s < 2 ? .7 : 0, nhuong: .06 });
   B.root.updateMatrixWorld(true); B.mem.buoc(dt, gio); }

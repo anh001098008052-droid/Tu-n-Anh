@@ -135,10 +135,10 @@ function d3Cam(o, q) {
 /* ======== việc làm: góc xương theo thời gian ======== */
 function d3Pose(o, dt) {
   const g = o.g, B = o.B, t = o.t + o.lech, s = o.v3, D = (k, x = 0, y = 0, z = 0) => { g[k] = [x, y, z]; }, q = KIEU[o.k]; let hy = .95 + Math.sin(t * 1.8) * .003;
-  for (const k of ['hong', 'nguc', 'dau', 'vaiT', 'vaiP', 'tayT', 'tayP', 'duiT', 'duiP', 'cangT', 'cangP', 'banP', 'banT']) D(k);
+  for (const k of ['hong', 'nguc', 'dau', 'vaiT', 'vaiP', 'tayT', 'tayP', 'duiT', 'duiP', 'cangT', 'cangP', 'banP', 'banT', 'chanT', 'chanP']) D(k);
   D('nguc', .02 + Math.sin(t * 1.8) * .015); D('vaiT', .04, 0, .13); D('vaiP', .04, 0, -.13); D('tayT', -.2); D('tayP', -.2); D('duiT', 0, 0, .025); D('duiP', 0, 0, -.025);
   let lam = o.lam, nhanh = 10; const ngoi = o.ngoi;
-  if (s > .15) { const w = Math.sin(o.ph3), c = Math.cos(o.ph3), chay = s > 1.9, a = Math.min(1, s / 1.1) * (chay ? 1.4 : 1); D('duiT', -w * .5 * a); D('duiP', w * .5 * a); D('cangT', .1 + Math.max(0, c) * .8 * a); D('cangP', .1 + Math.max(0, -c) * .8 * a); D('vaiT', w * .42 * a, 0, .1); D('vaiP', -w * .42 * a, 0, -.1); D('tayT', -.25 - Math.max(0, -w) * .3); D('tayP', -.25 - Math.max(0, w) * .3); D('nguc', .05 + (chay ? .18 : 0), w * .11); D('hong', 0, -w * .08); hy -= .012 + Math.cos(o.ph3 * 2) * .016; if (chay) { D('tayT', -1.3); D('tayP', -1.3); } lam = 'di_' + o.lam; }
+  if (s > .15) { const chay = s > 1.9; hy += buocNguoi(D, o.ph3 / TAU, chay, Math.min(1, s / .9)); nhanh = 24; lam = 'di_' + o.lam; }
   if (ngoi) { /* ghế, chiếu, mép cầu */ if (ngoi === 'ghe') { hy = .56; D('duiT', -1.5, 0, .1); D('duiP', -1.5, 0, -.1); D('cangT', 1.5); D('cangP', 1.45); D('nguc', .06 + Math.sin(t * 1.6) * .012); } else if (ngoi === 'bet') { hy = .2; D('duiT', -1.5, .75, .35); D('duiP', -1.5, -.75, -.35); D('cangT', 2.45); D('cangP', 2.5); D('nguc', .08); } else { hy = .16; D('duiT', -1.5, 0, .1); D('duiP', -1.42, 0, -.1); D('cangT', 1.45 + Math.sin(t * 1.3) * .2); D('cangP', 1.45 - Math.sin(t * 1.3) * .2); } D('vaiT', -.35, 0, .08); D('vaiP', -.35, 0, -.08); D('tayT', -1.0); D('tayP', -1.0); }
   if (lam === 'cau_') { D('vaiP', -.6 + Math.sin(t * .7) * .04, 0, -.06); D('tayP', -.85); D('banP', 1.05 + (Math.sin(t * .31) > .93 ? -.3 : 0)); D('vaiT', -.55, 0, -.12); D('tayT', -.95); }
   const nghi = o.noi || o.hello > 0;
@@ -397,7 +397,7 @@ const d3DungHet = () => { while (d3Sinh(1e9, 1)); };
 function d3Di(dt) {
   for (const o of DAN_) { if (!o.d3 || !o.duong || o.d > 90) continue; let v = 0; const gan = o.d < 2.3 && !P.cuoi && dangChoi, chay = o.lam === 'choi';
     if (!o.noi && !gan && o.duong.length > 1) { if (o.cho > 0) o.cho -= dt; else { const [tx, tz] = o.duong[o.wp], u = tx - o.p.x, w = tz - o.p.z, l = Math.hypot(u, w); if (l < .35) { o.wp = (o.wp + 1) % o.duong.length; o.cho = chay ? d3r(.1, 1) : o.lam === 'dat' ? 0 : d3r(.6, 3); } else { const g = goc(Math.atan2(u, w), o.h); o.h += g * Math.min(1, dt * (chay ? 8 : 5)); v = (o.nhanh || 1.05) * clamp(Math.cos(g), 0, 1); const x = o.p.x + Math.sin(o.h) * v * dt, z = o.p.z + Math.cos(o.h) * v * dt, y = san(x, z, o.p.y + .4); if (y > Math.max(nuocTai(x, z), 0) + .1 && Math.abs(y - o.p.y) < .5) { o.p.set(x, y, z); day(o.p, .28); o.p.y = san(o.p.x, o.p.z, o.p.y + .4); } else v = 0; o.ket = v < .2 ? (o.ket || 0) + dt : 0; if (o.ket > 2.5) { o.wp = (o.wp + 1) % o.duong.length; o.ket = 0; } } } }
-    o.v3 = damp(o.v3, v, 8, dt); o.ph3 += o.v3 * dt * 4.4 / (KIEU[o.k].nho || 1); }
+    o.v3 = damp(o.v3, v, 8, dt); o.ph3 += o.v3 * dt * (o.v3 > 1.9 ? 3.2 : 4.4) / (KIEU[o.k].nho || 1); }
 }
 let d3An = 0; function d3HauKy(dt) {
   for (const o of DAN_) { if (!o.d3) continue; if (o.noi && o.duong) o.v3 = 0;

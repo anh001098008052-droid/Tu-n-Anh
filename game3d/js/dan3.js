@@ -8,7 +8,7 @@ const d3Pha = (a, b, k) => '#' + new T.Color(a).lerp(new T.Color(b), k).getHexSt
 
 /* ======== thân người: cùng bộ xương với nanDan, thêm nếp áo, cổ chéo, thắt lưng, ủng, tóc và mũ ======== */
 const D3TN = ['hong', 'nguc', 'vaiT', 'tayT', 'vaiP', 'tayP', 'duiT', 'cangT', 'duiP', 'cangP', 'dau', 'banT', 'banP', 'chanT', 'chanP'];
-function d3Nan(q) {
+function d3Nan(q) { const B2 = d3Nan2(q); if (B2) return B2;
   const root = new T.Group(), B = { root }, xg = (n, cha, x, y, z) => { const g = new T.Group(); g.position.set(x, y, z); (B[cha] || root).add(g); return B[n] = g; };
   xg('hong', 'root', 0, .95, 0); xg('nguc', 'hong', 0, .1, 0); xg('co', 'nguc', 0, .47, 0); xg('dau', 'co', 0, .07, .01);
   const nu = !!q.nu, w = (q.beo || 1) * (nu ? .9 : 1), vaiX = (nu ? .168 : .19) * (q.beo || 1);

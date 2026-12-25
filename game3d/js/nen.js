@@ -13,7 +13,7 @@ const ridge = (x, y, o = 5) => { let s = 0, a = .5, f = 1, w = 1; for (let i = 0
 /* ---- chất lượng: 0 nhẹ, 1 vừa, 2 đẹp ---- */
 const DT = matchMedia('(pointer:coarse)').matches; const KHOA = 'thatTinh3D';
 const CD = Object.assign({ muc: DT ? 1 : 2, am: 1 }, (() => { try { return JSON.parse(localStorage.getItem(KHOA + 'CD')) || {}; } catch { return {}; } })());
-const MUC = [{ dpr: 1, bong: 1024, co: 7000, cay: .55, aa: 0, tia: 0, xa: 190 }, { dpr: 1.5, bong: 1536, co: 16000, cay: .85, aa: 2, tia: 1, xa: 260 }, { dpr: 2, bong: 2048, co: 34000, cay: 1, aa: 4, tia: 1, xa: 340 }, /* máy tính mạnh */ { dpr: 2, bong: 4096, co: 62000, cay: 1, aa: 4, tia: 1, xa: 520, sieu: 1 }];
+const MUC = [{ dpr: 1, bong: 1024, co: 7000, cay: .55, aa: 0, tia: 0, xa: 190 }, { dpr: 1.5, bong: 1536, co: 16000, cay: .85, aa: 2, tia: 1, xa: 260 }, { dpr: 2, bong: 2048, co: 34000, cay: 1, aa: 2, tia: 1, xa: 340 }, /* máy tính mạnh */ { dpr: 2, bong: 4096, co: 62000, cay: 1, aa: 4, tia: 1, xa: 520, sieu: 1 }];
 const M = () => MUC[CD.muc === 2 && CD.sieu ? 3 : CD.muc];
 
 /* ---- nắng và sương ---- hướng nắng cố định, thấp để bóng đổ dài */

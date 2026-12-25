@@ -1,0 +1,53 @@
+/* CÂY QUÉT THẬT: sáu cây chụp ngoài đời (Poly Haven, CC0, xem anh/NGUON.md) nướng thành ba mức bằng tools/quet/nuong_cay.py:
+   gần (thân quét rút gọn, cụm lá chụp từ lá thật), vừa (cụm to hơn, ít hơn), xa (ảnh tám hướng luôn quay về máy, vẫn ăn nắng). Không tải được thì dùng cây vẽ sẵn. */
+const CTH = { ok: 0, L: null, vl: {}, tt: {}, kho: new Map() };
+/* mỗi loại rừng trộn vài dáng cây; nh: kiểu nhuộm lá, 0 giữ màu thật */
+const CTL = { bui: { c: ['bui'], nh: 0 }, xanh: { c: ['da', 'nho', 'phuong'], nh: 0 }, phong: { c: ['nho', 'phuong', 'dab'], nh: 1 }, dao: { c: ['dab', 'nho', 'da'], nh: 2 }, vang: { c: ['nho', 'phuong', 'dab'], nh: 4 }, tim: { c: ['da', 'phuong', 'dab'], nh: 3 }, thong: { c: ['thong', 'thongb'], nh: 0 } };
+async function taiCay(b) { if (CTH.L) return; try { const t = await taiTep('ho/cay' + (CD.muc < 2 ? '-nhe' : '') + '.glb', b), J = JSON.parse(new TextDecoder().decode(new Uint8Array(t, 20, new DataView(t).getUint32(12, true)))), g = await docGLB(t, 2048), L = {}; for (const m of g.luoi) L[m.ten] = m.manh[0].g; for (const v of g.vl) { const [k, l] = v.ten.split('_'), o = CTH.vl[k] || (CTH.vl[k] = {}); if (l === 'la') { const i = v.mau.image, c = cvs(i.width, i.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); o.la = giuPhu(c, 2, .4); v.mau.dispose(); o.lap = v.phap; o.lap.flipY = true; o.lap.needsUpdate = true; } else { o.vo = v.mau; o.vop = v.phap; for (const a of [v.mau, v.phap]) if (a) { a.wrapS = a.wrapT = T.RepeatWrapping; a.needsUpdate = true; } } } CTH.L = L; CTH.tt = J.asset.extras.cay; CTH.ok = 1; } catch (e) { console.info('Không có cây quét, dùng cây vẽ sẵn:', e.message); } }
+const CTN = 'attribute vec4 nhc;uniform float uT,uGio,uGl,uLd,uLR;uniform vec3 uMQ;uniform vec2 uHuong;varying float vLd,vHs;\n', bam = 'fract(sin(dot(o.xz,vec2(12.9898,78.233)))*43758.5453)';
+/* gió ba cấp như cây vẽ; thêm số ngẫu nhiên riêng từng cây để màu lá không cây nào giống cây nào */
+const CTG = GIOV.replace('vLd=1.;{', 'vLd=1.;{vec4 nk=nhc;vec3 nh=nk.xyz*vec3(6.2832,1.,1.);float gi=nk.w*1.25;').replace('#ifdef USE_INSTANCING\no=', '#ifdef USE_INSTANCING\no=').replace('if(uLd!=0.)', `vHs=${bam};\n  if(uLd!=0.)`);
+/* màu lá: 1 phong thu đỏ cam vàng, 2 hoa anh đào, 3 tím huyền ảo; chỉ nhuộm chỗ xanh, giữ nguyên màu cành */
+const CTM = `vec3 nhuomLa(vec3 c,float h){float g=smoothstep(.02,.22,(c.g-max(c.b,c.r*.55))/max(c.g,.002)),l=clamp(dot(c,vec3(.3,.6,.1))*7.,0.,1.6);
+#if NHUOM==1
+vec3 a=h<.45?mix(vec3(.10,.008,.004),vec3(.60,.055,.016),l):h<.8?mix(vec3(.14,.022,.004),vec3(.74,.19,.022),l):mix(vec3(.16,.06,.006),vec3(.78,.40,.045),l);return mix(c,a,g);
+#elif NHUOM==2
+return mix(c,mix(vec3(.42,.10,.17),vec3(1.0,.56,.68),clamp(l*.85+.12,0.,1.)),g);
+#elif NHUOM==3
+return mix(c,mix(vec3(.06,.012,.16),vec3(.46,.17,.86),l),g);
+#elif NHUOM==4
+return mix(c,mix(vec3(.13,.05,.008),mix(vec3(.72,.34,.05),vec3(.80,.52,.12),h),l),g);
+#else
+return c*mix(vec3(1.),mix(vec3(.86,1.04,.82),vec3(1.22,1.02,.80),h),g)*1.55;
+#endif
+}\n`;
+const CTS = 'float nl=dot(geometryNormal,directLight.direction),dotNL=gVo>.5?saturate(nl):saturate(nl*.78+.22);if(gVo<.5){float k=saturate(dot(-geometryViewDir,directLight.direction));reflectedLight.directDiffuse+=directLight.color*BRDF_Lambert(material.diffuseColor)*vec3(1.2,1.,.45)*gAo*(pow(k,4.)*1.05+.16)*saturate(.62-nl*.5);}else{};dotNL*=mix(.62,1.,gAo);';
+/* vật liệu lá và vỏ; imp: mức ảnh tám hướng */
+function cayM(k, o = {}) { const v = CTH.vl[k], tt = CTH.tt[k] || { imp: [1, 1, 0], H: 1, R: 1 }, U = { uT, uGio, uMQ, uHuong, uGl: { value: o.gio ?? 1 }, uLd: { value: o.ld || 0 }, uLR: o.R || { value: 40 }, uLap: { value: v.lap }, uVo: { value: v.vo }, uVp: { value: v.vop }, uImp: { value: new V3(...tt.imp) }, uTan: { value: new T.Vector2(tt.H, tt.R) } }, vp = !!v.vop && CD.muc > 0, m = new T.MeshLambertMaterial({ map: v.la, alphaTest: .4, side: T.DoubleSide, vertexColors: !o.imp, alphaToCoverage: true });
+  const dn = `#define NHUOM ${o.nh || 0}\n${o.imp ? '#define IMP\n' : ''}${vp ? '#define VOP\n' : ''}`; m.customProgramCacheKey = () => 'cayt' + dn + (o.tuyet || 0) + '_' + (o.phat || 0);
+  const VI = `#include <begin_vertex>
+  vLd=1.;{vec3 o=instanceMatrix[3].xyz;mat3 im=mat3(instanceMatrix);float s2=dot(im[1],im[1]);vHs=${bam};if(uLd!=0.){float k=smoothstep(uLR,uLR*.8,distance(uMQ,o));vLd=1.-k;}vec3 L=(uMQ-o-im[1]*uTan.x*.5)*im/dot(im[0],im[0]);float a=atan(L.x,L.z),e=length(L),k=floor(a/.78539816+8.5);k=mod(k,8.);
+  vec3 r=vec3(cos(a),0.,-sin(a)),d=L/max(e,.001),up=normalize(vec3(0.,1.,0.)-d*d.y*.72);float y=position.y*2.*uImp.y;transformed=r*position.x*uImp.x+up*(y-uTan.x*.5-uImp.z)+vec3(0.,uTan.x*.5,0.);
+  float t=uT*1.3+o.x*.07+o.z*.05;transformed.x+=sin(t)*.05*uGio*position.y*position.y*uGl;
+  vMapUv=vec2(.5+(mod(k,4.)+(.5+position.x*.496))*.125,1.-(floor(k/4.)+1.-position.y*.992-.004)*.5);vHl=transformed-vec3(0.,uTan.x*.55,0.);vIm=im/sqrt(dot(im[0],im[0]));if(vLd<.002)transformed=vec3(0.);}`;
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uMat, uDemL: uDem }); s.vertexShader = dn + s.vertexShader.replace('#include <common>', '#include <common>\n' + (o.imp ? 'uniform vec3 uImp;uniform vec2 uTan;varying vec3 vHl;varying mat3 vIm;\n' : '') + CTN).replace('#include <begin_vertex>', o.imp ? VI : CTG).replace('#include <color_vertex>', '#include <color_vertex>' + (o.imp ? '' : '\n{vec3 q=color.xyz*color.xyz*1.2;if(uv.x<1.5)q=mix(q,vec3(1.),.38);vColor.xyz=q;\n#ifdef USE_COLOR_ALPHA\nvColor.a=1.;\n#endif\n#ifdef USE_INSTANCING_COLOR\nif(uv.x<1.5)vColor.xyz*=instanceColor.xyz;\n#endif\n}'));
+    s.fragmentShader = dn + 'uniform vec4 uMat;uniform float uDemL;\n' + s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uLap,uVo,uVp;uniform float uLd;varying float vLd,vHs;float gVo=0.,gAo=1.;vec4 gLp=vec4(.5,.5,1.,1.);\n' + (o.imp ? 'varying vec3 vHl;varying mat3 vIm;\n' : '') + CTM)
+      .replace('void main() {', `void main() {\nif(vLd<.998){${MATMO}if(uLd>0.?vLd<b:1.-vLd>=b)discard;}\n${o.imp ? '' : `if(uMat.w>0.){vec3 q=-vViewPosition;float t=dot(q,uMat.xyz)/dot(uMat.xyz,uMat.xyz);if(t<.94){float d=length(q-uMat.xyz*clamp(t,0.,1.)),k=smoothstep(uMat.w*(.45+.55*t),uMat.w*(1.+.6*t),d)*smoothstep(1.2,2.6,length(q));${MATMO}if(k<b)discard;}}`}`)
+      .replace('#include <map_fragment>', `if(vMapUv.x>4.5){gVo=1.;}else if(vMapUv.x>1.5){gVo=1.;diffuseColor.rgb*=texture2D(uVo,vMapUv).rgb*1.25;}else{vec4 k=texture2D(map,vMapUv);gLp=texture2D(uLap,vMapUv);gAo=gLp.a*.85+.15;diffuseColor*=vec4(nhuomLa(k.rgb,vHs),k.a);}`)
+      .replace('#include <normal_fragment_begin>', o.imp ? 'vec3 normal=normalize((viewMatrix*vec4(vIm*normalize(normalize(gLp.xyz*2.-1.)*.75+normalize(vHl)*.7+vec3(0.,.15,0.)),0.)).xyz);vec3 nonPerturbedNormal=normal;' : `vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;{float mt=length(vViewPosition);if(gVo>.5&&!gl_FrontFacing)normal=-normal;if(mt<70.&&vMapUv.x<4.5){vec3 k=vec3(0.,0.,1.);
+#ifdef VOP
+if(gVo>.5)k=texture2D(uVp,vMapUv).xyz*2.-1.;else
+#endif
+k=gLp.xyz*2.-1.;k.xy*=smoothstep(70.,30.,mt)*(gVo>.5?1.25:.85);if(gVo>.5)k.y=k.y;k.z=max(k.z,.35);vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition);vec2 c=dFdx(vMapUv),d=dFdy(vMapUv);vec3 p=cross(b,normal),q=cross(normal,a),t=p*c.x+q*d.x,e=p*c.y+q*d.y;if(gVo>.5)e=-e;float r=max(dot(t,t),dot(e,e));r=r==0.?0.:inversesqrt(r);normal=normalize(t*(k.x*r)+e*(k.y*r)+normal*k.z);}}`)
+      .replace('#include <lights_lambert_pars_fragment>', T.ShaderChunk.lights_lambert_pars_fragment.replace(/float dotNL[^;]*;/, CTS))
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=gVo<.5?' + (o.tuyet ? 'vec3(1.55)' : 'vec3(2.05,2.15,1.45)') + '*(.45+.55*gAo):vec3(1.5);' + (o.phat ? `if(gVo<.5)reflectedLight.indirectDiffuse+=diffuseColor.rgb*${fv(o.phat)}*(.5+uDemL);` : ''))
+      .replace('#include <lights_lambert_fragment>', (o.tuyet ? '{float y=dot(normal,viewMatrix[1].xyz);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.73,.82),smoothstep(-.05,.8,y)*(gVo>.5?.4:.68));}\n' : '') + 'apTroi(diffuseColor.rgb,normal,gVo>.5?.75:.95,gVo>.5?1.:.45);\n#include <lights_lambert_fragment>')
+      .replace('#include <opaque_fragment>', `#if NUM_DIR_LIGHTS>0\nif(gVo<.5){vec3 V=normalize(vViewPosition),hv=normalize(V+directionalLights[0].direction);float q=max(dot(normal,hv),0.);outgoingLight+=reflectedLight.directDiffuse*pow(q,30.)*gAo*(NHUOM==2?.2:.55);}\n#endif\n#include <opaque_fragment>`); };
+  if (!o.imp) { const d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: v.la, alphaTest: .4, side: T.DoubleSide }); d.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + CTN).replace('#include <begin_vertex>', CTG); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLd;varying float vLd;').replace('#include <map_fragment>', '#ifdef USE_MAP\nif(uLd>0.?vLd<.5:vLd<=.5)discard;if(vMapUv.x<1.5)diffuseColor*=texture2D(map,vMapUv);\n#endif'); }; m.userData.bong = d; }
+  m.userData.moi = o2 => cayM(k, { ...o, ...o2 }); m.userData.U = U; m.userData.ten = k + (o.nh || 0); return m; }
+/* bộ cây cho một loại rừng: lưới từng mức và vật liệu từng dáng */
+const cayBo = (loai, o = {}) => { if (!CTL[loai]?.c.some(k => CTH.L[k + '.sat'])) return null; const id = loai + JSON.stringify(o); let b = CTH.kho.get(id); if (b) return b; const l = CTL[loai], c = l.c.filter(k => CTH.L[k + '.sat']).slice(0, [2, 3, 3][CD.muc]), q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0], 3)); q.setAttribute('normal', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3)); q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 1, 1], 2)); q.setIndex([0, 1, 2, 2, 1, 3]); q.boundingSphere = new T.Sphere(new V3(0, 6, 0), 12); b = { that: 1, sat: c.map(k => CTH.L[k + '.sat']), vua: c.map(k => CTH.L[k + '.vua']), imp: q, vl: c.map(k => cayM(k, { nh: l.nh, ...o })), xa: c.map(k => cayM(k, { nh: l.nh, ...o, imp: 1 })) }; CTH.kho.set(id, b); return b; };
+/* bản đồ ảnh lá cũ -> loại cây quét */
+const cayThay = (G, mat) => { if (!CTH.ok || !G || !G.cay) return null; const { ld, R, ...o } = mat.userData.tuy || {}; return cayBo(G.cay !== 'tan' ? G.cay : mat.userData.loai || 'xanh', o); };
+/* tầng thấp quét thật: trả về các lưới của những loài nêu tên, hoặc null nếu chưa có */
+const datThat = (...K) => CTH.ok && CTH.L['dat.' + K[0] + '0'] ? K.flatMap(k => [0, 1, 2].slice(0, CD.muc + 1).map(i => CTH.L[`dat.${k}${i}`])) : null;

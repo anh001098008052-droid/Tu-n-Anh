@@ -39,3 +39,7 @@ Ba nguồn đều của Poly Haven, giấy phép CC0 (https://polyhaven.com/lice
 - `nui.webp`, `nui_n.webp`: aerial_rocks_02, làm bằng `tools/lam_be_mat.py`
 - `vua.webp`, `vua_n.webp`: painted_plaster_wall, làm bằng `tools/lam_be_mat.py`
 - `la.webp`: ảnh lá của island_tree_01, cắt bằng `tools/quet/la.py`
+
+## Cây thật (`ho/cay.glb`, `ho/cay-nhe.glb`)
+
+Rút gọn và nướng lại từ mô hình cây quét của Poly Haven, giấy phép CC0, lấy từ các kho `zuujis-cc0/polyhaven-models-nature*` trên GitHub, bằng `tools/quet/nuong_cay.py`, `tools/quet/nuong_dat.py` và `tools/quet/dong_cay.py`. `cay-nhe.glb` là bản nhẹ cho điện thoại.

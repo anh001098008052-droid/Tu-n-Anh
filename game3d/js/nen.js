@@ -21,7 +21,7 @@ const NANG = new V3(-.68, .37, -.64).normalize(), NANGA = NANG.clone(), NANGB = 
 const fv = v => v.toFixed(4);
 /* bảng màu trời dùng chung cho mọi bộ đổ bóng có sương, troi.js đổi theo giờ và thời tiết. 0 hướng nắng; 1, 2, 3 chân trời lạnh, ấm, quầng nắng ở đảo; 4, 5 độ ấm và quầng nắng ở thung lũng; 6 (ướt, tuyết, hạt mưa); 7 sắc chung của trời, mây, nước; 8 (sức đèn, dải sương thấp, pha trôi); 9 đến 15 bảy ngọn đèn gần nhất; 16 (bóng mây trôi, cát phủ, màn sương che trời); 17 (độ dày hơi sương, bụi của vùng, pha trôi, cao độ chân sương); 18, 19 màu sương phía xuôi nắng và phía mặt trời */
 /* sương và bụi của từng vùng (samac.js đặt): dày sát đất, loãng dần theo độ cao, có từng dải trôi. smMau là màu bụi theo góc với mặt trời: ngược nắng rực vàng, xuôi nắng xỉn nâu */
-const SMK = `vec3 smMau(vec3 f){float a=dot(f,uKK[0]),b=pow(a*.5+.5,3.),c=max(a,0.);return(mix(uKK[18],uKK[19],b)+uKK[19]*vec3(1.1,1.,.75)*(pow(c,10.)*.30+pow(c,70.)*.28)*uKK[3].x*4.)*uKK[7];}
+const SMK = `vec3 smMau(vec3 f){float a=dot(f,uKK[0]),b=pow(a*.5+.5,3.),c=max(a,0.);return(mix(uKK[18],uKK[19],b)+uKK[19]*vec3(1.1,1.,.75)*(pow(c,10.)*.18+pow(c,70.)*.28)*uKK[3].x*4.)*uKK[7];}
 `;
 const uKK = { value: new Float32Array([...NANG.toArray(), .50, .70, .80, .98, .74, .46, .26, .15, .03, 1, .72, .42, .55, .36, .14, 0, 0, 0, 1, 1, 1, ...Array(36).fill(-9999).fill(0, 0, 3).fill(0, 24)]) }, datKK = (i, a, b, c) => { const v = uKK.value; v[i * 3] = a; v[i * 3 + 1] = b; v[i * 3 + 2] = c; };
 for (const k in T.ShaderLib) if (T.ShaderLib[k].uniforms?.fogColor) T.ShaderLib[k].uniforms.uKK = uKK; /* mảng số không bị chép riêng nên mọi vật liệu cùng đọc một bảng */

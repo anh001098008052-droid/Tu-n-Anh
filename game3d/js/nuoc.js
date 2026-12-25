@@ -18,15 +18,23 @@ if(uKK[17].x>.01){float y=max(e.y,.015),o=uKK[17].x*exp(-max(cameraPosition.y-uK
 gl_FragColor=vec4(a,1.);}` });
 const troiDom = new T.Mesh(new T.SphereGeometry(1, 32, 20), troiM); troiDom.frustumCulled = false; troiDom.renderOrder = -10; scene.add(troiDom);
 
-const nuocM = (muc, bien) => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, da: { value: datTex }, uT, y: { value: muc }, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, n: { value: NANG }, uKK, uSang, sau: { value: new T.Color(bien ? '#0b5f94' : '#12676e') }, nong: { value: new T.Color(bien ? '#3fdcd2' : '#4fb8a0') } },
+const nuocM = (muc, bien) => new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { fogColor: { value: new T.Color() }, fogDensity: { value: 0 }, fogNear: { value: 0 }, fogFar: { value: 0 }, nh: { value: nhieuTex }, da: { value: datTex }, uT, y: { value: muc }, d: { value: mauTroi.dinh }, c: { value: mauTroi.chan }, n: { value: NANG }, uKK, uSang, sau: { value: new T.Color(bien ? '#06416a' : '#0e5560') }, nong: { value: new T.Color(bien ? '#34c9c2' : '#46a892') } },
   vertexShader: '#include <fog_pars_vertex>\nvarying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;vec4 mvPosition=viewMatrix*p;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}', fragmentShader: `#include <fog_pars_fragment>
 uniform sampler2D nh,da;uniform float uT,y,uSang;uniform vec3 d,c,n,sau,nong;varying vec3 w;
 ${GONM}void main(){vec2 p=w.xz;float D=length(cameraPosition-w);vec2 u=(p+${fv(NUA)})/${fv(RONG)};float ng=step(abs(u.x-.5),.5)*step(abs(u.y-.5),.5),h=mix(-12.,texture2D(da,u).r*20.-12.,ng),z=max(y-h,0.);
-float xa=1./(1.+D*.006);vec2 gm=uKK[6].z>.01&&D<70.?gonMua(p)*uKK[6].z*smoothstep(70.,20.,D):vec2(0.);/* trộn thêm một lớp xoay lệch khi nhìn xa để không lộ ô lặp */vec2 pr=mat2(.809,.588,-.588,.809)*p;float xb=smoothstep(60.,420.,D);vec2 a=mix(texture2D(nh,p*.013+vec2(uT*.008,uT*.005)).rg,texture2D(nh,pr*.0057+vec2(uT*.003,-uT*.002)).rg*.55+texture2D(nh,pr.yx*.0017+.3).gr*.45,xb)-.5,b=(texture2D(nh,p*.047-vec2(uT*.011,-uT*.014)).rg-.5)*(1.-.75*xb),e=texture2D(nh,p*.17+vec2(uT*.03,uT*.02)).gb-.5;vec3 N=normalize(vec3((a*.5+b*.55+e*.42*xa)*mix(.35,1.,xa)*${bien ? '1.' : '.34'}*(1.+uKK[6].z*.5)+gm*.55,1.).xzy);
-vec3 V=normalize(cameraPosition-w),r=reflect(-V,N);r.y=abs(r.y);float f=.03+.97*pow(1.-max(dot(N,V),0.),4.6);vec3 sky=mix(chanTroi(r),d,1.-exp(-r.y*3.4)),s=mix(nong,sau,1.-exp(-z*.26));s*=(.55+.5*max(n.y,0.)+a.x*.35)*uKK[7];s+=uKK[7]*nong*max(0.,a.y+b.x)*.5*exp(-z*.12);
-vec3 o=mix(s,sky,min(f*.8,.62));float g=pow(max(dot(r,n),0.),190.)*7.+pow(max(dot(r,n),0.),26.)*.35;o+=vec3(1.,.82,.52)*g*uSang;
-float bo=z+(texture2D(nh,p*.05).r-.5)*1.4,l=sin(bo*3.4-uT*1.15+texture2D(nh,p*.02).r*7.),q=smoothstep(.55,.95,l)*smoothstep(2.2,.3,z)+smoothstep(.45,.0,z);q*=smoothstep(.36,.62,texture2D(nh,p*.21+uT*.012).g)*1.25;o=mix(o,vec3(.96,.98,.97)*uKK[7],clamp(q,0.,.92));
-gl_FragColor=vec4(o,clamp(1.-exp(-z*.75)+f*.6+q,0.,.985));
+vec2 gm=uKK[6].z>.01&&D<70.?gonMua(p)*uKK[6].z*smoothstep(70.,20.,D):vec2(0.);
+/* gợn: sóng lừng chạy vào bờ, gợn vừa và gợn nhỏ, gió thổi thành vệt chỗ lặng chỗ gợn; nhìn xa thì gợn nhỏ tan vào độ nhám */
+vec2 pr=mat2(.809,.588,-.588,.809)*p,q0=p*vec2(.62,1.);float x1=smoothstep(30.,160.,D),x2=smoothstep(120.,900.,D),gi=texture2D(nh,pr*vec2(.0011,.0046)+uT*.0009).r*.6+texture2D(nh,p*vec2(.0031,.0013)-uT*.0007).g*.4;gi=mix(.55,1.35,smoothstep(.36,.64,gi));
+vec2 a=(texture2D(nh,q0*.021+vec2(uT*.006,uT*.009)).rg-.5)*.26*(1.-x2*.75),b=(texture2D(nh,pr*.061-vec2(uT*.013,-uT*.017)).gr-.5)*.36*(1.-x2*.85),e=(texture2D(nh,p*.19+vec2(uT*.034,uT*.021)).gb+texture2D(nh,pr.yx*.31-uT*.027).ba-1.)*.40*(1.-x1*.85)*(1.-x2);
+vec3 N=normalize(vec3((a+b+e)*gi*${bien ? '1.' : '.38'}*(1.+uKK[6].z*.5)+gm*.55,1.).xzy);
+vec3 V=normalize(cameraPosition-w),r=reflect(-V,N);/* mặt sóng quay lưng về phía mắt bị sóng trước che, nên không cho góc nhìn tụt quá thấp, nếu không sẽ loang mảng trắng */r.y=max(r.y,.0)*.8+V.y*.2+.015;float nv=dot(N,V),lo=V.y*.72+.03;nv=lo+(nv-lo)*smoothstep(-.12,.2,nv-lo);float f=.02+.98*pow(1.-clamp(nv,0.,1.),5.);f=mix(f,min(f,.5),x2);vec3 sky=mix(chanTroi(r),d,1.-exp(-r.y*3.4));
+/* màu nước: ánh sáng mất dần theo độ sâu, đỏ mất trước, xanh lam còn lại sau cùng */
+float zz=z+(texture2D(nh,p*.0085).r-.5)*2.2*smoothstep(1.5,6.,z);vec3 s=mix(nong,sau,1.-exp(-zz*vec3(.34,.20,.155)));s*=(.52+.55*max(n.y,0.))*uKK[7]*(.94+.12*gi);s+=nong*uKK[7]*max(0.,b.x+e.x*.6)*exp(-z*.10)*(.35+.9*pow(max(dot(-V,normalize(vec3(n.x,.0,n.z))),0.),2.)*uSang);
+vec3 o=mix(s,sky,min(f*.92,.74));{vec3 h=normalize(V+n);float t=max(dot(N,h),0.);o+=vec3(1.,.84,.56)*(pow(t,mix(520.,150.,x1))*mix(9.,3.4,x1)+pow(t,36.)*.12)*uSang*smoothstep(-.02,.12,n.y);}
+/* bọt: từng lớp sóng tiến vào bờ, mép trước sắc, phía sau loang thành ren rồi tan */
+float ren=texture2D(nh,p*.27+vec2(uT*.01,0.)).g*.55+texture2D(nh,pr*.71-uT*.014).b*.45+(texture2D(nh,p*2.3+uT*.03).b*.6+texture2D(nh,pr*4.9).g*.4-.5)*.55*smoothstep(45.,6.,D),m0=texture2D(nh,p*.013).r,ph=(z*1.05+(texture2D(nh,p*.043).g-.5)*1.5+uT*.17+m0*4.),fr=fract(ph),q=0.;if(z<5.){float g=smoothstep(3.6,.6,z)*smoothstep(.30,.58,texture2D(nh,p*.017+floor(ph)*.37).r);q=smoothstep(0.,.035,fr)*exp(-fr*5.2)*g*smoothstep(.40+fr*.55,.60+fr*.45,ren+.08);float mp=.20+.16*sin(uT*.8+m0*30.);q=max(q,smoothstep(mp+.16,mp-.10,z)*smoothstep(.34,.6,ren+.10));q*=${bien ? '1.' : '.35'};}
+o=mix(o,vec3(.95,.975,.97)*uKK[7]*(.72+.38*max(n.y,0.)+.1*ren),clamp(q*1.15,0.,.94));
+gl_FragColor=vec4(o,clamp(1.-exp(-z*.62)+f*.6+q,0.,.99));
 #ifdef USE_FOG
 gl_FragColor.rgb=suong(gl_FragColor.rgb,vFogW);
 #endif

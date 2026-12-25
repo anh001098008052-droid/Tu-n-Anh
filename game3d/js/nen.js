@@ -19,16 +19,16 @@ const M = () => MUC[CD.muc === 2 && CD.sieu ? 3 : CD.muc];
 /* ---- nắng và sương ---- hướng nắng cố định, thấp để bóng đổ dài */
 const NANG = new V3(-.68, .37, -.64).normalize(), NANGA = NANG.clone(), NANGB = new V3(.27, .4, .88).normalize(); /* A: đảo, B: thung lũng */
 const fv = v => v.toFixed(4);
-/* bảng màu trời dùng chung cho mọi bộ đổ bóng có sương, troi.js đổi theo giờ và thời tiết. 0 hướng nắng; 1, 2, 3 chân trời lạnh, ấm, quầng nắng ở đảo; 4, 5 độ ấm và quầng nắng ở thung lũng; 6 (ướt, tuyết, hạt mưa); 7 sắc chung của trời, mây, nước; 8 (sức đèn, dải sương thấp, pha trôi); 9 đến 15 bảy ngọn đèn gần nhất; 16 (bóng mây trôi, cát phủ, màn sương che trời); 17 (bụi sa mạc, pha cát chảy, cao độ chân bụi) */
-/* bụi sa mạc: dày sát đất, loãng dần theo độ cao, có từng dải trôi. smMau là màu bụi theo góc với mặt trời: ngược nắng rực vàng, xuôi nắng xỉn nâu */
-const SMK = `vec3 smMau(vec3 f){float a=dot(f,uKK[0]),b=pow(a*.5+.5,3.),c=max(a,0.);return(mix(vec3(.50,.375,.255),vec3(.92,.57,.28),b)+vec3(1.,.58,.20)*(pow(c,10.)*.30+pow(c,70.)*.28)*uKK[3].x*4.)*uKK[7];}
+/* bảng màu trời dùng chung cho mọi bộ đổ bóng có sương, troi.js đổi theo giờ và thời tiết. 0 hướng nắng; 1, 2, 3 chân trời lạnh, ấm, quầng nắng ở đảo; 4, 5 độ ấm và quầng nắng ở thung lũng; 6 (ướt, tuyết, hạt mưa); 7 sắc chung của trời, mây, nước; 8 (sức đèn, dải sương thấp, pha trôi); 9 đến 15 bảy ngọn đèn gần nhất; 16 (bóng mây trôi, cát phủ, màn sương che trời); 17 (độ dày hơi sương, bụi của vùng, pha trôi, cao độ chân sương); 18, 19 màu sương phía xuôi nắng và phía mặt trời */
+/* sương và bụi của từng vùng (samac.js đặt): dày sát đất, loãng dần theo độ cao, có từng dải trôi. smMau là màu bụi theo góc với mặt trời: ngược nắng rực vàng, xuôi nắng xỉn nâu */
+const SMK = `vec3 smMau(vec3 f){float a=dot(f,uKK[0]),b=pow(a*.5+.5,3.),c=max(a,0.);return(mix(uKK[18],uKK[19],b)+uKK[19]*vec3(1.1,1.,.75)*(pow(c,10.)*.30+pow(c,70.)*.28)*uKK[3].x*4.)*uKK[7];}
 `;
-const uKK = { value: new Float32Array([...NANG.toArray(), .50, .70, .80, .98, .74, .46, .26, .15, .03, 1, .72, .42, .55, .36, .14, 0, 0, 0, 1, 1, 1, ...Array(30).fill(-9999).fill(0, 0, 3).fill(0, 24)]) }, datKK = (i, a, b, c) => { const v = uKK.value; v[i * 3] = a; v[i * 3 + 1] = b; v[i * 3 + 2] = c; };
+const uKK = { value: new Float32Array([...NANG.toArray(), .50, .70, .80, .98, .74, .46, .26, .15, .03, 1, .72, .42, .55, .36, .14, 0, 0, 0, 1, 1, 1, ...Array(36).fill(-9999).fill(0, 0, 3).fill(0, 24)]) }, datKK = (i, a, b, c) => { const v = uKK.value; v[i * 3] = a; v[i * 3 + 1] = b; v[i * 3 + 2] = c; };
 for (const k in T.ShaderLib) if (T.ShaderLib[k].uniforms?.fogColor) T.ShaderLib[k].uniforms.uKK = uKK; /* mảng số không bị chép riêng nên mọi vật liệu cùng đọc một bảng */
 T.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
 T.ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvFogW=mvPosition.xyz*mat3(viewMatrix);\n#endif';
 T.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
-uniform vec3 fogColor;varying vec3 vFogW;uniform vec3 uKK[18];
+uniform vec3 fogColor;varying vec3 vFogW;uniform vec3 uKK[20];
 ${SMK}vec3 buiSM(vec3 c,vec3 r){float d=length(r);vec3 f=r/d;const float F=.026;float y=max(cameraPosition.y-uKK[17].z,-6.)*F,z=max(cameraPosition.y+r.y-uKK[17].z,-6.)*F,e=z-y,h=abs(e)>.01?(exp(-y)-exp(-z))/e:exp(-y);float t=uKK[17].y;vec2 p=cameraPosition.xz+r.xz*.72,q=vec2(dot(p,vec2(.8,.6)),dot(p,vec2(-.6,.8)));float n=sin(q.x*.013-t*.35+1.7*sin(q.y*.019+t*.05))*sin(q.y*.031+t*.11+1.2*sin(q.x*.009-t*.2)),m=sin(q.x*.041-t*.9+2.*sin(q.y*.027));return mix(c,smMau(f)*(1.+.10*n),1.-exp(-uKK[17].x*h*(max(d-14.,0.)*.0052+d*.0006)*(1.+.55*n+.18*m)));}
 float daiS(vec3 r){if(uKK[8].y<.01)return 1.;vec3 p=cameraPosition+r*.6;float t=uKK[8].z,n=sin(p.x*.021+t+1.3*sin(p.z*.017-t*.7))*sin(p.z*.026+t*.6+sin(p.x*.031));return 1.+uKK[8].y*(.75*n+.9*exp(-max(p.y,0.)*.05));}
 #ifdef FOG_EXP2

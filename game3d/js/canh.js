@@ -44,7 +44,7 @@ function dungCanh() {
   nhaM = phatM({ ngay: .12, dem: 1, giay: 1 }); nhaTM = phatM({ ngay: .3, dem: 1, tuyet: 1, giay: 1 }); namM = phatM({ ngay: .55, dem: .9, van: .2, nhip: .4 }); baM = phatM({ ngay: .4, dem: .7, van: .25, kinh: .8 });
   const daG = hinhDa(8), daXa = new T.IcosahedronGeometry(1, 0).setAttribute('color', new T.Float32BufferAttribute(new Float32Array(180).fill(.9), 3)), daM1 = daMat('#ffffff'), da = (L, x, z, r, n, mau, dk) => thuM(x, z, r, n, (X, h, Z, y) => { if (dk && !dk(X, h, Z, y)) return; const s = rd() < .16 ? rd(1.3, 3.2) : rd(.25, .95), c = mau.map(v => v * rd(.8, 1.15)); L.push([X, h - s * .25, Z, s, rd(TAU), c, rd(.6, 1.1)]); if (s > .7) themVat(X, Z, s * .85, -99, h + s * .7); });
   const DA = []; dungNoi(DA, da); dungTuyet(DA, da); dungLua(DA, da); dungCat(DA, da); dungDao2(DA, da); dungThanh(DA, da); dungNam(DA, da); dungSanHo(DA, da);
-  trongM(DA, daG, daM1, { xa: daXa, het: 700 });
+  { const B = {}; for (const c of DA) { const D = daoTai(c[0], c[2]), k = D ? D.k : 'noi'; (B[k] ||= []).push(c); } const KD = { lua: 'kho', cat: 'kho', sanho: 'kho', tuyet: 'xam', thanh: 'xam' }; for (const k in B) if (!trongDa(B[k], KD[k] || 'nau', { tuyet: k === 'tuyet' })) trongM(B[k], daG, daM1, { xa: daXa, het: 700 }); }
   treoLon(LON);
 }
 /* chỗ nối thêm của đảo chính */

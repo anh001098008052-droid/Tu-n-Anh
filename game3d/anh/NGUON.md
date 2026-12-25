@@ -15,6 +15,15 @@ Tất cả đều là giấy phép CC0 (dùng tự do, kể cả thương mại)
 
 Ảnh đã được thu về 1024 điểm và chia cho màu trung bình bằng `tools/lam_be_mat.py`.
 
+## Bầu trời (`troi.webp`)
+
+Độ phủ và sáng tối của mây tách từ hai ảnh trời HDR của Poly Haven, giấy phép CC0: `kloofendal_48d_partly_cloudy_puresky` (mây cụm) và `overcast_soil_puresky` (mây âm u), lấy từ bản sao GitHub `zuujis-cc0/polyhaven-hdris-pure-skies`. Xử lý bằng `tools/quet/may.py`; màu trời do game tự tính theo giờ và thời tiết.
+
+## Vật quét thật (`ho/quet.glb`)
+
+Mô hình quét ngoài đời của Poly Haven, giấy phép CC0, lấy từ các kho `zuujis-cc0/polyhaven-models-nature`, `-nature-3`, `-nature-5` và `-containers-and-storage` trên GitHub, rút gọn lưới bằng `tools/quet/rut_gon.py`:
+rock_moss_set_01, rock_moss_set_02, boulder_01, namaqualand_boulder_02, namaqualand_boulder_04, coast_rocks_05, coastal_cliff_02, namaqualand_cliff_01, namaqualand_cliff_02, mountainside, tree_stump_01, dead_tree_trunk, wine_barrel_01, wooden_crate_01, wooden_crate_02, wooden_bucket_01, wooden_bucket_02, wicker_basket_01, wicker_basket_02, treasure_chest.
+
 ## Người dân (`ho/dan.glb`)
 
 Lưới cơ thể, ảnh da mặt, mắt, lông mày và tóc: MakeHuman base mesh và tài nguyên đi kèm (Data Collection AB, Joel Palmius, Jonas Hauquier), giấy phép CC0 1.0, lấy từ gói npm `ara3d-data` 1.4.0. Áo quần, giáp, khăn, nón và việc ghép vào bộ xương: tự làm, dựng bằng `tools/nguoi/dan_nguoi.py`. Các gương mặt là khuôn chung, không phải người thật.

@@ -26,17 +26,23 @@ class SoMi(Do):
         D = smax(D, np.where(s.taym > 0, (k - TAY) * .27, -1), .003); return np.where(s.taym > 0, smax(D, -np.maximum(s.M2 - .0075, (TAY - .07 - k) * .27), .002), D)
     def coao(s):
         """cổ áo dựng bằng lưới: chân cổ ôm gáy, gập lại rồi thả rơi trên vai như vải thật. Trả đỉnh, mặt, khối"""
-        from luoin import Vol; Z = lambda D: Vol(dict(D=D.astype('f4'), lo=s.lo, h=s.h)); Th = Z(np.asarray(s.D)); U = Z(np.minimum(s.D, s.somi())); N = 73; u = np.linspace(-1, 1, N); p = u * 2.74; ap = np.abs(p)
+        from luoin import Vol; Z = lambda D: Vol(dict(D=D.astype('f4'), lo=s.lo, h=s.h)); Th = Z(np.asarray(s.D)); U = Z(np.minimum(s.D, smin(s.M - .005, s.D, .02) - .0135)); N = 73; u = np.linspace(-1, 1, N); p = u * 2.74; ap = np.abs(p)
         def vong(y, off):
             """điểm trên vòng cổ ở độ cao y, cách da một khoảng off"""
             zc = -.012 + (y - 1.50) * .35; d = np.stack([np.sin(p), 0 * p, -np.cos(p)], 1); r = np.arange(.02, .14, .001); q = np.stack([0 * p, y, zc], 1)[:, None] + d[:, None] * r[None, :, None]; D = Th.tai(q.reshape(-1, 3)).reshape(N, -1) - off; k = np.argmax(D > 0, 1); a, b = D[np.arange(N), k - 1], D[np.arange(N), k]; R = r[k] - .001 * b / (b - a + 1e-9)
             for _ in range(6): R[1:-1] = (R[:-2] + 2 * R[1:-1] + R[2:]) / 4
             return np.stack([0 * p, y, zc], 1) + d * R[:, None], d
-        yt = 1.542 + .028 * np.cos(p) - .012 * ss(2.1, 2.74, ap); H = [vong(yt - e, o)[0] for e, o in ((.040, .0050), (.030, .0055), (.018, .0060), (.007, .0065), (.0008, .0078), (-.0014, .0098), (-.0004, .0120))]; _, d = vong(yt, .01); P = H[-1].copy(); g0 = d * .8 - np.array([0, .6, 0]); L = .044 + .021 * ss(1.55, 2.45, ap); M = 16
-        for i in range(M):
-            n = U.phap(P, 1.2); D = U.tai(P); e = np.stack([np.sign(p) * .38 * ss(1.9, 2.6, ap), -np.ones(N), 0 * p], 1) + d * (.42 - .20 * ss(1.9, 2.6, ap))[:, None]; k = np.minimum((e * n).sum(1), 0) * ss(.016, .006, D); e = e - n * k[:, None]; e /= np.linalg.norm(e, axis=1, keepdims=True); g0 = g0 * .45 + e * .55; g0 /= np.linalg.norm(g0, axis=1, keepdims=True); P = P + g0 * (L / M)[:, None]
-            for _ in range(3): n = U.phap(P, 1.2); P = P + n * np.maximum(.0052 - U.tai(P), 0)[:, None]
-            Q = P.copy(); Q[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4; P = P * .5 + Q * .5; H.append(P.copy())
+        yt = 1.542 + .028 * np.cos(p) - .012 * ss(2.1, 2.74, ap); H = [vong(yt - e, o)[0] for e, o in ((.040, .0050), (.030, .0055), (.018, .0060), (.007, .0065), (.0008, .0078), (-.0014, .0098), (-.0004, .0120))]; _, d = vong(yt, .01); P0 = H[-1].copy(); M = 18
+        # lá cổ: trượt mép dưới theo mặt vai và ngực tới đúng chiều dài, làm mượt dọc cổ, rồi nối bằng đường cong; hai mũi cổ nhọn, thẳng mép
+        L = .046 + .024 * ss(1.5, 2.6, ap); ke = ss(1.5, 2.6, ap); P = P0.copy(); g0 = d * .8 - np.array([0, .6, 0])
+        for i in range(24):
+            n = U.phap(P, 1.6); e = np.stack([np.sign(p) * .62 * ke, -np.ones(N), 0 * p], 1) + d * (.42 - .20 * ke)[:, None]; k = np.minimum((e * n).sum(1), 0) * ss(.016, .006, U.tai(P)); e = e - n * k[:, None]; e /= np.linalg.norm(e, axis=1, keepdims=True); g0 = g0 * .45 + e * .55; g0 /= np.linalg.norm(g0, axis=1, keepdims=True); P = P + g0 * (L / 24)[:, None]
+        from scipy.ndimage import gaussian_filter1d as g1; m2 = lambda q, s_: g1(np.concatenate([2 * q[:1] - q[12:0:-1], q, 2 * q[-1:] - q[-2:-14:-1]]), s_, axis=0)[12:-12]
+        E = m2(P, 4.); E = (E + E[::-1] * [-1, 1, 1]) / 2; ra_ = m2(d, 2.)
+        for i in range(1, M + 1):
+            t = i / M; Q = P0 * (1 - t) ** 2 + (P0 * .55 + E * .45 + ra_ * .010) * 2 * t * (1 - t) + E * t * t
+            for _ in range(3): Q = Q + U.phap(Q, 1.6) * np.maximum(.0056 - U.tai(Q), 0)[:, None]
+            Q = m2(Q, 1.6); H.append(Q)
         G = np.stack(H); K = len(G); a, b = np.gradient(G, axis=0), np.gradient(G, axis=1); n = np.cross(a, b); n /= np.linalg.norm(n, axis=-1, keepdims=True); n = n if (n[-4] * d).sum() > 0 else -n; w = .0011 * np.ones((K, N, 1)); V = np.concatenate([(G + n * w).reshape(-1, 3), (G - n * w).reshape(-1, 3)]); I = np.arange(K * N).reshape(K, N); q = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); f = [q, q[:, ::-1] + K * N]
         vien = np.concatenate([I[0], I[1:, -1], I[-1, -2::-1], I[-2:0:-1, 0]]); v2 = np.roll(vien, -1); f.append(np.stack([vien, v2, v2 + K * N, vien + K * N], 1)); f = np.vstack(f); f = np.vstack([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); gn = np.cross(V[f[:, 1]] - V[f[:, 0]], V[f[:, 2]] - V[f[:, 0]]); f = f if (gn[:len(q)] * n[:-1, :-1].reshape(-1, 3)).sum() > 0 else f[:, ::-1]
         from scipy.spatial import cKDTree; D = np.full(s.D.shape, .5, F); lo, hi = [np.clip(((c - s.lo) / s.h).astype(int), 0, np.array(D.shape) - 1) for c in (V.min(0) - .08, V.max(0) + .08)]; S_ = tuple(slice(a, b) for a, b in zip(lo, hi)); X = np.stack(np.meshgrid(*[np.arange(a, b) for a, b in zip(lo, hi)], indexing='ij'), -1) * s.h + s.lo; D[S_] = cKDTree(G.reshape(-1, 3)).query(X)[0] - .0015; return V, f, D
@@ -64,7 +70,7 @@ def bang_ve():
     def vai(p, u, cv, nh): m = mx(np.broadcast_to(TR, p.shape), TRD, ss(-.05, .5, -cv * 7 + nh * .4) * .55); a, b = soc(u); m = mx(m, SOC, a * .95); return mx(m, SOC2, b * .28), soi(p, 1500) * .00005 + nh_(p, 70., 2) * .00025
     def cuc(m, h, d, md=.0052): k = ss(md + .0004, md - .0004, d); lo = np.exp(-((d - .0021) / .0008) ** 2); m = mx(m, C('#f7f5ee') * .97, k); m = m * (1 - .5 * (np.exp(-((d - md - .0006) / .0009) ** 2) + lo * k * .6)[:, None]); return m, h + k * .0013 - lo * k * .0006
     def v_somi(p, n, cv):
-        x, y, z = p.T; t, g, r = tay(p); nach = np.abs(x) - (.180 + .027 * ss(1.28, 1.44, y) + .8 * np.maximum(0, 1.285 - y)); tt = ss(-.002, .002, nach); nh = nh_(p, 12.); aa = np.arctan2(x, z + .015); u = np.where(tt > .5, g * 17 / (2 * np.pi) + .2, np.where(np.abs(np.abs(aa) - 1.62) < .62, (np.abs(aa) - 1.) * .150 / .0190 + .25, .195 * np.arcsin(np.clip(x / .195, -.985, .985)) / .0190)); m, h = vai(p, u, cv, nh)
+        x, y, z = p.T; t, g, r = tay(p); nach = np.abs(x) - (.180 + .027 * ss(1.28, 1.44, y) + .8 * np.maximum(0, 1.285 - y)); tt = ss(-.002, .002, nach); nh = nh_(p, 12.); aa = np.arctan2(x, z + .015); u = np.where(tt > .5, g * 17 / (2 * np.pi) + .2, np.where((np.abs(np.abs(aa) - 1.62) < .62) & (y < 1.335), (np.abs(aa) - 1.) * .150 / .0190 + .25, .195 * np.arcsin(np.clip(x / .195, -.985, .985)) / .0190)); m, h = vai(p, u, cv, nh)
         ne = (z > 0) * (y < YV + .03); mk = may(np.abs(x) - .0130, .0008) * ne * (np.sin(y * 1500) > -.4); h -= mk * .0004 + may(np.abs(x) - .0172, .0007) * ne * .0007; m = m * (1 - .22 * mk[:, None] - .30 * (may(np.abs(x) - .0174, .0008) * ne)[:, None])
         for i in range(6): m, h = cuc(m, h, np.where(z > 0, np.hypot(x, y - (YV - .012 - i * .072)), 9.))
         tui = np.maximum(np.abs(x - .098) - .052, np.abs(y - 1.312 + .010 * np.abs(x - .098) / .05) - .060) * 1.; tv = (may(tui, .0010) + .6 * may(tui + .0035, .0006) + may(y - 1.350, .0008) * (tui < 0)) * (z > 0) * (tt < .5); h -= tv * .0006; m = m * (1 - .24 * np.clip(tv, 0, 1)[:, None]); vn = may(nach, .0011) * (y > 1.20); h -= vn * .0008; m = m * (1 - .28 * vn[:, None]); gt = may(t - (TAY - .258), .0035); h -= gt * tt * .0008; m = m * (1 - .30 * (np.clip(gt, 0, 1) * tt)[:, None]); return h, m, .80 + nh * .06, nh * 0

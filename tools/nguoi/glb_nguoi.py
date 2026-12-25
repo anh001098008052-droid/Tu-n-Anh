@@ -75,7 +75,7 @@ def phu(l, i, o, w, vl, W, bd=False):
     a, b = tach(a), tach(b); n = pn(v, a); j, uv, g = gop_uv(a, b, p.uv); uv = np.stack([(o[0] + uv[:, 0] * w) / RA, (o[1] + (1 - uv[:, 1]) * w) / CA], 1) if o else uv * [1, -1] + [0, 1]
     if l in ('eyebrows', 'eyelashes'): n = np.broadcast_to([0, .25, .97], v.shape)
     KH.append((vl, v[j], n[j], uv, g, W(v[j]), None, {k: (T.qd(p.dat(V)) + rg - v)[j] for k, V in VB.items()} if bd else None)); print(l, len(j), len(g))
-phu('eyes', 'brown', None, 0, 'mat', lambda v: mot(len(v), matT=1) * (v[:, :1] > 0) + mot(len(v), matP=1) * (v[:, :1] <= 0)); dw = lambda v: mot(len(v), dau=1); 'duoi' in toc.chuoi and phu('eyebrows', MAY, (0, 1024), 512, 'toc', dw, True); dai = 'duoi' in toc.chuoi; dai and phu('eyelashes', 'eyelashes01', (512, 1024), 512, 'toc', dw, True); dai and phu('hair', 'ponytail01', (0, 0), 1024, 'toc', dw)
+phu('eyes', 'brown', None, 0, 'mat', lambda v: mot(len(v), matT=1) * (v[:, :1] > 0) + mot(len(v), matP=1) * (v[:, :1] <= 0)); dw = lambda v: mot(len(v), dau=1); 'duoi' in toc.chuoi and phu('eyebrows', MAY, (0, 1024), 512, 'toc', dw, True); dai = 'duoi' in toc.chuoi; phu('eyelashes', 'eyelashes01', (512, 1024), 512, 'toc', dw, True); dai and phu('hair', 'ponytail01', (0, 0), 1024, 'toc', dw)
 phu('teeth', 'teeth_base', None, 0, 'rang', dw, True)
 for v, n, uv, f, x, u in THE: KH.append(('toc', v, n, uv, tach(f), dw(v) if x == 'dau' else theo(v, x), None, None))
 # trang phục
@@ -84,9 +84,10 @@ for t in SO:
     v, n, uv, f = (Z[t + k] for k in ('_v', '_n', '_uv', '_f')); eo = mot(len(v), hong=.72, nguc=.28)
     if t in ('daiV', 'daiD', 'that'): W = eo
     elif t == 'giap': W = mot(len(v), giapT=1) * (v[:, :1] > 0) + mot(len(v), giapP=1) * (v[:, :1] <= 0)
+    elif t == 'coao': W = mot(len(v), nguc=.88, co=.12)  # cổ áo đi liền một khối, không bị xương vai xé mép
     elif t == 'khan': W = chuyen(v, f, 14); W = W * .45 + mot(len(v), nguc=.38, co=.17)
     else:
-        W = chuyen(v, f, 10 if t != 'ao' else 14)
+        W = chuyen(v, f, 26 if t == 'somi' else 10 if t != 'ao' else 14)
         if t in ('ao', 'day', 'trong', 'somi'): k = (ss(1.20, 1.09, v[:, 1]) * ss(.30, .23, np.abs(v[:, 0])))[:, None]; W = W * (1 - k) + eo * k
     KH.append(('quan' if t == 'quan' else 'ao', v, n, uv, f, W, None, None))
 for t, w in ({} if SM else W_.dung()).items():
@@ -110,7 +111,7 @@ if SM:
 for (v, f, m), x in vat:
     n = pn(v, f); k = np.round(v * 1e5).astype(np.int64); _, iv = np.unique(k, axis=0, return_inverse=True); N = np.zeros((iv.max() + 1, 3)); np.add.at(N, iv.ravel(), n); n = N[iv.ravel()]; n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-9; KH.append(('ngoc', v, n, v[:, :2] * 0, f, mot(len(v), hong=.72, nguc=.28) if x == 'hong' else mot(len(v), **{x[1:]: 1}) if x[0] == '=' else chuyen(v, f, 0).mean(0, keepdims=True).repeat(len(v), 0) if x == 'da' else theo(v, x), m, None))
 # ---- ảnh ----
-import mat; sk = mat.anh(T, ngan='duoi' not in toc.chuoi); a = np.array(sk).astype('f4') / 255; l = a @ [.3, .6, .1]; h = (l - mo(l, 7)) * 9; h = mo(h, .7); N = np.stack([-np.gradient(h, axis=1), -np.gradient(h, axis=0), np.ones_like(h)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); dt = np.clip(l - mo(l, 40), -.25, .25); O = np.stack([np.ones_like(l), np.clip(.50 - dt * .8, .32, .72), np.zeros_like(l)], -1); im = lambda q: Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype('u1'))
+import mat; sk = mat.anh(T, ngan='duoi' not in toc.chuoi); a = np.array(sk).astype('f4') / 255; l = a @ [.3, .6, .1]; lc = np.random.default_rng(9).normal(0, 1, l.shape); lc = mo(lc, 1.1) - mo(lc, 2.6); h = np.clip(l - mo(l, 7), -.035, .05) * 11 - np.clip(lc / lc.std(), .4, 2.2) * .055; h = mo(h, .6); N = np.stack([-np.gradient(h, axis=1), -np.gradient(h, axis=0), np.ones_like(h)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); dt = np.clip(l - mo(l, 40), -.25, .25); O = np.stack([np.ones_like(l), np.clip(mat.NHAM - dt * .7 + np.clip(lc / lc.std(), -1, 2) * .02, .28, .80), np.zeros_like(l)], -1); im = lambda q: Image.fromarray((np.clip(q, 0, 1) * 255 + .5).astype('u1'))
 pbr = lambda **k: dict(pbrMetallicRoughness=k); h_ = WD // 2
 def vl(ten, mau, phap=None, orm=None, w=WD, cl=86, **k): m = dict(name=ten) | pbr(baseColorTexture=anh(mau, w, cl), **({'metallicRoughnessTexture': anh(orm, w // 2, 84)} if orm is not None else dict(metallicFactor=0, roughnessFactor=k.pop('nham', .5)))); m |= dict(normalTexture=anh(phap, w, 84, True)) if phap is not None else {}; m |= dict(occlusionTexture=m['pbrMetallicRoughness']['metallicRoughnessTexture']) if orm is not None else {}; return m | k
 VL = ['da', 'mat', 'toc', 'ao', 'vat', 'ngoc', 'quan']; MT = [vl('da', im(a), im(N * .5 + .5), im(O), WD, 88), vl('mat', mat.mat(), w=512, nham=.08), vl('toc', da + '_toc.png', da + '_tocP.png', w=WD, nham=.42, doubleSided=True, alphaMode='MASK', alphaCutoff=.4), vl('ao', da + '_mau.png', da + '_phap.png', da + '_orm.png', WD), (dict(name='vat') | pbr()) if SM else vl('vat', da + '_vat.png', da + '_vatP.png', da + '_vatO.png', 1024 if WD > 1024 else 512, doubleSided=True), dict(name='ngoc') | pbr(metallicFactor=.75, roughnessFactor=.24)]

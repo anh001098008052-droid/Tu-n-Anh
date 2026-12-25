@@ -8,6 +8,12 @@ MAY = 'eyebrow004'; RA, CA = 2048, 1536; K = np.array([0, 1.783, -.046]); rng = 
 def anh(ra):
     C = json.load(open(A + 'catalog.json')); T = np.zeros((CA, RA, 4)); I = np.array(Image.open(A + 'textures/hair_ponytail01.png').convert('RGBA').resize((1024, 1024), Image.LANCZOS)) / 255.; I[:40, 850:] = 0; l = (I[..., :3] @ [.3, .6, .1]); l = np.clip((l - .10) / .55, 0, 1) ** 1.15; toi, sang = np.array([.026, .026, .031]), np.array([.150, .148, .165]); T[:1024, :1024, :3] = toi + (sang - toi) * l[..., None]; T[:1024, :1024, 3] = np.clip(I[..., 3] * 1.3, 0, 1)
     for i in range(8):
+        if i < 4:  # sợi mảnh, gom thành lọn nhỏ so le, thưa dần về ngọn
+            W, H = 512, 1024; a = np.zeros((H, W)); b = np.zeros((H, W)); y = np.linspace(0, 1, H); x = np.arange(W); so = 8 + i; lon = (np.arange(so) + .5) / so + rng.normal(0, .025, so); dl = rng.uniform(.52, 1., so); nga = rng.normal(0, .06, so); tl = rng.permutation(so) / (so - 1)
+            for j in range(190):
+                k = rng.integers(so); x0 = np.clip(lon[k] + rng.normal(0, .24 / so), .03, .97); dai = dl[k] * rng.uniform(.78, 1.) if rng.random() < .93 else rng.uniform(.7, .99); cg = x0 + (lon[k] - x0) * .80 * y ** 1.5 + nga[k] * y ** 2 + .012 * np.sin(y * rng.uniform(3, 8) + j) * y; cg = np.clip(cg, .02, .98); s0 = rng.uniform(0, .10); r = rng.uniform(1.5, 3.8) * (1 - .82 * np.clip(y / dai, 0, 1) ** 2.2); d = np.abs(x[None] - (cg * W)[:, None]); q = np.clip(r[:, None] + .5 - d, 0, 1) * ((y < dai) & (y > s0))[:, None]; tone = .30 * rng.uniform(0, 1) + .70 * tl[k] ** 1.3; vo = 1 - .7 * np.clip(d / (r[:, None] + .1), 0, 1) ** 2; b = np.where(q > .4, (.18 + .82 * tone) * vo, b); a = np.maximum(a, q)
+            a = np.array(Image.fromarray((a * 255).astype('u1')).resize((128, H), Image.LANCZOS)) / 255.; b = np.array(Image.fromarray((np.clip(b, 0, 1) * 255).astype('u1')).resize((128, H), Image.LANCZOS)) / 255.
+            b = b * (.35 + .65 * np.clip(y * 2.5, 0, 1))[:, None]; T[:1024, 1024 + i * 128:1152 + i * 128, :3] = toi * 1.1 + (sang * [1.30, 1.32, 1.42] - toi) * b[..., None] ** 1.3; T[:1024, 1024 + i * 128:1152 + i * 128, 3] = np.clip(a * 1.35, 0, 1); continue
         W, H = 128, 1024; a = np.zeros((H, W)); m = np.zeros((H, W)); y = np.linspace(0, 1, H); x = np.arange(W); n = 150 if i < 6 else 60
         for j in range(n):
             x0 = rng.uniform(.05, .95) if i < 4 else rng.normal(.5, .20 if i < 6 else .24); x0 = np.clip(x0, .06, .94); dai = 1 - abs(x0 - .5) * rng.uniform(.2, .9) - rng.uniform(0, .22) if i >= 4 else 1 - .26 * abs(np.sin(np.floor(x0 * 6) * 3.1 + i * 1.7)) - rng.uniform(0, .20) - abs(x0 - .5) * .25; lon = (np.floor(x0 * 6) + .5) / 6 + .06 * np.sin(np.floor(x0 * 6) * 2.4 + i); cg = x0 + ((lon - x0) * .72 * y ** 2.2 if i < 4 else (.5 - x0) * .55 * y ** 2) + (.045 * np.sin(y * 2.2 + np.floor(x0 * 6)) * y if i < 4 else 0) + .03 * np.sin(y * rng.uniform(3, 9) + j) * y; r = rng.uniform(1.3, 3.2) * (1 - .75 * (y / dai) ** 3).clip(0, 1); d = np.abs(x[None] - (cg * W)[:, None]); s = np.clip(r[:, None] + .5 - d, 0, 1) * (y < dai)[:, None]; tone = rng.uniform(.0, 1) ** 1.6; vo = s * (1 - .5 * np.clip(d / (r[:, None] + .1), 0, 1)); m = np.where(s > .3, tone * .75 + .25 * vo, m); a = np.maximum(a, s)
@@ -24,7 +30,7 @@ def cong(P, n):
     P = np.array(P, float); P = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); t = np.linspace(0, len(P) - 3 - 1e-6, n); i = t.astype(int); u = (t - i)[:, None]; a, b, c, d = P[i], P[i + 1], P[i + 2], P[i + 3]; return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u ** 2 + (-a + 3 * b - 3 * c + d) * u ** 3)
 def chan_toc(p):
     """độ phủ chân tóc ngắn (0..1) theo hướng nhìn từ tâm đầu"""
-    ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); g = np.degrees(np.arctan2(np.abs(p[:, 0]), p[:, 2] - .035)); y = np.interp(g, [0, 25, 42, 52, 62, 74, 84, 92, 103, 114, 150, 180], [1.757, 1.758, 1.757, 1.750, 1.718, 1.668, 1.668, 1.680, 1.662, 1.640, 1.624, 1.618]); tai = (np.abs(p[:, 0]) > .0800) & (p[:, 1] < 1.695) & (p[:, 2] > -.012) & (p[:, 2] < .052); return ss(-.006, .007, p[:, 1] - y) * ~tai
+    ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); g = np.degrees(np.arctan2(np.abs(p[:, 0]), p[:, 2] - .035)); y = np.interp(g, [0, 25, 42, 52, 62, 74, 84, 92, 103, 114, 150, 180], [1.757, 1.758, 1.757, 1.750, 1.718, 1.668, 1.668, 1.680, 1.662, 1.640, 1.624, 1.618]); tai = (np.abs(p[:, 0]) > .0800) & (p[:, 1] < 1.672) & (p[:, 2] > -.012) & (p[:, 2] < .052); return ss(-.006, .007, p[:, 1] - y) * ~tai
 def bo_duoi(v, f):
     """mặt thuộc đuôi tóc sẵn có của khuôn: các cụm rời nằm hẳn phía sau"""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
@@ -37,14 +43,14 @@ class Toc:
         for _ in range(4):
             q = lambda z: map_coordinates(T.D, ((z - T.lo) / T.h).T, order=1, mode='nearest'); e = T.h; g = np.stack([q(p + np.eye(3)[i] * e) - q(p - np.eye(3)[i] * e) for i in range(3)], 1); g /= np.linalg.norm(g, axis=1, keepdims=True) + 1e-9; p = p + g * np.maximum(d - q(p), 0)[:, None]
         return p
-    def the(s, P, r0, r1, dai, xg, d=None, tam=(0, 1.70, .03), n=9, vong=.25, thon=.45, truc=None, nghieng=0, vai=False):
+    def the(s, P, r0, r1, dai, xg, d=None, tam=(0, 1.70, .03), n=9, vong=.25, thon=.45, truc=None, nghieng=0, vai=False, cot=5, bau=.55):
         """một thẻ tóc: P điểm điều khiển, r0..r1 nửa bề rộng, dai số dải ảnh, xg tên chuỗi xương"""
         p = cong(P, n)
         if d is not None: p = s.day(p, np.asarray(d) * np.ones(n)); p = g1(p, .7, axis=0, mode='nearest')
         t = np.gradient(p, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); c = np.array(tam) if truc is None else truc(p); o = p - c; o -= t * (o * t).sum(1, keepdims=True); o /= np.linalg.norm(o, axis=1, keepdims=True) + 1e-9; w = np.cross(t, o); 
         if nghieng: o, w = o * np.cos(nghieng) + w * np.sin(nghieng), w * np.cos(nghieng) - o * np.sin(nghieng)
-        u = np.linspace(0, 1, n); r = (r0 + (r1 - r0) * np.sin(np.pi * np.clip(u * 1.1, 0, 1)) ** .8) * (1 - (1 - thon) * u ** 2.5); k = np.array([-1, -.5, 0, .5, 1.]); V = p[:, None] + w[:, None] * (k[None, :, None] * r[:, None, None]) - o[:, None] * (k[None, :, None] ** 2 * r[:, None, None] * vong); N = o[:, None] + w[:, None] * k[None, :, None] * .55; N = np.broadcast_to(N, V.shape) / np.linalg.norm(N, axis=2, keepdims=True); X, Y = np.meshgrid((k + 1) / 2 * .96 + .02, u * .985 + .005)
-        uv = np.stack([(1024 + (dai + X) * 128) / RA, Y * 1024 / CA], -1) if not vai else np.stack([(1024 + X * 256) / RA, (1024 + Y * 512) / CA], -1); m = 5; I = np.arange(n * m).reshape(n, m); f = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); f = f if (np.cross(V[1, 2] - V[0, 2], V[0, 3] - V[0, 2]) @ o[0]) > 0 else f[:, ::-1]; s.L.append((V.reshape(-1, 3), N.reshape(-1, 3), uv.reshape(-1, 2), f, xg, np.repeat(u, m)))
+        u = np.linspace(0, 1, n); r = (r0 + (r1 - r0) * np.sin(np.pi * np.clip(u * 1.1, 0, 1)) ** .8) * (1 - (1 - thon) * u ** 2.5); k = np.linspace(-1, 1, cot); V = p[:, None] + w[:, None] * (k[None, :, None] * r[:, None, None]) - o[:, None] * (k[None, :, None] ** 2 * r[:, None, None] * vong); N = o[:, None] + w[:, None] * k[None, :, None] * bau; N = np.broadcast_to(N, V.shape) / np.linalg.norm(N, axis=2, keepdims=True); X, Y = np.meshgrid((k + 1) / 2 * .96 + .02, u * .985 + .005)
+        uv = np.stack([(1024 + (dai + X) * 128) / RA, Y * 1024 / CA], -1) if not vai else np.stack([(1024 + X * 256) / RA, (1024 + Y * 512) / CA], -1); m = cot; I = np.arange(n * m).reshape(n, m); f = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); f = f if (np.cross(V[1, m // 2] - V[0, m // 2], V[0, m // 2 + 1] - V[0, m // 2]) @ o[0]) > 0 else f[:, ::-1]; s.L.append((V.reshape(-1, 3), N.reshape(-1, 3), uv.reshape(-1, 2), f, xg, np.repeat(u, m)))
     def ngan(s):
         """tóc ngắn: hai bên và gáy ép sát, đỉnh dày vuốt ra trước, mái so le trên trán"""
         T, r = s.T, np.random.default_rng(11); t = np.vstack([T.f[:, [0, 1, 2]], T.f[:, [0, 2, 3]]]); c = T.v[t].mean(1); t = t[(c[:, 1] > 1.60) & (np.abs(c[:, 0]) < .1)]; a, b, c = (T.v[t[:, i]] for i in range(3)); S = np.linalg.norm(np.cross(b - a, c - a), axis=1); i = r.choice(len(t), 60000, p=S / S.sum()); u = r.random((60000, 2)); q = u.sum(1) > 1; u[q] = 1 - u[q]; P = a[i] + (b - a)[i] * u[:, :1] + (c - a)[i] * u[:, 1:]; P = P[chan_toc(P) > .55]; P = P[(P[:, 2] > -.2)]
@@ -53,23 +59,27 @@ class Toc:
             for p in P:
                 if all(((p - o) ** 2).sum() > d * d for o in k): k.append(p)
             return np.array(k)
-        dinh = np.clip((P[:, 1] - 1.742) / .03, 0, 1) * (P[:, 2] > -.06); day = thua(P[dinh < .5][:7000], .0078); tren = thua(P[dinh >= .5][:7000], .0064); tam = np.array([0, 1.70, .035]); xoay_ = np.array([.006, 1.79, -.025]); print('toc ngan', len(day), len(tren))
+        ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); dinh = np.clip((P[:, 1] - 1.738) / .03, 0, 1) * (P[:, 2] > -.075); day = thua(P[dinh < .5][:9000], .0068); tren = thua(P[dinh >= .35][:16000], .0052); tam = np.array([0, 1.70, .035]); print('toc ngan', len(day), len(tren))
         J = lambda a: r.normal(0, a, 3)
+        # hai bên và gáy cạo mờ dần: càng xuống thấp sợi càng ngắn, ép sát da
         for p in day:
-            n = (p - tam) * [1, .8, 1]; n /= np.linalg.norm(n); h = np.array([0, -1, 0]) + np.array([0, 0, .55]) * (p[2] > .02) - np.array([0, 0, .25]) * (p[2] < -.0) + J(.10); h -= n * (h @ n); h /= np.linalg.norm(h); L = r.uniform(.017, .026) * (1 + .6 * np.clip((p[1] - 1.70) / .05, 0, 1)); k = np.clip((p[1] - 1.64) / .10, 0, 1); s.the([p - h * .004, p + h * L * .5, p + h * L], .0052, .0058, int(r.integers(0, 6)), 'dau', np.array([.0008, .0035, .0045, .0038]) * (.45 + .9 * k), n=4, thon=.55, vong=.1)
+            n = (p - tam) * [1, .8, 1]; n /= np.linalg.norm(n); h = np.array([0, -1, 0]) + np.array([0, 0, .45]) * (p[2] > .02) - np.array([0, 0, .25]) * (p[2] < 0) + J(.16); h -= n * (h @ n); h /= np.linalg.norm(h); k = float(ss(1.675, 1.752, p[1])); L = r.uniform(.85, 1.15) * (.0075 + .022 * k)
+            if k < .16 + .20 * r.random(): continue  # dưới nữa chỉ còn chân tóc vẽ trên da
+            s.the([p - h * .003, p + h * L * .5, p + h * L], .0044, .0050, int(r.integers(0, 4)), 'dau', np.array([.0004, .0016, .0022, .0018]) + np.array([.0004, .0024, .0044, .0042]) * k, n=4, thon=.5, vong=.05, cot=3, bau=.25)
         q3 = lambda z: map_coordinates(T.D, ((z - T.lo) / T.h).T, order=1, mode='nearest')
         def phap(z): g = np.stack([q3(z + np.eye(3)[i] * .006) - q3(z - np.eye(3)[i] * .006) for i in range(3)], 1); return g / (np.linalg.norm(g, axis=1, keepdims=True) + 1e-9)
-        XO = np.array([.010, 0, -.052]); m = 9; ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-        for lop, (P0, H, L0) in enumerate(((tren, .0065, .070), (tren[::2], .0125, .086), (tren[1::3], .0175, .098))):
-            n = len(P0); z = P0.copy(); jl = r.normal(0, .16, n); L = L0 * r.uniform(.82, 1.14, n); truoc = ss(-.05, .03, P0[:, 2]); L *= .55 + .45 * truoc; H_ = H * r.uniform(.85, 1.2, n) * (.45 + .55 * truoc) * (1 + .30 * ss(.030, .065, np.abs(P0[:, 0]))); D_ = [z - phap(z) * .002]; song = r.uniform(0, 6, n); di = np.ones(n, bool)
+        # đỉnh: ba lớp, chân dựng lên rồi đổ ra trước; mái gom thành lọn nhọn dài ngắn khác nhau
+        XO = np.array([.012, 0, -.050]); m = 10; lon = lambda x: np.sin(x * 210 + 1.3) * .5 + np.sin(x * 97 + .4) * .5
+        for lop, (P0, H, L0) in enumerate(((tren, .0050, .062), (tren[::2], .0115, .084), (tren[1::2], .0165, .094), (tren[::5], .0205, .080))):
+            n = len(P0); z = P0.copy(); truoc = ss(-.06, .03, P0[:, 2]); jl = r.normal(0, .09, n) + .16 * lon(P0[:, 0] + P0[:, 2] * .5); L = L0 * r.uniform(.78, 1.10, n) * (.50 + .50 * truoc); H_ = H * (r.uniform(.88, 1.12, n) + .14 * lon(P0[:, 0] * .8 + P0[:, 2])) * (.40 + .60 * truoc); D_ = [z - phap(z) * .0015]; di = np.ones(n, bool); kt0 = 1.7240 + .0140 * lon(P0[:, 0] * 1.35 + .2) + r.normal(0, .0065, n) + .010 * (lop == 0)
             for i in range(1, m):
-                u = i / (m - 1); f = np.stack([(z[:, 0] - XO[0]) * 1.15 - .020 * truoc * ss(.02, .10, z[:, 2]) + jl * .055, np.zeros(n), (z[:, 2] - XO[2]) + .012], 1); f /= np.linalg.norm(f, axis=1, keepdims=True) + 1e-9; f += np.array([0, -1.25, 0]) * ss(.085, .125, z[:, 2])[:, None] + np.array([0, -.9, 0]) * ss(.060, .082, np.abs(z[:, 0]))[:, None]; g = phap(z); f -= g * (f * g).sum(1, keepdims=True) * .9; f /= np.linalg.norm(f, axis=1, keepdims=True); f += np.cross(g, f) * (.10 * np.sin(song + u * 4))[:, None]
-                kt = np.where(np.abs(z[:, 0]) > .058, 1.722, 1.7365 + .010 * np.sin(P0[:, 0] * 70 + 1)) + jl * .030; di &= z[:, 1] > kt; z = z + f * (L / (m - 1) * di)[:, None]; cao = H_ * np.interp(u, [0, .25, .7, 1], [.35, 1, 1, .62]); g = phap(z); z = z + g * (np.clip(cao - q3(z), -.004, .012) * di)[:, None]; D_.append(z.copy())
-            D_ = np.stack(D_, 1); ro = np.array([.0088, .0082, .0074])[lop]
+                u = i / (m - 1); f = np.stack([(z[:, 0] - XO[0]) * 1.05 - .026 * truoc * ss(.02, .10, z[:, 2]) + jl * .050, np.zeros(n), (z[:, 2] - XO[2]) + .014], 1); f /= np.linalg.norm(f, axis=1, keepdims=True) + 1e-9; f += np.array([0, -1.3, 0]) * ss(.080, .128, z[:, 2])[:, None] + np.array([0, -1.1, 0]) * ss(.048, .080, np.abs(z[:, 0]))[:, None]; g = phap(z); f -= g * (f * g).sum(1, keepdims=True) * .88; f /= np.linalg.norm(f, axis=1, keepdims=True); f += np.cross(g, f) * (jl * .18 * (u - .3))[:, None]
+                kt = np.where(np.abs(z[:, 0]) > .060, 1.720 + .4 * (kt0 - 1.724), kt0); di &= z[:, 1] > kt; z = z + f * (L / (m - 1) * di)[:, None]; cao = H_ * np.interp(u, [0, .22, .6, 1], [.35, 1.05, 1, .50]); g = phap(z); z = z + g * (np.clip(cao - q3(z), -.004, .010) * di)[:, None]; D_.append(z.copy())
+            D_ = np.stack(D_, 1); ro = np.array([.0098, .0088, .0078, .0052])[lop]
             for k in range(n):
                 Q = D_[k]; giu = np.r_[True, np.linalg.norm(np.diff(Q, axis=0), axis=1) > 1e-5]; Q = Q[giu]
                 if len(Q) < 4: continue
-                x = 'bang' + ('T' if P0[k, 0] > 0 else 'P') if P0[k, 2] > .062 and lop else 'dau'; s.the(Q, ro * .8, ro, int(r.integers(0, 4)), x, None, n=8, thon=.62, vong=.16)
+                x = 'bang' + ('T' if P0[k, 0] > 0 else 'P') if P0[k, 2] > .062 and lop else 'dau'; s.the(Q, ro * .85, ro, int(r.integers(0, 4)), x, None, n=8 if P0[k, 2] > .03 else 6, thon=.42, vong=.05, cot=3, bau=.12, nghieng=float(r.normal(0, .10)) if lop else 0)
         s.chuoi['bangT'] = np.array([[.032, 1.775, .100], [.038, 1.742, .140]]); s.chuoi['bangP'] = np.array([[-.022, 1.775, .100], [-.028, 1.742, .140]]); return s.L
     def dung(s, kieu='ngan'):
         if kieu == 'ngan': return s.ngan()

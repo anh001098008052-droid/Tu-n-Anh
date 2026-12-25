@@ -39,7 +39,7 @@ Trang riêng, mã riêng ở `js/hd/`, giao diện ở `css/hd.css`, khóa lưu 
 
 Tất cả tệp chung một phạm vi biến toàn cục, nên tên ở cấp ngoài cùng phải khác nhau, kể cả so với các tệp ở `js/`. Nguồn và giấy phép của mô hình, ảnh: `anh/NGUON.md`.
 
-Chưa làm: đo FPS trên máy thật, thuyền và trực thăng lái được, rừng ngập mặn, lịch sinh hoạt của từng người dân.
+Chưa làm: đo FPS trên máy thật, rừng ngập mặn, lịch sinh hoạt của từng người dân.
 
 ### Quốc lộ, cầu Vịnh Xanh và vùng quê
 
@@ -50,3 +50,15 @@ Chưa làm: đo FPS trên máy thật, thuyền và trực thăng lái được,
 Đã kiểm: máy tự lái đi hết tuyến không rời mặt đường, không xuyên lan can cầu; 34 đến 44 xe trên quốc lộ, không chồng nhau; sáu nhiệm vụ cốt truyện chạy tới kết; `index.html` (game cũ) vẫn mở bình thường.
 Chưa kiểm: tốc độ khung hình trên máy thật, công an đuổi trên quốc lộ. Người làm ruộng đang dùng tạm động tác đứng làm bằng tay, chưa có động tác cấy hoặc gặt.
 Đã sửa: xe lái qua cầu từng bị coi là chìm dưới biển (`js/hd/nhanvat.js`).
+
+### Thuyền và trực thăng
+
+- `js/hd/tau.js`: ca nô, thuyền câu, vệt nước, mắc cạn, hai cầu tàu, đua thuyền tám cổng phao. Thuyền bỏ xa bến tự được trả về.
+- `js/hd/tructhang.js`: trực thăng (cánh quạt lên vòng, nâng, chúc mũi, xoay, rơi khi hỏng hoặc chạm nước), bãi đáp, tiếng cánh quạt, chuyến bay ngắm cảnh bảy vòng. Đáp và đi lại được trên nóc nhà.
+- `tools/tau/dong_tau.py`: đóng gói `ho/pho/tau.glb`; thân trực thăng dựng mới trong tệp này. Mô hình trực thăng tìm thấy trên GitHub không dùng vì tên bộ phận giống mô hình lấy từ GTA San Andreas.
+- `js/cay.js`, `gopXa`: gộp cây ảnh ở xa thành từng lô.
+
+Điều khiển trực thăng: Space lên, Shift hoặc C xuống, W S tiến lùi, A D xoay, F rời ghế. Thuyền: W S ga và lùi, A D rẽ, Space hãm.
+
+Đã kiểm bằng máy tự lái (dưới swiftshader, không có GPU): đua đủ tám cổng trong 52 giây, bay đủ bảy vòng và đáp về bãi trong 82 giây, đáp nóc nhà cao 48 m rồi xuống đi bộ, đâm cao ốc thì hỏng và rơi, rơi xuống biển thì người bơi ra, mắc cạn rồi lùi ra được, nút cảm ứng lên xuống. Bay trên phố ở mức hình ảnh vừa: 562 lệnh vẽ, trước khi gộp cây là 937. Luật chơi và sáu nhiệm vụ cốt truyện vẫn chạy tới kết.
+Chưa kiểm: tốc độ khung hình trên máy thật, nghe âm thanh, cảm giác lái bằng tay người. Mái dốc (đình) tính là mặt phẳng ở độ cao nóc nên đáp lên mép mái trông hơi lơ lửng. Công an chưa đuổi được dưới nước và trên không.

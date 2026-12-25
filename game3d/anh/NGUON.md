@@ -59,3 +59,12 @@ Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocke
 Poly Haven (asphalt_04, asphalt_02, painted_plaster_wall, damaged_plaster, plastered_wall_04, clay_roof_tiles_02, terracotta_floor_tiles) và ambientCG (PavingStones002, PavingStones003, CorrugatedSteel005), đều CC0, lấy từ bản sao `zuujis-cc0` trên GitHub. Làm bằng `tools/pho/be_mat.py`.
 
 Nhà cửa, biển hiệu, đường sá, đồ đạc và luật giao thông: tự làm bằng mã. Tên cửa hàng trên biển là tên đặt ra.
+
+## Thuyền (`ho/pho/tau.glb`)
+
+Hai mô hình lấy qua kho https://github.com/bob6664569/open-water, giấy phép CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+
+- "ZEFIRO" của angelo raffaele catalano, https://sketchfab.com/3d-models/zefiro-5c29921a556346f09684eadfbc51a91d
+- "Boat" của Firdaus Sahak, https://sketchfab.com/3d-models/boat-dc676eac5985450a9271f9b31eb47778
+
+Đã chỉnh sửa: đổi kích thước, màu và chất liệu, giảm lưới thành bốn mức. Trực thăng trong cùng tệp do dự án tự dựng bằng `tools/tau/dong_tau.py`.

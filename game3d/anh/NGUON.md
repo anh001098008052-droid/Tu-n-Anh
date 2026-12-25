@@ -43,3 +43,19 @@ Ba nguồn đều của Poly Haven, giấy phép CC0 (https://polyhaven.com/lice
 ## Cây thật (`ho/cay.glb`, `ho/cay-nhe.glb`)
 
 Rút gọn và nướng lại từ mô hình cây quét của Poly Haven, giấy phép CC0, lấy từ các kho `zuujis-cc0/polyhaven-models-nature*` trên GitHub, bằng `tools/quet/nuong_cay.py`, `tools/quet/nuong_dat.py` và `tools/quet/dong_cay.py`. `cay-nhe.glb` là bản nhẹ cho điện thoại.
+
+# Bản hành động (`hanhdong.html`)
+
+## Xe (`ho/pho/xe.glb`)
+
+"Asia 3D Assets" của PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, giấy phép CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Đã chỉnh sửa: lật gương xe bốn bánh cho đường đi bên phải, bỏ chữ gốc và vẽ lại sơn, biển số, giảm lưới thành bốn mức, thay chất liệu. Sedan, hatchback và SUV nặn lại từ xe bảy chỗ của kho này. Làm bằng `tools/xe/dong_xe.py`. Biển số trong game là số ngẫu nhiên.
+
+## Người phố (`ho/pho/nguoi.glb`, `nguoi-nhe.glb`)
+
+Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox, giấy phép MIT, Copyright (c) Microsoft Corporation. Đã chỉnh sửa: chọn hai mươi người, đổi sắc da, tóc và áo, giảm lưới ba mức, gộp ảnh, rút bộ xương còn 29 khớp, lấy mẫu lại cử động. Làm bằng `tools/pho/nguoi_luoi.py` và `nguoi_dong.py`.
+
+## Bề mặt phố (`anh/pho/`)
+
+Poly Haven (asphalt_04, asphalt_02, painted_plaster_wall, damaged_plaster, plastered_wall_04, clay_roof_tiles_02, terracotta_floor_tiles) và ambientCG (PavingStones002, PavingStones003, CorrugatedSteel005), đều CC0, lấy từ bản sao `zuujis-cc0` trên GitHub. Làm bằng `tools/pho/be_mat.py`.
+
+Nhà cửa, biển hiệu, đường sá, đồ đạc và luật giao thông: tự làm bằng mã. Tên cửa hàng trên biển là tên đặt ra.

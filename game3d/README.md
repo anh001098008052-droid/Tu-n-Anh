@@ -39,7 +39,7 @@ Trang riêng, mã riêng ở `js/hd/`, giao diện ở `css/hd.css`, khóa lưu 
 
 Tất cả tệp chung một phạm vi biến toàn cục, nên tên ở cấp ngoài cùng phải khác nhau, kể cả so với các tệp ở `js/`. Nguồn và giấy phép của mô hình, ảnh: `anh/NGUON.md`.
 
-Chưa làm: đo FPS trên máy thật, thuyền và trực thăng lái được, vùng quê, cầu nối sang đảo chính.
+Chưa làm: đo FPS trên máy thật, thuyền và trực thăng lái được, rừng ngập mặn, lịch sinh hoạt của từng người dân.
 
 ### Quốc lộ, cầu Vịnh Xanh và vùng quê
 

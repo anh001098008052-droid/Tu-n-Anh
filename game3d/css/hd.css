@@ -32,3 +32,5 @@
 @media(max-height:460px){#bia h1{font-size:15vh}#bia p{margin:8px 0 14px;font-size:14px}#tien{font-size:20px}#viec span{font-size:14px}}
 @media(orientation:portrait){.cam #cauchu{bottom:calc(var(--sab) + 220px);width:88vw}.cam #dongho{bottom:210px}#bia{background:linear-gradient(0deg,#0b161cf0 0,#0b161c99 45%,#0b161c00 80%)}.cam #goi{bottom:calc(var(--sab) + 250px)}}
 @media(prefers-reduced-motion:reduce){#sao.mat svg.co{animation:none;opacity:.5}*{transition-duration:.01s!important}}
+
+.mobang #hud{visibility:hidden}#bang nav button:focus-visible{outline-offset:-3px}

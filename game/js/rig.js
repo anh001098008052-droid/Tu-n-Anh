@@ -102,7 +102,17 @@ function rigHero(L, rim) {
     else if (st === 'fly') { const f = clamp((sp - 60) / 140, 0, 1); mix16(tg, RQ.hover, RQ.fly, qs(f)); tg[14] += clamp(-(q.vy || 0) / 400, -.5, .4) * f; tg[1] += br * 3; tg[8] += Math.sin(T * 3.4) * 5; tg[11] += Math.sin(T * 3.4 + 1) * 5; tg[6] += Math.sin(T * 2.6) * .08; tg[4] += Math.sin(T * 2.6 + 1) * .08; }
     else if (st === 'dash') set(RQ.dash); else if (st === 'ride') { set(q.drg ? RQ.rideD : RQ.ride); if (q.drg) tg[14] = clamp((q.vy || 0) / 900, -.25, .25); const v = clamp((q.sp || 0) * d / 260, -1, 1); tg[2] += v * .22; tg[0] += v * 6; tg[1] += Math.sin(T * 4) * 3; tg[6] += Math.sin(T * 3) * .12; tg[4] += Math.sin(T * 3 + 1) * .12; }
     else if (st === 'hurt') { set(RQ.hurt); tg[14] = q.big ? -.35 : 0; } else if (st === 'dead') { set(RQ.dead); }
-    else { const long = q.fg ? 0 : Math.max(0, Math.min(1, (idleT - (q.fg === undefined ? 5 : .25)) * 2.6)); mix16(tg, q.guard ? RQ.block : RQ.guard, RQ.relax, q.front ? 1 : q.guard ? 0 : qs(long)); kk = q.front ? 'front' : q.guard ? 'block' : 'idle'; const sw = Math.sin(T * .85 + wind * .01); tg[0] += sw * 2.6; tg[17] += sw * 1.6; tg[2] -= sw * .014; tg[3] += Math.sin(T * .85 - .7) * .022 + (q.look || 0); tg[1] += br * 1.7; tg[2] += br * .016; tg[4] += br * .045; tg[6] += Math.sin(T * 2.3 + .6) * .05; tg[5] += Math.sin(T * 1.15) * .04; const lk = Math.sin(T * .5 + wind * .02); tg[3] += (q.front || long > .5 ? lk * lk * lk * .16 : br * .015); if (idleT > 9 && idleT % 9 < 1.5) { const e = Math.sin(idleT % 9 / 1.5 * Math.PI); tg[4] += e * 2.5; tg[6] += e * 2.5; tg[2] -= e * .12; tg[3] -= e * .15; kk = 'idle'; } }
+    else { const long = q.fg ? 0 : Math.max(0, Math.min(1, (idleT - (q.fg === undefined ? 5 : .25)) * 2.6)); mix16(tg, q.guard ? RQ.block : RQ.guard, RQ.relax, q.front ? 1 : q.guard ? 0 : qs(long)); kk = q.front ? 'front' : q.guard ? 'block' : 'idle'; const sw = Math.sin(T * .85 + wind * .01); tg[0] += sw * 2.6; tg[17] += sw * 1.6; tg[2] -= sw * .014; tg[3] += Math.sin(T * .85 - .7) * .022 + (q.look || 0); tg[1] += br * 1.7; tg[2] += br * .016; tg[4] += br * .045; tg[6] += Math.sin(T * 2.3 + .6) * .05; tg[5] += Math.sin(T * 1.15) * .04; const lk = Math.sin(T * .5 + wind * .02); tg[3] += (q.front || long > .5 ? lk * lk * lk * .16 : br * .015); if (st === 'idle' && !q.guard && !q.front && !q.fg && !O.emo && !O.win && !q.cast && q.atk >= 1 && long > 0) {
+        // Slow weight transfer. Keep foot targets fixed and counter-rotate the head.
+        const phase = idleT * (A.b === 'xich' ? 1.62 : 1.31);
+        const ease = qs(long), shift = ease * Math.sin(phase);
+        tg[0] += 3.6 * shift;
+        tg[1] -= 1.4 * shift * shift;
+        tg[2] -= .032 * shift;
+        tg[3] += .023 * shift;
+        tg[6] += .065 * ease * Math.sin(phase - .48);
+        tg[7] += .08 * ease * Math.cos(phase - .48);
+      } }
     if (landT > 0 && !airb && st !== 'dead') { const e = Math.sin(clamp(landT / .2, 0, 1) * Math.PI * .5); mix16(tg, tg, RQ.land, e * (st === 'run' ? .5 : 1)); if (st === 'run') for (let i = 8; i < 14; i++) tg[i] = tg[i]; } else if (skidT > 0) { mix16(tg, tg, RQ.skid, qs(clamp(skidT / .17, 0, 1))); kk = 'skid'; }
     if (riseT > 0 && st !== 'dead') { mix16(tg, tg, RQ.rise, qs(clamp(riseT / .7, 0, 1))); kk = 'rise'; }
     /* đòn thường: chuẩn bị, tác động, thu về */

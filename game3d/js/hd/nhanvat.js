@@ -8,7 +8,40 @@ const _mgh = new T.Matrix4(), _mx = new T.Matrix4();
 const maGhe = (x, r) => { const g = gheXe(x); _mx.compose(x.p, x.q, _x1); return r.multiplyMatrices(_mx, _mgh.makeScale(g.co, g.co, g.co).setPosition(...g.p)); };
 /* xe gần nhất có thể lên */
 function xeGan(r = 3.4) { let b = null, m = r; const p = TOI.dv.p; for (const x of LOXE.L) { if (x.an || x.nga && x.vl && Math.hypot(x.vl.vx, x.vl.vz) > .5 || x.cam) continue; const dx = p.x - x.p.x, dz = p.z - x.p.z, l0 = Math.hypot(dx, dz); if (l0 > r + x.K.dai / 2 || Math.abs(p.y - x.p.y) > 1.8 || x.hong && x.K.kieu === 'bay') continue; const c = gheXe(x).cua, sx = Math.sin(x.h), cx = Math.cos(x.h), d = Math.min(...[1, -1].map(s => Math.hypot(x.p.x + cx * c[0] * s + sx * c[1] - p.x, x.p.z - sx * c[0] * s + cx * c[1] - p.z))) + (x.v > 4 ? 9 : 0); if (d < m) { m = d; b = x; } } return b; }
-function lenXe(x) { if (TOI.pha !== 'di' || TOI.khoa) return; const d = TOI.dv; TOI.xe = x; TOI.keoLai = null; TOI.pha = 'len'; TOI.tP = 0; TOI.ngam = 0; x.cam = 1; x.nga = 0; const g = x.g; if (g) { /* kéo người lái ra */ if (g.nguoi?.length) { const n = {k:g.nguoi[0].k}, passenger = g.nguoi[1]?.k; TOI.keoLai = () => { const side = TOI.cuaS, c = gheXe(x).cua, sx = Math.sin(x.h), cx = Math.cos(x.h); const r = ngaTu(n.k, x.p.x + cx * side * (c[0] + .18) + sx * c[1], x.p.y, x.p.z - sx * side * (c[0] + .18) + cx * c[1], x.h + side * 1.6); batRag(r, side * cx * 1.55 - sx * .9, .32, -side * sx * 1.55 - cx * .9, side * .22); hoangSo(x.p.x, x.p.z, 16, 6); if (typeof toiPham === 'function') toiPham('cuop', 1); if (passenger) { const e = {k:passenger}, q = ngaTu(e.k, x.p.x - cx * (c[0] + .8), x.p.y, x.p.z + sx * (c[0] + .8), x.h); batRag(q, -cx * 1.5, .8, sx * 1.5, .2); } }; } boLuong(g); GT.roi = GT.roi.filter(q => q !== x); } if (x.va) { const i = XEVA.indexOf(x); if (i >= 0) XEVA.splice(i, 1); x.va = null; } x.giu = 1; x.v = 0; x.vl = null; vlXe(x).dat = 1; x.vl.hs = x.hsG ?? 100; x.den = [0, 0, 0, 0]; const c = gheXe(x).cua, sx = Math.sin(x.h), cx = Math.cos(x.h), s = (d.p.x - x.p.x) * cx - (d.p.z - x.p.z) * sx > 0 || x.K.kieu !== 'may' ? 1 : -1; TOI.cuaS = s; TOI.keoT = TOI.keoLai ? .64 : 0; TOI.p0 = d.p.clone(); TOI.h0 = d.h; }
+function lenXe(x) { if (TOI.pha !== 'di' || TOI.khoa) return; const d = TOI.dv; TOI.keoLai?.(0,true); TOI.xe = x; TOI.keoLai = null; TOI.pha = 'len'; TOI.tP = 0; TOI.ngam = 0; x.cam = 1; x.nga = 0; const g = x.g; if (g) { /* kéo người lái ra */ if (g.nguoi?.length) { const riders = g.nguoi.splice(0).map(n => {
+      const seat = n.ma.clone();
+      n.ma = seat.clone();
+      return { n, seat };
+    });
+    TOI.keoLai = (elapsed, cancel = false) => {
+      const sx = Math.sin(x.h), cx = Math.cos(x.h), door = gheXe(x).cua;
+      const u = ss(.09, .46, elapsed);
+      riders.forEach(({n, seat}, index) => {
+        const side = index ? -TOI.cuaS : TOI.cuaS;
+        const offset = side * (door[0] + .19);
+        const X = x.p.x + cx * offset + sx * door[1], Z = x.p.z - sx * offset + cx * door[1];
+        const a = seat.elements, m = n.ma.elements;
+        m[12] = lerp(a[12], X, u);
+        m[13] = lerp(a[13], x.p.y + (x.K.kieu === 'may' ? .08 : .42), u) + .09*Math.sin(Math.PI*u);
+        m[14] = lerp(a[14], Z, u);
+        if (cancel || elapsed >= .46) {
+          if (!cancel) {
+            const pose = NGP.dang?.[n.the + NGK[n.k].nu];
+            const r = ngaTu(n.k, X, x.p.y, Z, x.h + side*1.6, n.ma.clone(), pose);
+            batRag(r, side*cx*1.55 - sx*.9, .25, -side*sx*1.55 - cx*.9, side*.22);
+          }
+          boNguoi(n);
+        }
+      });
+      if (cancel || elapsed >= .46) {
+        TOI.keoLai = null;
+        if (!cancel) {
+          hoangSo(x.p.x, x.p.z, 16, 6);
+          if (typeof toiPham === 'function') toiPham('cuop', 1);
+        }
+      }
+    };
+  } boLuong(g); GT.roi = GT.roi.filter(q => q !== x); } if (x.va) { const i = XEVA.indexOf(x); if (i >= 0) XEVA.splice(i, 1); x.va = null; } x.giu = 1; x.v = 0; x.vl = null; vlXe(x).dat = 1; x.vl.hs = x.hsG ?? 100; x.den = [0, 0, 0, 0]; const c = gheXe(x).cua, sx = Math.sin(x.h), cx = Math.cos(x.h), s = (d.p.x - x.p.x) * cx - (d.p.z - x.p.z) * sx > 0 || x.K.kieu !== 'may' ? 1 : -1; TOI.cuaS = s; TOI.keoT = TOI.keoLai ? .84 : 0; TOI.p0 = d.p.clone(); TOI.h0 = d.h; }
 function xuongXe(nhanh) { if (TOI.pha !== 'lai') return; const x = TOI.xe, v = Math.abs(x.v); if (laBay(x) && x.cao9 > 2.2) return toast('Hạ xuống thấp rồi mới rời ghế được'); if (laTau(x) && v > 5) return toast('Giảm tốc rồi mới rời thuyền được'); if (v > 5 && !nhanh) { /* nhảy khỏi xe đang chạy */ return vangXe(v * .8); } TOI.pha = 'xuong'; TOI.tP = 0; x.toi = 0; }
 /* văng khỏi xe */
 function vangXe(v) { const x = TOI.xe, d = TOI.dv; if (!x || TOI.pha === 'nga') return; const s = x.vl; x.toi = 0; x.cam = 0; x.hsG = s.hs; if (x.K.kieu === 'may') { x.nga = Math.random() < .5 ? 1 : -1; } x.va = { t: 0, dau: 1 }; XEVA.push(x); batRag(d, s.vx * .92, Math.min(3.1, .65 + Math.abs(v) * .09), s.vz * .92, .35 * Math.cos(x.h) * Math.sign(s.vx || 1)); d.xe = 0; d.laiG = undefined; TOI.xe = null; TOI.pha = 'nga'; TOI.tP = 0; matMau(Math.max(0, v - 6) * 2.2); }
@@ -16,10 +49,10 @@ const nganToi = (vx, vy, vz) => { const d = TOI.dv; batRag(d, vx, vy, vz, .5); T
 function matMau(n) { if (TOI.pha === 'chet' || TOI.bat) return; const g = Math.min(TOI.giap, n * .7); TOI.giap -= g; TOI.mau -= n - g; TOI.tDau = 0; if (typeof hudDau === 'function') hudDau(n); if (TOI.mau <= 0) { TOI.mau = 0; if (TOI.pha === 'lai') { const x = TOI.xe; x.toi = 0; x.cam = 0; if (laBay(x)) TOI.dv.p.copy(x.p); TOI.xe = null; TOI.dv.xe = 0; } if (!TOI.dv.rag) batRag(TOI.dv, 0, .5, 0); TOI.pha = 'chet'; TOI.tP = 0; if (typeof khiChet === 'function') khiChet(); } }
 /* ---- mỗi khung ---- */
 const dieuKhien = () => { let x = (PH.has('KeyD') || PH.has('ArrowRight') ? 1 : 0) - (PH.has('KeyA') || PH.has('ArrowLeft') ? 1 : 0), y = (PH.has('KeyW') || PH.has('ArrowUp') ? 1 : 0) - (PH.has('KeyS') || PH.has('ArrowDown') ? 1 : 0); if (CAN.x || CAN.y) { x = CAN.x; y = y || (TOI.pha === 'lai' && !laBay(TOI.xe) ? (Math.abs(CAN.y) > .55 ? CAN.y : 0) : CAN.y); } return [x, y]; };
-function toiBuoc(dt) { const d = TOI.dv; TOI.tP = (TOI.tP || 0) + dt; TOI.tDau += dt; if (TOI.tDau > 9 && TOI.mau < 55 && TOI.mau > 0) TOI.mau = Math.min(55, TOI.mau + dt * 2.2); const [jx, jy] = TOI.khoa ? [0, 0] : dieuKhien(); d.tuDi = 0; d.hv = undefined;
+function toiBuoc(dt) { if (TOI.pha !== 'len') TOI.keoLai?.(0,true); const d = TOI.dv; TOI.tP = (TOI.tP || 0) + dt; TOI.tDau += dt; if (TOI.tDau > 9 && TOI.mau < 55 && TOI.mau > 0) TOI.mau = Math.min(55, TOI.mau + dt * 2.2); const [jx, jy] = TOI.khoa ? [0, 0] : dieuKhien(); d.tuDi = 0; d.hv = undefined;
   if (TOI.pha === 'di') diBo(d, jx, jy, dt); else if (TOI.pha === 'len') { const x = TOI.xe, g = gheXe(x), t = TOI.tP, sx = Math.sin(x.h), cx = Math.cos(x.h), D = _vd.set(x.p.x + cx * g.cua[0] * TOI.cuaS + sx * g.cua[1], x.p.y, x.p.z - sx * g.cua[0] * TOI.cuaS + cx * g.cua[1]).clone(), t1 = laTau(x) ? 0 : Math.min(1.1, TOI.p0.distanceTo(D) / 2.6), t2 = x.K.kieu === 'may' ? .5 : laTau(x) ? .95 : .72; if (t < t1) { const k = t / t1; d.p.lerpVectors(TOI.p0, D, k); d.p.y = san(d.p.x, d.p.z, d.p.y); d.v = 2.6; d.h = goc_(d.h, Math.atan2(D.x - TOI.p0.x, D.z - TOI.p0.z), 9 * dt); d.w0 = null; } else {
     const elapsed = t - t1;
-    if (TOI.keoLai && elapsed >= .32) { TOI.keoLai(); TOI.keoLai = null; }
+    TOI.keoLai?.(elapsed);
     if (elapsed < TOI.keoT) {
       const reach = Math.sin(Math.PI * elapsed / TOI.keoT);
       d.p.copy(D); d.p.x -= cx * TOI.cuaS * .18 * reach; d.p.z += sx * TOI.cuaS * .18 * reach;
@@ -43,10 +76,13 @@ function xeChamToi(d) { if (d.rag || TOI.pha === 'len' || TOI.pha === 'xuong') r
 function mayQuayHD(dt) { const d = TOI.dv, x = TOI.pha === 'lai' || TOI.pha === 'xuong' ? TOI.xe : null; MQ.lau += dt; let nh = _va, D, fov, lech = 0; if (x) { const K = x.K, v = Math.abs(x.v), vf = x.v; if (MQ.lau > 1.1 && v > 2.5) { const dich = vf < -1.5 ? x.h + Math.PI : x.h, w = Math.atan2(Math.sin(dich - MQ.y), Math.cos(dich - MQ.y)); MQ.y += w * (1 - Math.exp(-(1.5 + v * .10) * dt)); MQ.p = damp(MQ.p, .17, 1.6, dt); } nh.copy(x.p); nh.y += K.kieu === 'may' ? 1.25 : K.kieu === 'bay' ? 2.3 : K.cao * .72 + .25; D = (K.kieu === 'may' ? 4.1 : K.kieu === 'bay' ? 11.5 : K.dai * .55 + 3.1 + (K.kieu === 'tau' ? 1.2 : 0)) + v * .035; fov = 58 + ss(6, 34, v) * 17; } else { const r = d.rag; if (r) nh.copy(r.P[0].p).setY(r.P[0].p.y + .5); else nh.copy(d.p).setY(d.p.y + 1.48 - (d.cui || 0) * .42); D = lerp(3.5, 1.75, TOI.ngam) + (d.v > 4 ? .5 : 0); lech = lerp(.42, .52, TOI.ngam); fov = lerp(58 + ss(3.4, 6, d.v) * 5, 44, TOI.ngam); }
   if (!TOI.ngam && !d.rag) {
     if (gocPho === 1) { D *= x ? .84 : .72; lech = x ? .28 : -.48; }
+    if (gocPho === 3) { D *= 1.65; lech = 0; }
     if (gocPho === 2) { D *= 1.42; nh.y += x ? 1 : .65; lech = 0; }
   }
-  if (MQ.n.y < -900) MQ.n.copy(nh); const k = 1 - Math.exp(-(x ? 22 : 16) * dt), ky = 1 - Math.exp(-10 * dt); MQ.n.x += (nh.x - MQ.n.x) * k; MQ.n.z += (nh.z - MQ.n.z) * k; MQ.n.y += (nh.y - MQ.n.y) * ky; MQ.d = damp(MQ.d, D * MQ.z, 5, dt); MQ.vai = damp(MQ.vai, lech, 7, dt); const c = Math.cos(MQ.p), fx = Math.sin(MQ.y) * c, fy = -Math.sin(MQ.p), fz = Math.cos(MQ.y) * c, rx = -Math.cos(MQ.y), rz = Math.sin(MQ.y), ox = MQ.n.x + rx * MQ.vai, oy = MQ.n.y, oz = MQ.n.z + rz * MQ.vai; let L = MQ.d; for (let q = .3; q < MQ.d; q += .22) { const X = ox - fx * q, Y = oy - fy * q, Z = oz - fz * q; let ch = san(X, Z, Y - .45) + .22 > Y; if (!ch) for (const o of VAT.get((X >> 4) * 4096 + (Z >> 4)) || []) if (Y > o.y0 && Y < o.y1 && (o.hx ? Math.min(o.hx, o.hz) > .06 : o.r > .45) && chamVat(o, X, Z, .16)) { ch = 1; break; } if (ch) { L = Math.max(.35, q - .22); break; } } MQ.dt = L < MQ.dt ? damp(MQ.dt, L, 26, dt) : damp(MQ.dt, L, 4, dt); cam.position.set(ox - fx * MQ.dt, oy - fy * MQ.dt, oz - fz * MQ.dt); { const y = Math.max(san(cam.position.x, cam.position.z, cam.position.y - .5) + .18, nuocTai(cam.position.x, cam.position.z) + .12); if (cam.position.y < y) cam.position.y = y; }
-  MQ.rung = Math.max(0, MQ.rung - dt * 1.9); const g = MQ.rung ** 2 * .22 + (x ? ss(14, 40, Math.abs(x.v)) * .006 : 0), t = uT.value * 38; cam.position.x += Math.sin(t) * g; cam.position.y += Math.sin(t * 1.31 + 1) * g; cam.position.z += Math.cos(t * 1.13) * g; cam.lookAt(cam.position.x + fx, cam.position.y + fy, cam.position.z + fz); if (x) cam.rotateZ(clamp(x.vl.w * Math.abs(x.v) * -.0022, -.05, .05)); const doc = innerHeight > innerWidth, f = fov + (doc ? 10 : 0); if (Math.abs(cam.fov - f) > .02) { MQ.fov = damp(MQ.fov, f, 5, dt); cam.fov = MQ.fov; cam.updateProjectionMatrix(); } /* lá che giữa máy quay và nhân vật thì tan ra */ matBuoc(x ? x.p : d.p, x ? .9 : 1.15, x ? (x.K.may ? 1.2 : 1.9) : .85); d.me.visible = MQ.dt > .55 || !!x; }
+  if (MQ.n.y < -900) MQ.n.copy(nh); const k = 1 - Math.exp(-(x ? 22 : 16) * dt), ky = 1 - Math.exp(-10 * dt); MQ.n.x += (nh.x - MQ.n.x) * k; MQ.n.z += (nh.z - MQ.n.z) * k; MQ.n.y += (nh.y - MQ.n.y) * ky; MQ.d = damp(MQ.d, D * MQ.z, 5, dt); MQ.vai = damp(MQ.vai, lech, 7, dt); MQ.elevation = damp(MQ.elevation || 0, !TOI.ngam && gocPho === 3 ? .62 : d.rag ? .18 : 0, 6, dt);
+  const pitch = clamp(MQ.p + MQ.elevation, -.75, 1.32);
+  const c = Math.cos(pitch), fx = Math.sin(MQ.y) * c, fy = -Math.sin(pitch), fz = Math.cos(MQ.y) * c, rx = -Math.cos(MQ.y), rz = Math.sin(MQ.y), ox = MQ.n.x + rx * MQ.vai, oy = MQ.n.y, oz = MQ.n.z + rz * MQ.vai; let L = MQ.d; for (let q = .3; q < MQ.d; q += .22) { const X = ox - fx * q, Y = oy - fy * q, Z = oz - fz * q; let ch = san(X, Z, Y - .45) + .22 > Y; if (!ch) for (const o of VAT.get((X >> 4) * 4096 + (Z >> 4)) || []) if (Y > o.y0 && Y < o.y1 && (o.hx ? Math.min(o.hx, o.hz) > .06 : o.r > .45) && chamVat(o, X, Z, .16)) { ch = 1; break; } if (ch) { L = Math.max(.35, q - .22); break; } } MQ.dt = L < MQ.dt ? damp(MQ.dt, L, 26, dt) : damp(MQ.dt, L, 4, dt); cam.position.set(ox - fx * MQ.dt, oy - fy * MQ.dt, oz - fz * MQ.dt); { const y = Math.max(san(cam.position.x, cam.position.z, cam.position.y - .5) + .18, nuocTai(cam.position.x, cam.position.z) + .12); if (cam.position.y < y) cam.position.y = y; }
+  MQ.rung = Math.max(0, MQ.rung - dt * 1.9); const g = CD.rung === 0 ? 0 : MQ.rung ** 2 * .12 + (x ? ss(14, 40, Math.abs(x.v)) * .006 : 0), t = uT.value * 38; cam.position.x += Math.sin(t) * g; cam.position.y += Math.sin(t * 1.31 + 1) * g; cam.position.z += Math.cos(t * 1.13) * g; cam.lookAt(cam.position.x + fx, cam.position.y + fy, cam.position.z + fz); if (x && CD.rung !== 0) cam.rotateZ(clamp(x.vl.w * Math.abs(x.v) * -.0022, -.05, .05)); const doc = innerHeight > innerWidth, f = fov + (doc ? 10 : 0); if (Math.abs(cam.fov - f) > .02) { MQ.fov = damp(MQ.fov, f, 5, dt); cam.fov = MQ.fov; cam.updateProjectionMatrix(); } /* lá che giữa máy quay và nhân vật thì tan ra */ matBuoc(x ? x.p : d.p, x ? .9 : 1.15, x ? (x.K.may ? 1.2 : 1.9) : .85); d.me.visible = MQ.dt > .55 || !!x; }
 /* ---- vòng lặp của cả bản hành động ---- */
 const HDV = { t: 0, dung: 1, n: 0 };
 function khungHD(dt) { uT.value += dt; uGio.value = 1 + .35 * Math.sin(uT.value * .23); phoBuoc(dt, cam.position); coBuoc(); if (!HDV.dung) { giaoThongBuoc(dt, TOI.p); quocLoBuoc(dt); danPhoBuoc(dt, TOI.p); nhipBuoc(dt, TOI.p); queBuoc(dt); vaBuoc(dt); toiBuoc(dt); tauBuoc(dt); khongBuoc(dt); if (typeof dauBuoc === 'function') dauBuoc(dt); if (typeof nvBuoc === 'function') nvBuoc(dt); xacBuoc(dt); } else if (HDV.dung === 2) { giaoThongBuoc(dt, TOI.p); quocLoBuoc(dt); danPhoBuoc(dt, TOI.p); nhipBuoc(dt, TOI.p); queBuoc(dt); } if (typeof amHD === 'function') amHD(dt); amKhong(); if (typeof mayRieng === 'function' && mayRieng(dt)) cam.updateMatrixWorld(); else mayQuayHD(dt); uTam.value.copy(cam.position); uCo.value.copy(TOI.p); if (bienMesh) bienMesh.position.set(cam.position.x, 0, cam.position.z); theoNang(TOI.p); if (HDV.n++ % 10 === 0) { chonDat(cam.position); chonCay(cam.position); } canhBuoc(dt, cam.position); if (typeof hatHD === 'function') hatHD(dt); denPhaHD(); veXe(cam.position); veTaxi(); veHang(); veNguoi(cam.position, dt); if (typeof hudHD === 'function') hudHD(dt); troiBuoc(dt); }
@@ -71,8 +107,8 @@ let gocPho = 0;
  nut.style.cssText='position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);background:#101526cd;color:white;border:1px solid #ffffff55;border-radius:22px;padding:0 14px;height:44px;pointer-events:auto;touch-action:manipulation;z-index:3';
  document.getElementById('hud').append(nut);
  function doiGocPho(){
-   gocPho=(gocPho+1)%3;
-   nut.textContent=['Sau lưng','Cận trái','Toàn cảnh'][gocPho];
+   gocPho=(gocPho+1)%4;
+   nut.textContent=['Sau lưng','Cận trái','Toàn cảnh','Từ trên cao'][gocPho];
  }
  nut.addEventListener('pointerdown',e=>e.stopPropagation());
  nut.onclick=doiGocPho;

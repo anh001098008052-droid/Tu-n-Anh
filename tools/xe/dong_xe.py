@@ -64,15 +64,56 @@ def gop(L, bo=(0, 0, 0)):
     k = 0; o = dict(P=[], N=[], U=[], C=[], F=[])
     for m in L: o['P'].append(m['P'] + m['T'] - np.array(bo)); [o[a].append(m[a]) for a in 'NUC']; o['F'].append(m['F'] + k); k += len(m['P'])
     return {a: np.vstack(v) for a, v in o.items()}
+def voNgoai(m):
+    """chỉ giữ mặt nhìn thấy được từ bên ngoài (kính coi như đục): bắn tia ra nhiều hướng, mặt nào hướng nào cũng bị che thì bỏ"""
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    P, F = m['P'], m['F']; t = BVHTree.FromPolygons(P.tolist(), F.tolist()); g = np.pi * (3 - 5 ** .5); H = []
+    for i in range(90):
+        y = 1 - 2 * (i + .5) / 90
+        if y > -.25: q = (1 - y * y) ** .5; H.append(Vector((np.cos(g * i) * q, y, np.sin(g * i) * q)))
+    A, B, C = P[F[:, 0]], P[F[:, 1]], P[F[:, 2]]; n = np.cross(B - A, C - A); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); giu = np.zeros(len(F), bool)
+    for w in ((1 / 3, 1 / 3, 1 / 3), (.7, .15, .15), (.15, .7, .15), (.15, .15, .7)):
+        c = A * w[0] + B * w[1] + C * w[2]
+        for i in np.where(~giu)[0]:
+            k = Vector(n[i]); o = Vector(c[i])
+            for h in H:
+                e = k.dot(h)
+                if abs(e) < .12: continue
+                if t.ray_cast(o + k * (.004 if e > 0 else -.004), h, 20)[0] is None: giu[i] = 1; break
+    print('   vỏ', len(F), '->', int(giu.sum())); return {**m, 'F': F[giu]}
+TAM = [0]  # 1 khi đang làm xe vỏ phẳng (buýt, xe tải, xe lam); xe con vỏ cong thì gộp cạnh thẳng cho đỡ vỡ
+def donLuoi(P, F, mi, Fu, n):
+    """trước khi giảm: hoà các mặt đồng phẳng cùng chất liệu thành tấm lớn, rồi bỏ chi tiết vụn; nhờ vậy vỏ xe không bị xé khi gộp cạnh"""
+    import bmesh
+    me = bpy.data.meshes.new('d'); me.from_pydata(P.tolist(), [], F.tolist())
+    if len(me.polygons) != len(mi): return P, F, mi, Fu
+    for _ in range(mi.max() + 1): me.materials.append(bpy.data.materials.new('x'))
+    me.polygons.foreach_set('material_index', mi.astype('i4')); u = me.uv_layers.new(name='u'); u.data.foreach_set('uv', Fu.reshape(-1).astype('f4'))
+    b = bmesh.new(); b.from_mesh(me); bmesh.ops.dissolve_limit(b, angle_limit=.03, use_dissolve_boundaries=False, verts=b.verts, edges=b.edges, delimit={'MATERIAL', 'UV'}); bmesh.ops.triangulate(b, faces=b.faces); b.to_mesh(me); b.free()
+    q = me; a = np.empty(len(q.vertices) * 3, 'f4'); q.vertices.foreach_get('co', a); V = a.reshape(-1, 3).astype('f8'); T = np.empty(len(q.polygons) * 3, 'i4'); q.loops.foreach_get('vertex_index', T); T = T.reshape(-1, 3).astype('i8'); M = np.empty(len(q.polygons), 'i4'); q.polygons.foreach_get('material_index', M); uv = np.empty(len(q.loops) * 2, 'f4'); q.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 3, 2).astype('f8'); bpy.data.meshes.remove(me)
+    if len(T) > n * 1.15:
+        r = np.arange(len(V))
+        while 1:  # nhãn khối liền nhau
+            k = r[T].min(1); r2 = r.copy(); [np.minimum.at(r2, T[:, c], k) for c in range(3)]; r2 = r2[r2]
+            if (r2 == r).all(): break
+            r = r2
+        L, iv = np.unique(r[T[:, 0]], return_inverse=True); c = np.bincount(iv); lo = np.full((len(L), 3), 9e9); hi = -lo; [(np.minimum.at(lo, iv, V[T[:, e]]), np.maximum.at(hi, iv, V[T[:, e]])) for e in range(3)]; d = np.linalg.norm(hi - lo, axis=1); o = np.argsort(d / np.sqrt(c)); bo = np.zeros(len(L), bool); con = len(T)
+        for i in o:
+            if con <= n * 1.15: break
+            if d[i] < .45: bo[i] = 1; con -= c[i]
+        e = ~bo[iv]; T, M, uv = T[e], M[e], uv[e]
+    e = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2]); T, M, uv = T[e], M[e], uv[e]; _, d1 = np.unique(np.sort(T, 1), axis=0, return_index=True); T, M, uv = T[d1], M[d1], uv[d1]
+    print('   dọn', len(F), '->', len(T), 'cần', n); return V, T, M, uv
 def giam(m, n):
     """giảm còn n tam giác bằng Decimate của Blender, giữ mã chất liệu trên mặt"""
     if len(m['F']) <= n: return m
     key = np.unique(np.c_[np.round(m['P'], 4)], axis=0, return_inverse=True); P, iv = key[0], key[1].ravel(); F = iv[m['F']]; e = (F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2]); F = F[e]; Fo = m['F'][e]; _, d1 = np.unique(np.sort(F, 1), axis=0, return_index=True); F, Fo = F[d1], Fo[d1]; Fc = m['C'][Fo[:, 0]]; Fu = m['U'][Fo]
-    mats, mi = np.unique(np.round(Fc, 4), axis=0, return_inverse=True); mi = mi.ravel(); me = bpy.data.meshes.new('m'); me.from_pydata(P.tolist(), [], F.tolist()); ok = me.validate(); 
+    mats, mi = np.unique(np.round(Fc, 4), axis=0, return_inverse=True); mi = mi.ravel(); P, F, mi, Fu = donLuoi(P, F, mi, Fu, n) if TAM[0] else (P, F, mi, Fu); me = bpy.data.meshes.new('m'); me.from_pydata(P.tolist(), [], F.tolist()); ok = me.validate(); 
     for _ in mats: me.materials.append(bpy.data.materials.new('x'))
     if len(me.polygons) == len(mi): me.polygons.foreach_set('material_index', mi.astype('i4')); u = me.uv_layers.new(name='u'); u.data.foreach_set('uv', Fu.reshape(-1).astype('f4'))
     else: print('  !! lệch số mặt', len(me.polygons), len(mi))
-    ob = bpy.data.objects.new('o', me); bpy.context.scene.collection.objects.link(ob); d = ob.modifiers.new('d', 'DECIMATE'); d.ratio = n / len(F); d.use_collapse_triangulate = True; dg = bpy.context.evaluated_depsgraph_get(); q = ob.evaluated_get(dg).to_mesh(); q.calc_loop_triangles(); a = np.empty(len(q.vertices) * 3, 'f4'); q.vertices.foreach_get('co', a); V = a.reshape(-1, 3).astype('f8'); T = np.array([t.vertices[:] for t in q.loop_triangles]); ML = np.array([t.material_index for t in q.loop_triangles]); LP = np.array([t.loops[:] for t in q.loop_triangles]); uv = np.empty(len(q.loops) * 2, 'f4'); q.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)[LP].astype('f8')
+    ob = bpy.data.objects.new('o', me); bpy.context.scene.collection.objects.link(ob); d = ob.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, n / len(F)); d.use_collapse_triangulate = True; dg = bpy.context.evaluated_depsgraph_get(); q = ob.evaluated_get(dg).to_mesh(); q.calc_loop_triangles(); a = np.empty(len(q.vertices) * 3, 'f4'); q.vertices.foreach_get('co', a); V = a.reshape(-1, 3).astype('f8'); T = np.array([t.vertices[:] for t in q.loop_triangles]); ML = np.array([t.material_index for t in q.loop_triangles]); LP = np.array([t.loops[:] for t in q.loop_triangles]); uv = np.empty(len(q.loops) * 2, 'f4'); q.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)[LP].astype('f8')
     ob.to_mesh_clear(); bpy.data.objects.remove(ob); bpy.data.meshes.remove(me)
     fn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); fl = np.linalg.norm(fn, axis=1, keepdims=True); un = fn / np.maximum(fl, 1e-12)
     # pháp tuyến góc: trung bình các mặt kề lệch dưới 45 độ
@@ -99,13 +140,13 @@ def loc(m, p, xa):
     c = m['C'][m['F'][:, 0], 3]; bo = np.isin(c, (14, 15, 16) + ((4, 3, 10, 12, 13, 5) if xa else ())); return {**m, 'F': m['F'][~bo]} if (~bo).sum() > 200 else m
 def them(ten, ra, muc, t_than, t_banh, kieu, xa=(2600, 420)):
     """ra: danh sách lưới theo mức chi tiết nguồn; muc: chỉ số nguồn cho mức 0, 1"""
-    ph = []; r0 = ra[0]; nhom = {'than': [t for t in r0 if t in ('bodywork', 'cabin', 'engine', 'body', 'frame')]}
+    TAM[0] = ten in ("buyt", "khach", "tai", "lam"); ph = []; r0 = ra[0]; nhom = {'than': [t for t in r0 if t in ('bodywork', 'cabin', 'engine', 'body', 'frame')]}
     if 'steering' in r0: nhom['lai'] = ['steering']
     con = [t for t in r0 if not t.startswith('wheel') and t not in nhom['than'] and t != 'steering']; nhom['than'] += con
     if 'wheel_front' in r0: nhom['bt'], nhom['bs'] = ['wheel_front'], ['wheel_rear']
     elif 'wheel_right_front' in r0: nhom['bt'] = ['wheel_right_front']; nhom['bs'] = ['wheel_right_rear' if 'wheel_right_rear' in r0 else next(t for t in r0 if t.startswith('wheel') and t != 'wheel_right_front' and t != 'wheel_left_front')]
     for p, L in nhom.items():
-        T = r0[L[0]]['T'] if p != 'than' else np.zeros(3); g = [gop([r[t] for t in L if t in r], T) for r in ra]; m0, m1 = g[muc[0]], g[muc[1]]; m2 = loc(gop([r0 if 0 else ra[muc[1]][t] for t in L if t in ra[muc[1]] and t != 'cabin'], T), p, 0); m3 = loc(m2, p, 1); n = (t_than if p in ('than', 'lai') else t_banh); f = .25 if p == 'lai' else 1; M = [m0, giam(m1, int(n[0] * f)) if len(m1['F']) > n[0] * f * 1.15 else m1, giam(m2, int(n[1] * f)), giam(m3, max(24, int(n[2] * f)))]; ph.append(dict(ten=p, tam=T.round(4).tolist(), muc=[ghi(x) for x in M])); print('  ', ten, p, [x['i'] // 3 for x in ph[-1]['muc']], 'tâm', T.round(3))
+        T = r0[L[0]]['T'] if p != 'than' else np.zeros(3); g = [gop([r[t] for t in L if t in r], T) for r in ra]; m0, m1 = g[muc[0]], g[muc[1]]; m2 = loc(gop([r0 if 0 else ra[muc[1]][t] for t in L if t in ra[muc[1]] and t != 'cabin'], T), p, 0); m2 = voNgoai(m2) if p == 'than' else m2; m1 = voNgoai(m1) if p == 'than' and ten in ('buyt', 'khach') else m1; m3 = loc(m2, p, 1); n = (t_than if p in ('than', 'lai') else t_banh); f = .25 if p == 'lai' else 1; M = [m0, giam(m1, int(n[0] * f)) if len(m1['F']) > n[0] * f * 1.15 else m1, giam(m2, int(n[1] * f)), giam(m3, max(24, int(n[2] * f)))]; ph.append(dict(ten=p, tam=T.round(4).tolist(), muc=[ghi(x) for x in M])); print('  ', ten, p, [x['i'] // 3 for x in ph[-1]['muc']], 'tâm', T.round(3))
     B = gop([m for m in r0.values()]); lo, hi = B['P'].min(0), B['P'].max(0); W = [(t, m['T'].round(4).tolist(), round(float(m['P'][:, 1].max()), 4)) for t, m in r0.items() if t.startswith('wheel')]; XE.append(dict(ten=ten, kieu=kieu, lo=lo.round(3).tolist(), hi=hi.round(3).tolist(), banh=W, phan=ph)); print(ten, lo.round(2), hi.round(2), W)
 def lat(ra):
     """kho gốc là xe đi bên trái (tay lái phải, cửa buýt bên trái); lật gương cho đúng đường Việt Nam, chữ trên thân đảo lại để vẫn đọc xuôi"""

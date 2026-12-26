@@ -1,3 +1,6 @@
+## 26/12 07h20 — Dáng nghỉ luc/xich 1/3
+2c9c455f0986a4ab474d5cfe941f95594b97aac8. PR #1 996f1f7 cập nhật game3d, CLAUDE_REPLY để ngỏ dáng nghỉ rig.js. Thay giơ hai tay mỗi 9 giây bằng chuyển trọng tâm, đầu nghiêng bù, tay xa trễ nhịp. Trước có thể ghi đè block thành idle. Thử Node đoạn tạo tư thế, 1200 mẫu 60 Hz mỗi tổ hợp luc/xich, đỡ, chính diện, sẵn sàng, nghỉ ở 390×844 và 844×390. Góc đích tay gần cực đại khi đỡ 3,23 → 0,795 rad, giữ block, mục tiêu chân không đổi. Canvas chỉ đánh dấu hông, chưa xét lưới, vũ khí, WebGL, FPS hay điện thoại vì thiếu Chromium. Không thêm tài nguyên hoặc đổi bản lưu. Tiếp theo kiểm tra tay cầm kiếm sau bước heroStand. Chưa nghiệm thu.
+
 ## 26/12 — Tỷ lệ trong trận 2/3
 e053715099abce13d8024a2df858f7150f87e48e. PR #1 f973af9, tin mới về game3d nằm ngoài phạm vi game/. Đối chiếu CLAUDE_REPLY và thanhoa.js. refreshModel đặt nen riêng cho forgePilot2. Kiểm tra Node với Three.js, nhóm giả lập và đoạn cập nhật tỷ lệ của Claude, 10 lần dựng mỗi trạng thái. Trước 1 → 1,34 → 1, sau 0,92 → 1,2328 → 0,92. Chiều cao chiếu thử sau sửa 390×844 là 234/314/234 px, 844×390 là 108/145/108 px. Không ghi thừa 60 khung ổn định, hồ sơ thường không đổi. Không thêm tài nguyên. Chưa chơi WebGL vì thiếu Chromium, chưa kiểm tra hình thật, FPS và tay cầm kiếm trên máy. Chưa nghiệm thu. Giữ kế hoạch quý I đã ghi.
 

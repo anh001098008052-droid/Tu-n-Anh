@@ -99,5 +99,7 @@
 <script src="js/hinhchieu.js"></script>
 <script src="js/giaodien.js"></script>
 <script src="js/main.js"></script>
+<a href="that-tinh-3d.html" style="position:fixed;right:12px;bottom:12px;z-index:99999;background:#102938;color:#ffe2a5;padding:10px;border:1px solid #cea663;border-radius:14px;text-decoration:none" id="roam3d">Du ngoạn 3D</a>
+<script>(()=>{const a=document.querySelector('#roam3d'),title=document.querySelector('#title');function sync(){a.hidden=!title.getClientRects().length||title.hidden||!title.childElementCount}new MutationObserver(sync).observe(title,{attributes:true,childList:true});sync()})()</script>
 </body>
 </html>

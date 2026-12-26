@@ -1,3 +1,6 @@
+## 26/12 — Lò Rèn / Phượng 2/3
+b0a1fd8e4dbb589aa7a530765f19f280e4a3b5dd. PR #1 5e93892, bình luận về Phố Biển, CLAUDE_REPLY vẫn 402b0aa. Gộp hiệu ứng cùng mục tiêu cách nhau dưới 50 ms, ưu tiên phượng. Không đổi lưu hay thêm tài nguyên. Canvas 390×844 và 844×390 trước/sau tại 110 ms với ba đòn đồng thời giảm 3 → 1 lớp, 7733 → 5325 pixel có alpha, HP 100 → 97 cả hai. Đã xem ảnh, thử đòn cách 60 ms, cảnh báo né, giảm chuyển động và đổi bản đồ. Chưa đo FPS hay chơi toàn cảnh trên máy thật, chưa nghiệm thu. Giữ kế hoạch quý I.
+
 ## 26/12 08h20 — Lò Rèn / Phượng đuôi ba dải 1/3
 96f277f7e348cc41c044e6891a6356050d431a13. PR #1 a7c234a chỉ sửa Phố Biển, CLAUDE_REPLY chưa đổi. Vẽ Canvas gốc cho đòn o.pet, thêm đầu, đuôi và nhịp cánh, giữ màu và giới hạn 3 hiệu ứng. Không thêm tài nguyên ngoài hay đổi lưu. Node fxcheck.cjs trước/sau ở 390×844 và 844×390, kiểm ảnh riêng lớp hiệu ứng tại 110 ms, 5138 → 5325 pixel có alpha. Đạt kiểm tra sát thương giả lập, hết hạn, chuyển cảnh, ẩn khi báo né và giảm chuyển động. Chưa chơi toàn cảnh WebGL, đo FPS máy thật hay nghiệm thu. Giữ kế hoạch quý I đã ghi.
 

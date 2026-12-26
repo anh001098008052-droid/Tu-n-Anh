@@ -86,13 +86,36 @@ function weapon(O, tier, st) {
 }
 
 /* ---------- Cánh ---------- */
-function wingCv(tier, rar) { const c = document.createElement('canvas'); c.width = 384; c.height = 384; const x = c.getContext('2d'), { put, li, dk, ln } = GA, col1 = TIER_C[tier], a = rar > 1 ? RARE[rar][1] : '#d9a441'; x.scale(3.84, 3.84); const n = 9, X = 93, Y = 66, fe = (f, len, c0, w, k) => { const dx = -Math.sin(f), dy = -Math.cos(f), ex = X + dx * len, ey = Y + dy * len, nx = -dy * w, ny = dx * w; put(x, `M${X} ${Y}C${X + dx * len * .3 + nx * 1.1} ${Y + dy * len * .3 + ny * 1.1} ${X + dx * len * .8 + nx} ${Y + dy * len * .8 + ny} ${ex} ${ey}C${X + dx * len * .75 - nx * .7} ${Y + dy * len * .75 - ny * .7} ${X + dx * len * .3 - nx * .7} ${Y + dy * len * .3 - ny * .7} ${X} ${Y}Z`, c0, { w: 1.2, g: [X + dx * len * k, Y + dy * len * k, ex, ey] }); ln(x, `M${X + dx * len * .25} ${Y + dy * len * .25}L${X + dx * len * .92} ${Y + dy * len * .92}`, dk(c0, .5), .7, .55); };
-  for (let i = n - 1; i >= 0; i--) { const t = i / (n - 1); fe(lerp(.5, 2.35, t), lerp(88, 40, t ** .8) * (i ? 1 : .94), i % 2 ? col1 : li(col1, .16), 6.4, .2); } for (let i = 6; i >= 0; i--) { const t = i / 6; fe(lerp(.62, 2.2, t), lerp(56, 27, t), li(col1, i % 2 ? .34 : .48), 5.6, .1); }
-  put(x, `M97 71Q85 64 76 50Q67 37 63 24Q72 33 80 43Q89 53 99 60Z`, rar > 2 ? a : li(col1, .1), { m: 1, w: 1.4, g: [54, 8, 96, 70] }); if (rar > 2) GA.gem(x, 86, 55, 4, a); return c; }
+function wingCv(tier, rar) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  const x = c.getContext('2d'), {put, li, dk, ln} = GA;
+  const base = TIER_C[tier], jewel = RARE[rar][1];
+  x.scale(5.12, 5.12);
+  // Swept primaries with a split vane and a single luminous spine.
+  function plume(X, Y, angle, length, width, color) {
+    x.save();
+    x.translate(X, Y);
+    x.rotate(angle);
+    x.scale(length / 70, width / 14);
+    put(x, 'M0 0Q-35 3 -70 -15Q-60 -1 -42 3L-49 3Q-27 16 0 0Z',
+      color, {w: .85, g: [-57,-9,-12,7]});
+    ln(x, 'M-63 -11Q-37 4 -8 1', li(color,.85), .75, .86);
+    x.restore();
+  }
+  const tips = [[-.53,42],[-.26,52],[.01,62],[.24,68],[.47,71],[.72,69]];
+  tips.forEach(([r,l],i) => plume(92-i*2,66-i*2,r,l,16, i%2 ? base : dk(base,.36)));
+  for(let i=0;i<4;i++) plume(92,65,-.32+i*.32,32+i*4,12,li(base,.36));
+  put(x,'M98 66Q80 61 63 35Q68 55 78 61L69 60Q81 72 98 66Z',
+    dk(base,.66),{w:1,g:[65,39,95,68]});
+  ln(x,'M65 39Q77 61 96 66','#ffe6a1',1.3,.95);
+  if(rar>1) GA.gem(x,84,62,3.6,jewel);
+  return c;
+}
 const gWing = (() => { const g = new T3.PlaneGeometry(1.75, 1.75, 6, 4); g.translate(-.8, .28, 0); return g; })();
 function wings(O, tier, rar, st) {
-  const t = texOf(`cw${tier}|${rar}`, () => wingCv(tier, rar)); t.ref++; const mk = far => { const m = paintMat(t); m.uniforms.uW = { value: 0 }; m.uniforms.uT2 = { value: far ? .62 : 1 }; m.uniforms.uTime = uTime; m.uniforms.uE = { value: new T3.Color(ENH.st[st].a) }; m.uniforms.uEk = { value: st > 0 ? .35 + st * .07 : 0 }; m.vertexShader = 'varying vec2 u;uniform float uW;void main(){u=uv;vec3 p=position;float d=clamp(-p.x/1.6,0.,1.);p.y+=uW*d*d*.9;p.x*=1.-abs(uW)*.16-max(0.,uW)*.18*d;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}'; m.fragmentShader = `uniform sampler2D map;uniform float a,uT2,uTime,uEk,uFlash;uniform vec3 uE;uniform vec2 px;varying vec2 u;void main(){vec4 t=texture2D(map,u);float e=t.a*(1.-texture2D(map,u+vec2(-5.,5.)*px).a),d=1.-u.x;vec3 c=t.rgb*uT2+uE*uEk*(e*.9+t.a*.35*smoothstep(.75,1.,sin(d*7.-uTime*3.)))*uT2;c=mix(c,vec3(1.1)*t.a,uFlash);gl_FragColor=vec4(c,t.a)*a;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`; const w = new T3.Mesh(gWing, m); w.frustumCulled = false; w.renderOrder = far ? .7 : .75; if (far) { w.scale.x = -.78; w.scale.y = .92; } O.body.add(w); return w; }, A = mk(0), B = mk(1); let ph = rnd(9), op = 0;
-  return { step(C, up, dt, fly, on) { const PX = HERO_H / HR; ph += dt * (fly ? 9 : 2.1); op += ((on ? .35 : 1) - op) * (1 - Math.exp(-dt * 7)); const v = Math.sin(ph) * (fly ? .42 : .1) + (fly ? .08 : .02); for (const [w, s] of [[A, 0], [B, .35]]) { w.position.set(C[0] * PX, C[1] * PX, 0); w.rotation.z = -up * .8 + (s ? .1 : -.06) - (1 - op) * .55; w.material.uniforms.uW.value = v + s * .1; } }, dispose() { t.ref--; A.material.dispose(); B.material.dispose(); } };
+  const t = texOf(`cw${tier}|${rar}`, () => wingCv(tier, rar)); t.ref++; const mk = far => { const m = paintMat(t); m.uniforms.uW = { value: 0 }; m.uniforms.uT2 = { value: far ? .62 : 1 }; m.uniforms.uTime = uTime; m.uniforms.uE = { value: new T3.Color(ENH.st[st].a) }; m.uniforms.uEk = { value: st > 0 ? .35 + st * .07 : 0 }; m.vertexShader = 'varying vec2 u;uniform float uW;void main(){u=uv;vec3 p=position;float d=clamp(-p.x/1.6,0.,1.);p.y+=uW*d*d*.9;p.x*=1.-abs(uW)*.16-max(0.,uW)*.18*d;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}'; m.fragmentShader = `uniform sampler2D map;uniform float a,uT2,uTime,uEk,uFlash;uniform vec3 uE;uniform vec2 px;varying vec2 u;void main(){vec4 t=texture2D(map,u);float e=t.a*(1.-texture2D(map,u+vec2(-5.,5.)*px).a),d=1.-u.x;vec3 c=t.rgb*uT2+uE*uEk*(e*.9+t.a*.35*smoothstep(.75,1.,sin(d*7.-uTime*3.)))*uT2;c=mix(c,vec3(1.1)*t.a,uFlash);gl_FragColor=vec4(c,t.a)*a;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}`; const w = new T3.Mesh(gWing, m); w.frustumCulled = false; w.renderOrder = far ? .7 : .75; if (far) { w.scale.x = -.78; w.scale.y = .92; } O.body.add(w); return w; }, A = mk(0), B = mk(1); let ph = rnd(9), op = 0, spread = .78;
+  return { step(C, up, dt, fly, on) { const PX = HERO_H / HR; spread += ((fly ? 1 : .78) - spread) * (1 - Math.exp(-dt * 6)); ph += dt * (fly ? 9 : 2.1); op += ((on ? .35 : 1) - op) * (1 - Math.exp(-dt * 7)); const v = Math.sin(ph) * (fly ? .42 : .1) + (fly ? .08 : .02); for (const [w, s] of [[A, 0], [B, .35]]) { w.scale.set((s ? -.78 : 1) * spread, (s ? .92 : 1) * spread, 1); w.position.set(C[0] * PX, C[1] * PX, 0); w.rotation.z = -up * .8 + (s ? .1 : -.06) - (1 - op) * .55; w.material.uniforms.uW.value = v + s * .1; } }, dispose() { t.ref--; A.material.dispose(); B.material.dispose(); } };
 }
 
 /* ---------- Hiệu ứng ngoài cảnh cho người chơi ---------- */

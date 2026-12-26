@@ -1,3 +1,6 @@
+## 26/12 08h20 — Lò Rèn / Phượng đuôi ba dải 1/3
+96f277f7e348cc41c044e6891a6356050d431a13. PR #1 a7c234a chỉ sửa Phố Biển, CLAUDE_REPLY chưa đổi. Vẽ Canvas gốc cho đòn o.pet, thêm đầu, đuôi và nhịp cánh, giữ màu và giới hạn 3 hiệu ứng. Không thêm tài nguyên ngoài hay đổi lưu. Node fxcheck.cjs trước/sau ở 390×844 và 844×390, kiểm ảnh riêng lớp hiệu ứng tại 110 ms, 5138 → 5325 pixel có alpha. Đạt kiểm tra sát thương giả lập, hết hạn, chuyển cảnh, ẩn khi báo né và giảm chuyển động. Chưa chơi toàn cảnh WebGL, đo FPS máy thật hay nghiệm thu. Giữ kế hoạch quý I đã ghi.
+
 ## 26/12 07h20 — Dáng nghỉ luc/xich 1/3
 2c9c455f0986a4ab474d5cfe941f95594b97aac8. PR #1 996f1f7 cập nhật game3d, CLAUDE_REPLY để ngỏ dáng nghỉ rig.js. Thay giơ hai tay mỗi 9 giây bằng chuyển trọng tâm, đầu nghiêng bù, tay xa trễ nhịp. Trước có thể ghi đè block thành idle. Thử Node đoạn tạo tư thế, 1200 mẫu 60 Hz mỗi tổ hợp luc/xich, đỡ, chính diện, sẵn sàng, nghỉ ở 390×844 và 844×390. Góc đích tay gần cực đại khi đỡ 3,23 → 0,795 rad, giữ block, mục tiêu chân không đổi. Canvas chỉ đánh dấu hông, chưa xét lưới, vũ khí, WebGL, FPS hay điện thoại vì thiếu Chromium. Không thêm tài nguyên hoặc đổi bản lưu. Tiếp theo kiểm tra tay cầm kiếm sau bước heroStand. Chưa nghiệm thu.
 

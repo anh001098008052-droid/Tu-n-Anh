@@ -2,7 +2,7 @@
 
 /* ---- bóng xa ---- đèn thứ hai không phát sáng, chỉ mang bản đồ bóng rộng; vẽ lại khi người chơi đi đủ xa hoặc nắng đổi hướng nên không tốn mỗi khung */
 const denXa = new T.DirectionalLight('#000', 0), XAB = { b: 330, p: new V3(1e9, 0, 0), n: new V3(), an: [], t: 0 };
-{ const s = denXa.shadow; s.autoUpdate = false; s.bias = -.0012; s.normalBias = .35; const goc = s.updateMatrices.bind(s); /* vật cử động không in vào bóng xa, nếu không bóng sẽ đứng lại khi vật đã đi */ s.updateMatrices = l => { scene.traverse(o => { if (o.castShadow && o.isSkinnedMesh) { o.castShadow = false; XAB.an.push(o); } }); goc(l); }; }
+{ const s = denXa.shadow; s.autoUpdate = false; s.bias = -.0012; s.normalBias = .35; const goc = s.updateMatrices.bind(s); /* vật cử động không in vào bóng xa, nếu không bóng sẽ đứng lại khi vật đã đi */ s.updateMatrices = l => { scene.traverse(o => { if (o.castShadow && (o.isSkinnedMesh || o.userData.dong)) { o.castShadow = false; XAB.an.push(o); } }); goc(l); }; }
 scene.add(denXa, denXa.target);
 T.ShaderChunk.shadowmap_pars_fragment += `
 #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 1

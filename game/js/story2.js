@@ -97,7 +97,7 @@ const RECAP = [
   'Vô Ảnh dụ mọi người bằng điều họ mong nhất. Không ai thắng nó bằng một điều ước. Mỗi người buông ra một điều, và bầu trời được khâu lại.',
   'Khoai lang, tân gia, mùa xuân ở Băng Tinh, buổi tập của thầy Dạ. Đếm lại, trời có tám ngôi sao.',
 ];
-CHAPTERS.forEach((c, i) => c.r = RECAP[i]);
+CHAPTERS.forEach((c, i) => c.r = RECAP[i] ?? c.r);
 const qMain4 = UI.q_main; UI.q_main = function () { let i = -1; const h = qMain4.call(this); return h.replace(/<details class="ch (xong|dang)"[^>]*>.*?<\/summary>/gs, (m, st) => { i++; return st === 'xong' ? `${m}<p class="tt">${qText(CHAPTERS[i].r)}</p>` : m; }); };
 const qKy4 = UI.q_ky; UI.q_ky = function () { const L = Object.entries(CINES), n = L.filter(([k]) => filmSeen(k)).length; return `<h3>Phim đã xem ${n}/${L.length}</h3><div class="rap">${L.map(([k, d]) => filmSeen(k) ? `<button type="button" data-film="${k}" class="${d.dark ? 'dk' : ''}">${d.n}</button>` : `<button type="button" disabled>${d.dark ? 'Có một kết khác. Nó mở khi bạn trả lời sai.' : 'Chưa chiếu'}</button>`).join('')}</div>${qKy4.call(this)}`; };
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-film]'); if (!b) return; if (tower || arena) return toast('Ra khỏi trận đấu rồi hãy xem phim.'); UI.close(); const o = OPT.cut; OPT.cut = 1; UI.film(b.dataset.film, () => { UI.nt = 'ky'; UI.open('nvu'); }); OPT.cut = o; });

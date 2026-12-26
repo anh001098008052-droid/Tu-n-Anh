@@ -67,14 +67,14 @@ function spLayer(id, st, k) {
   return c;
 }
 const SPL = ['glow', 'halo', 'tail', 'wingB', 'body', 'eyes', 'wingF'];
-const spPic = (id, st = 1, dark) => { const k = 'tl' + id + st + (dark ? 'd' : ''); if (icCache[k]) return icCache[k]; const c = cvOf(SPN, SPN), x = c.getContext('2d'); for (const l of SPL) if (l !== 'glow') x.drawImage(spLayer(id, st, l), 0, 0); if (dark) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#2c4684e0'; x.fillRect(0, 0, SPN, SPN); } const z = st === 1 ? 238 : st === 2 ? 268 : 296, v = cvOf(z, z); v.getContext('2d').drawImage(c, Math.max(-6, 178 - z / 2 - (st > 1 ? 14 : 8)), Math.max(0, (st === 1 ? 164 : 156) - z / 2), z, z, 0, 0, z, z); return icCache[k] = v.toDataURL(); };
+let spPic = (id, st = 1, dark) => { const k = 'tl' + id + st + (dark ? 'd' : ''); if (icCache[k]) return icCache[k]; const c = cvOf(SPN, SPN), x = c.getContext('2d'); for (const l of SPL) if (l !== 'glow') x.drawImage(spLayer(id, st, l), 0, 0); if (dark) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#2c4684e0'; x.fillRect(0, 0, SPN, SPN); } const z = st === 1 ? 238 : st === 2 ? 268 : 296, v = cvOf(z, z); v.getContext('2d').drawImage(c, Math.max(-6, 178 - z / 2 - (st > 1 ? 14 : 8)), Math.max(0, (st === 1 ? 164 : 156) - z / 2), z, z, 0, 0, z, z); return icCache[k] = v.toDataURL(); };
 
 /* ---------- Dữ liệu nuôi ---------- */
 /* P.tl = { own: { loài: { l: cấp, x: kinh nghiệm, s: dạng } }, on: loài đang đi theo } */
 const tlNew = race => ({ own: { [{ lam: 'nuoc', luc: 'la', xich: 'lua' }[race]]: { l: 1, x: 0, s: 1 } }, on: { lam: 'nuoc', luc: 'la', xich: 'lua' }[race] });
 const tlFix = (t, race) => { const o = {}; for (const k in SPIRITS) { const q = t?.own?.[k]; if (q) { const l = clamp(q.l | 0, 1, TL_MAX); o[k] = { l, x: Math.max(0, +q.x || 0), s: clamp(q.s | 0, 1, l >= 35 ? 3 : l >= 15 ? 2 : 1) }; } } const d = tlNew(race); if (!Object.keys(o).length) return d; return { own: o, on: t.on === '' || o[t.on] ? t.on : Object.keys(o)[0] }; };
 const tlOn = () => P.tl.on && P.tl.own[P.tl.on], tlNeed = l => Math.round(8 + l * l * .35), tlName = (id, s) => SPIRITS[id].e[s - 1];
-const tlPas = (id, q) => Math.round((4 + q.l * .25) * [1, 1.2, 1.5][q.s - 1] * (id === 'crit' ? .5 : 1) * 10) / 10, tlHit = q => (.2 + q.l * .009) * [1, 1.25, 1.6][q.s - 1];
+const tlPas = (id, q) => Math.round((4 + q.l * .25) * [1, 1.2, 1.5][q.s - 1] * (id === 'crit' ? .5 : 1) * 10) / 10; let tlHit = q => (.2 + q.l * .009) * [1, 1.25, 1.6][q.s - 1];
 const tlEvoCost = s => s === 1 ? { da: 15, gem: 20 } : { da: 50, gem: 60 }, tlCanEvo = q => q.s < 3 && q.l >= TL_EVO[q.s];
 function tlExp(n) { const q = tlOn(); if (!q || q.l >= TL_MAX) return; q.x += n; let up = 0; while (q.l < TL_MAX && q.x >= tlNeed(q.l)) { q.x -= tlNeed(q.l); q.l++; up = 1; } if (up) { recalc(); if (spr) { E.wave(spr.x, spr.y, SPIRITS[P.tl.on].c[1], 60, .5); spark(spr.x, spr.y, SPIRITS[P.tl.on].c[0], 22, 9); say(spr.x, spr.y + 26, 'Cấp ' + q.l, '#fff2a0', 1); spr.joy = 1; } if (tlCanEvo(q)) toast(`${tlName(P.tl.on, q.s)} tiến hóa được rồi. Mở mục Tinh linh.`, 'good'); } UI.tlBtn(); }
 
@@ -121,6 +121,8 @@ function spSkill(q, t) {
 }
 
 /* ---------- Tinh linh hoang: lượn trên map, chạm vào là kết bạn ---------- */
+/* rời bản đồ thì dọn tinh linh hoang, nếu không ảnh và lưới của nó nằm lại trong bộ nhớ */
+{ const b0 = buildWorld; buildWorld = function (...a) { if (W?.wild) { W.wild.b.off(); W.wild = null; } return b0.apply(this, a); }; }
 function placeWild() {
   W.wild = null; const id = Object.keys(SPIRITS).find(k => SPIRITS[k].at === W.map.id); if (!id || P.tl.own[id]) return; const x0 = W.map.w * .55, b = spBody(id, 1), o = { id, b, x: x0, y: gnd(x0) + 90, vx: 0, vy: 0, dir: 1, sx: 1, t: 0, atk: 0, joy: 0, gr: 1 }; W.group.add(b.root); W.wild = o; const e0 = epoch;
   W.tick.push(dt => { if (W.wild !== o || epoch !== e0) return; o.t += dt; const dx = o.x - P1.x, near = Math.abs(dx) < 190; const tx = x0 + Math.sin(o.t * .45) * 260 + (near ? Math.sign(dx || 1) * 34 : 0), ty = gnd(o.x) + 78 + Math.sin(o.t * 1.7) * 26; o.vx += ((tx - o.x) * 5 - o.vx * 3) * dt; o.vy += ((ty - o.y) * 9 - o.vy * 4) * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.dir = near ? -Math.sign(dx) || 1 : Math.sign(o.vx) || 1; spPose(o, dt); if (Math.random() < dt * 9) spark(o.x + rnd(-24, 24), o.y + rnd(-24, 24), SPIRITS[id].c[0], 1, 3, { g: -1 }); if (near && !o.seen) { o.seen = 1; toast(`${SPIRITS[id].e[0]} đang tò mò nhìn bạn. Lại gần chạm vào để kết bạn.`, 'good'); }

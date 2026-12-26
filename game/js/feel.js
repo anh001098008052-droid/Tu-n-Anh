@@ -3,7 +3,8 @@
 let hitS = 0, hitSd = 0;
 const shake0 = shake; shake = v => shake0(v * [0, .55, 1][OPT.shake]);
 /* khựng vài phần trăm giây khi đòn chạm: càng nặng càng lâu, có giãn cách để không giật liên tục */
-function hitStop(t) { if (!OPT.stop || hitSd > 0) return; hitS = Math.max(hitS, t); hitSd = .16; }
+/* máy chậm: một khung đã dài bằng cả lần khựng, nên bỏ khựng nhẹ và rút ngắn khựng nặng, không để đứng hình */
+function hitStop(t) { if (!OPT.stop || hitSd > 0) return; if (typeof nhip === 'number' && nhip > 21) { if (t < .06) return; t *= .5; } hitS = Math.max(hitS, t); hitSd = .16; }
 const update0 = update; update = function (dt) { if (!UI.pause) { hitSd -= dt; if (hitS > 0) { hitS -= dt; dt *= .06; } } update0(dt); };
 const hitFoe1 = hitFoe; hitFoe = function (f, d, o = {}) { const h = f.hp, dead = f.dead; hitFoe1(f, d, o); if (dead || o.pet || h <= f.hp) return; const q = (h - f.hp) / f.max; hitStop(f.dead ? .07 : o.heavy ? .075 : q > .25 ? .05 : .03); if (!f.dead && !f.boss) { f.sq = .22; } };
 

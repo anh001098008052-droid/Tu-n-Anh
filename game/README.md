@@ -94,7 +94,7 @@ Boss mẫu: ở Đồng Cỏ Lam, tới Trụ Đá Cổ giữa bản đồ và b
 
 ## Bản cập nhật 7: phim cốt truyện, chương "Mười màu của Khoai"
 
-- **13 đoạn phim** dựng ngay trong game bằng nhân vật và bản đồ thật (`js/cine.js` là máy chiếu, `js/film.js` là kịch bản). Bấm hoặc nhấn Space để qua câu, Esc hoặc nút "Bỏ qua phim" để thoát. Xem lại ở Nhiệm vụ, thẻ Hồ sơ, mục "Phim đã xem". Tắt ở Cài đặt, dòng "Phim cốt truyện"; khi tắt, đoạn đó kể bằng chữ.
+- **20 đoạn phim** (13 ở quyển một, 7 ở quyển hai trong `js/film2.js`) dựng ngay trong game bằng nhân vật và bản đồ thật (`js/cine.js` là máy chiếu, `js/film.js` là kịch bản). Bấm hoặc nhấn Space để qua câu, Esc hoặc nút "Bỏ qua phim" để thoát. Xem lại ở Nhiệm vụ, thẻ Hồ sơ, mục "Phim đã xem". Tắt ở Cài đặt, dòng "Phim cốt truyện"; khi tắt, đoạn đó kể bằng chữ.
 - **Chương mới 6 nhiệm vụ** (h1 đến h6) giải thích vì sao có mười hệ. Truyện nay có 9 chương, 68 nhiệm vụ. Bản lưu cũ tự chuyển đúng nhiệm vụ đang làm (`OLD62` trong `js/story.js`).
 - **Kiểu nhiệm vụ mới**: `rx` (gây phản ứng giữa hai hệ), `lamp` (thắp mười ngọn đèn ở Phế Tích Sao; chế độ tự đánh biết đi thắp).
 - **Truyện trong lúc đánh** (`js/story2.js`): lời điện đàm giữa nhiệm vụ (`MID`), trùm nói theo lượng máu (`TAUNT`), Vô Ảnh thì thầm khi bạn sắp gục (`WHIS`).

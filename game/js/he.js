@@ -93,6 +93,6 @@ const foeBaseH = foeBase; foeBase = function (f, dt) {
   if (f.cur && f.cur.t < T) { const q = f.cur; f.cur = null; if (!f.dead) { E.flash(f.x, f.y + f.h / 2, '#a765ff', 80, .24); hitArt('am', f.x, f.y + f.h / 2, 92, 1); hitFoe(f, q.d, { c: '#c99aff', raw: 1, kb: 0 }); } }
   return foeBaseH(f, dt);
 };
-const gainExpH = gainExp; gainExp = function (n) { const sm = P.sm, t0 = toast; let k = 0; toast = function (s, c) { if (sm < HSM[0] || sm < HSM[1]) for (const q of HK) for (const [m] of HSKN[q]) if (s.includes(m)) { k++; return; } return t0(s, c); }; try { gainExpH(n); } finally { toast = t0; } if (k) { UI.banner('Khai mở 10 hệ', '#ffe98a'); toast(`Học được ${k} chiêu hệ. Mở Kỹ năng (V), thẻ 10 Hệ để chọn.`, 'good'); } };
+const gainExpH = gainExp; gainExp = function (n) { const sm = P.sm, t0 = toast; let k = 0; toast = function (s, c) { if (sm < HSM[0] || sm < HSM[1]) for (const q of HK) for (const [m] of HSKN[q]) if (s.includes(m)) { k++; return; } return t0(s, c); }; let got; try { got = gainExpH(n); } finally { toast = t0; } if (k) { UI.banner('Khai mở 10 hệ', '#ffe98a'); toast(`Học được ${k} chiêu hệ. Mở Kỹ năng (V), thẻ 10 Hệ để chọn.`, 'good'); } return got; };
 /* cùng một chiêu hệ nào thì phù ấn hệ đó hiện sau lưng */
 const useSkillH = useSkill; useSkill = function (i) { const r = useSkillH(i); if (r) { const s = SKILLS[P.race][i], e = s.e; if (e && s.cd > 2.5) heSeal(P1, e, s.cd > 14 ? 1.3 : 1); } return r; };

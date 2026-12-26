@@ -1,0 +1,26 @@
+/* KHÂU DỰNG HÌNH: ánh sáng lấy từ trời thật (chụp vòm trời thành ảnh sáu mặt), phản chiếu theo độ nhám, khử răng cưa qua nhiều khung.
+   Phần đổ bóng của các đoạn dưới nằm trong ShaderChunk nên mọi vật liệu Lambert và Phong trên đảo đều hưởng, không phải sửa từng vật. */
+
+/* ---- ảnh trời ---- 64 điểm mỗi mặt, đủ mức thu nhỏ để đọc theo độ nhám. Chụp lại khi nắng, màu trời hay mây đổi đáng kể */
+const mtS = new T.Scene(), mtDom = new T.Mesh(troiDom.geometry, troiM), mtCo = { t: 1e9, k: new Float32Array(9), dau: 1 }; mtDom.frustumCulled = false; mtS.add(mtDom);
+const mtC = new T.CubeCamera(.1, 10, mtR);
+function moiTruongBuoc() { const co = CD.muc > 0 && !BY.on; uMK.value.x = co ? 1 : 0; if (!co) return; const u = uKK.value, k = mtCo.k, d = Math.abs(u[0] - k[0]) + Math.abs(u[1] - k[1]) + Math.abs(u[2] - k[2]) + Math.abs(u[3] - k[3]) + Math.abs(u[5] - k[4]) + Math.abs(u[6] - k[5]) + Math.abs(u[8] - k[6]) + Math.abs(u[21] - k[7]) + Math.abs(uMayT.value - k[8]) * 2;
+  if (!mtCo.dau && d < .035 && mtCo.t < 900) { mtCo.t++; return; } if (!mtCo.dau && mtCo.t < 12) { mtCo.t++; return; } mtCo.t = 0; mtCo.dau = 0; k.set([u[0], u[1], u[2], u[3], u[5], u[6], u[8], u[21], uMayT.value]);
+  const s = uSang.value; uSang.value = s * .22; /* đĩa mặt trời đã có đèn nắng lo, chỉ giữ quầng */ mtC.position.copy(cam.position); mtDom.position.copy(cam.position); mtDom.updateMatrixWorld(); mtC.update(R, mtS); uSang.value = s; }
+
+/* ---- khử răng cưa theo thời gian ---- mỗi khung lệch máy quay nửa điểm ảnh rồi trộn với các khung trước đã dời về đúng chỗ */
+const taaM = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { c: { value: null }, D: { value: null }, H: { value: null }, iVP: { value: new T.Matrix4() }, pVP: { value: new T.Matrix4() }, px: { value: new T.Vector2() }, k: { value: 0 } }, vertexShader: vsQ, fragmentShader: `uniform sampler2D c,D,H;uniform mat4 iVP,pVP;uniform vec2 px;uniform float k;varying vec2 v;
+vec3 nen(vec3 x){return x/(1.+max(x.r,max(x.g,x.b)));}vec3 mo(vec3 x){return x/max(1.-max(x.r,max(x.g,x.b)),.002);}
+vec3 yc(vec3 x){return vec3(dot(x,vec3(.25,.5,.25)),dot(x,vec3(.5,0.,-.5)),dot(x,vec3(-.25,.5,-.25)));}vec3 rg(vec3 y){return vec3(y.x+y.y-y.z,y.x+y.z,y.x-y.y-y.z);}
+/* đọc khung cũ bằng đường cong bậc ba để hình không nhòe dần */
+vec3 cu(vec2 u){vec2 p=u/px,q=floor(p-.5)+.5,f=p-q,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,a=(q-1.)*px,b=(q+w2/w)*px,e=(q+2.)*px;vec4 s=vec4(textureLod(H,vec2(b.x,a.y),0.).rgb,1.)*w.x*w0.y+vec4(textureLod(H,vec2(a.x,b.y),0.).rgb,1.)*w0.x*w.y+vec4(textureLod(H,b,0.).rgb,1.)*w.x*w.y+vec4(textureLod(H,vec2(e.x,b.y),0.).rgb,1.)*w3.x*w.y+vec4(textureLod(H,vec2(b.x,e.y),0.).rgb,1.)*w.x*w3.y;return max(s.rgb/s.w,0.);}
+void main(){vec4 x=textureLod(c,v,0.);if(k<.5){gl_FragColor=x;return;}vec3 a=yc(nen(max(x.rgb,0.))),m=a,s=a*a,lo=a,hi=a;float z=textureLod(D,v,0.).r;for(int j=-1;j<2;j++)for(int i=-1;i<2;i++){if(i==0&&j==0)continue;vec2 u=v+vec2(float(i),float(j))*px;vec3 q=yc(nen(max(textureLod(c,u,0.).rgb,0.)));m+=q;s+=q*q;lo=min(lo,q);hi=max(hi,q);if(i*j==0)z=min(z,textureLod(D,u,0.).r);}
+m/=9.;vec3 g=sqrt(max(s/9.-m*m,0.))*1.25;vec2 u=v;/* nhân vật chính đi cùng máy quay nên gần như đứng yên trên màn hình */if(x.a>.5){vec4 w=iVP*vec4(v*2.-1.,z*2.-1.,1.);w/=w.w;vec4 q=pVP*w;u=q.xy/q.w*.5+.5;}
+float t=.12;if(any(greaterThan(abs(u-.5),vec2(.5))))t=1.;else t=mix(t,.24,smoothstep(2.,30.,length((u-v)/px)));vec3 h=yc(nen(cu(u))),A=max(lo,m-g),B=min(hi,m+g),C=clamp(h,A,B);gl_FragColor=vec4(mo(rg(mix(C,a,t))),x.a);}` });
+let rtH = [null, null], taaI = 0; const HAL = Array.from({ length: 8 }, (_, i) => { const h = b => { let f = 1, r = 0, n = i + 1; while (n) { f /= b; r += f * (n % b); n = n / b | 0; } return r - .5; }; return [h(2), h(3)]; }), taaP = new T.Matrix4(), taaCo = () => CD.muc > 0;
+function coTaa(W, H) { for (const r of rtH) r?.dispose(); rtH = taaCo() ? [0, 1].map(() => new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter })) : [null, null]; taaM.uniforms.px.value.set(1 / W, 1 / H); taaM.uniforms.k.value = 0; ve.co = 0; }
+const lechCam = () => { taaP.copy(cam.projectionMatrix); if (!rtH[0]) return; const [x, y] = HAL[taaI % 8], e = cam.projectionMatrix.elements; e[8] += x * 2 / rtC.width; e[9] += y * 2 / rtC.height; }, thaCam = () => cam.projectionMatrix.copy(taaP);
+/* trả về hình đã trộn để các bước sau dùng thay cho hình thô */
+function taaBuoc(iVP, pVP) { if (!rtH[0]) return rtC; const a = rtH[taaI & 1], b = rtH[(taaI & 1) ^ 1], u = taaM.uniforms; taaI++; u.c.value = rtC.texture; u.D.value = rtC.depthTexture; u.H.value = b.texture; u.iVP.value.copy(iVP); u.pVP.value.copy(pVP); if (taaCo.s !== CANH.s) { taaCo.s = CANH.s; u.k.value = 0; } hkQ.material = taaM; R.setRenderTarget(a); R.render(hkS, hkC); u.k.value = 1; return a; }
+/* nhòe chuyển động nhẹ trên đảo: chỉ thấy khi xoay máy nhanh, nhân vật giữ nguyên nét. Chia theo thời gian khung để máy chậm không bị nhòe quá; tắt khi người chơi chọn giảm chuyển động */
+const moDao = { t: 0 }, moBuoc = () => { const n = performance.now(), d = Math.min(100, Math.max(4, n - moDao.t)); moDao.t = n; return CD.muc > 0 && !GIAM.matches ? .42 * Math.min(1, 16.7 / d) : 0; };

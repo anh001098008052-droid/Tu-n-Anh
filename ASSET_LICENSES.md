@@ -36,7 +36,8 @@ Cắt, phóng nét hay tách nền không làm phát sinh quyền sở hữu v�
 
 ## C. Đủ điều kiện
 
-- **Mã nguồn, animation, shader, mô hình 3D dựng bằng mã, trang bị, tinh linh:** viết riêng cho dự án với trợ giúp của AI viết mã.
+- **Chuyển động nhân vật game 3D:** không phải tự viết; lấy từ CMU Motion Capture Database và KayKit (xem `THIRD_PARTY_NOTICES.md`).
+- **Mã nguồn, animation của bản 2D, shader, mô hình 3D dựng bằng mã, trang bị, tinh linh:** viết riêng cho dự án với trợ giúp của AI viết mã.
 - **Âm thanh, nhạc nền, giọng nói:** tổng hợp bằng mã WebAudio, không có tệp ghi âm.
 - **Cốt truyện, lời thoại:** viết riêng, có trợ giúp của AI.
 - **three.js, Baloo 2, Bungee:** xem `THIRD_PARTY_NOTICES.md`.
@@ -48,6 +49,7 @@ Dự án không có tệp mô hình Blender, glTF hay tệp nhạc nào.
 | Công cụ | Việc | Giấy phép của công cụ | Có nằm trong game không |
 |---|---|---|---|
 | Canva AI | Tạo ảnh mục B | Điều khoản Canva | Chỉ có ảnh kết quả |
+| Nano Banana (Gemini) | Đã có công cụ `tools/nano_banana.py`, chưa tạo ảnh nào | Điều khoản Google | Chưa |
 | Claude | Viết mã, cốt truyện, vẽ bằng mã | Điều khoản Anthropic | Không |
 | Real-ESRGAN | Phóng nét | BSD-3-Clause | Không |
 | LaMa (`big-lama`) | Xóa vật thể khỏi phông | Apache-2.0 | Không |

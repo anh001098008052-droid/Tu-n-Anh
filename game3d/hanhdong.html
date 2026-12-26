@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Phố Biển</title></head><link rel="stylesheet" href="css/chu.css"><link rel="stylesheet" href="css/chuhd.css"><link rel="stylesheet" href="css/hd.css"><body>
+<canvas id="cv" aria-label="Cảnh 3D của thành phố"></canvas>
+<div id="hud"><div id="viec" class="an"></div><div id="goc" class="an"><div id="tien"></div><div id="cong"></div><div id="sao" role="img" aria-label="Mức truy nã"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg></div><div id="dan" hidden></div></div>
+<div id="nho" class="an"><div id="noi"><span id="vung"></span><span id="gio"></span></div><canvas id="bdNho" width="432" height="296"></canvas><div id="mau"><i></i><i></i></div></div><div id="dongho" class="an" hidden><canvas width="400" height="300"></canvas></div>
+<div id="tam"><i></i><i></i><i></i><i></i></div><div id="bat" hidden>Công an đang khống chế<i></i></div><div id="goi" hidden></div><div id="toast" role="status"></div><div id="lon"><b></b><span></span></div><div id="cauchu" aria-live="polite"></div>
+<div id="nut" class="an"><button id="n1"></button><button id="n2"></button><button id="n3"></button><button id="n4"></button><button id="n5"></button><button id="nV" aria-label="Đổi góc nhìn, giữ để ngó sau"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button id="nM" aria-label="Mở bản đồ"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button></div></div><div id="can"><div id="cu"></div></div><div id="dau"></div><div id="rem"><i></i><i></i></div><div id="den"></div>
+<section id="bang" role="dialog" aria-modal="true" aria-label="Bảng điều khiển" hidden><header><b>Phố Biển</b><nav></nav><div id="bsol"></div></header><div id="trang"></div></section>
+<main id="bia" class="toi"><h1>Phố Biển</h1><p id="biaP" hidden>Bốn năm đi tàu, Lâm về nhà vì một cuộc gọi lúc nửa đêm. Cha nằm viện, gara bị siết nợ, và cả phố đều sợ một cái tên.</p><div id="taiO"><div id="tai"></div><span id="taiChu">Đang tải</span></div><div class="bm" id="biaN" hidden></div></main><div id="chuong" hidden></div>
+<script>window.HANHDONG = 1;</script>
+<script src="vendor/three.bundle.js"></script>
+<script src="js/nen.js"></script>
+<script src="js/hd/nen2.js"></script>
+<script src="js/hd/quoclo.js"></script>
+<script src="js/dao.js"></script>
+<script src="js/mat.js"></script>
+<script src="js/dat.js"></script>
+<script src="js/nuoc.js"></script>
+<script src="js/sang.js"></script>
+<script src="js/hdr.js"></script>
+<script src="js/moc.js"></script>
+<script src="js/quet.js"></script>
+<script src="js/cay.js"></script>
+<script src="js/nha.js"></script>
+<script src="js/than.js"></script>
+<script src="js/dong.js"></script>
+<script src="js/hoat.js"></script>
+<script src="js/nguoi.js"></script>
+<script src="js/glb.js"></script>
+<script src="js/caythat.js"></script>
+<script src="js/rong.js"></script>
+<script src="js/nhan.js"></script>
+<script src="js/khoac.js"></script>
+<script src="js/hieu.js"></script>
+<script src="js/khoi.js"></script>
+<script src="js/dich.js"></script>
+<script src="js/vo.js"></script>
+<script src="js/quai.js"></script>
+<script src="js/thu.js"></script>
+<script src="js/trum.js"></script>
+<script src="js/cuoi.js"></script>
+<script src="js/thanthu.js"></script>
+<script src="js/ma.js"></script>
+<script src="js/lang.js"></script>
+<script src="js/nguoidan.js"></script>
+<script src="js/dan.js"></script>
+<script src="js/dan3.js"></script>
+<script src="js/thung.js"></script>
+<script src="js/chieu.js"></script>
+<script src="js/truyen.js"></script>
+<script src="js/bay.js"></script>
+<script src="js/sinh.js"></script>
+<script src="js/connho.js"></script>
+<script src="js/sanmoi.js"></script>
+<script src="js/pho.js"></script>
+<script src="js/quangtruong.js"></script>
+<script src="js/canh.js"></script>
+<script src="js/samac.js"></script>
+<script src="js/troi.js"></script>
+<script src="js/ruong.js"></script>
+<script src="js/hoason.js"></script>
+<script src="js/bingan.js"></script>
+<script src="js/songdong.js"></script>
+<script src="js/dongnguoi.js"></script>
+<script src="js/choi.js"></script>
+<script src="js/hd/vlpho.js"></script>
+<script src="js/hd/duongpho.js"></script>
+<script src="js/hd/nhapho.js"></script>
+<script src="js/hd/thanhpho.js"></script>
+<script src="js/hd/congtrinh.js"></script>
+<script src="js/hd/cuaxe.js"></script><script src="js/hd/xe.js"></script>
+<script src="js/hd/nguoipho.js"></script>
+<script src="js/hd/giaothong.js"></script>
+<script src="js/hd/danpho.js"></script>
+<script src="js/hd/nhippho.js"></script>
+<script src="js/hd/quoclo2.js"></script>
+<script src="js/hd/matsong.js"></script><script src="js/hd/matchinh.js"></script>
+<script src="js/hd/cudong.js"></script><script src="js/hd/dienvien.js"></script>
+<script src="js/hd/lai.js"></script>
+<script src="js/hd/gocnhin.js"></script><script src="js/hd/lenxuong.js"></script><script src="js/hd/nhanvat.js"></script>
+<script src="js/hd/dau.js"></script>
+<script src="js/hd/am.js"></script>
+<script src="js/hd/bang.js"></script>
+<script src="js/hd/menu.js"></script>
+<script src="js/hd/nhiemvu.js"></script>
+<script src="js/hd/vungque.js"></script>
+<script src="js/hd/tau.js"></script>
+<script src="js/hd/tructhang.js"></script>
+<script src="js/hd/vao.js"></script>
+</body></html>

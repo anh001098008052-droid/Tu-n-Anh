@@ -68,3 +68,14 @@ Hai mô hình lấy qua kho https://github.com/bob6664569/open-water, giấy ph�
 - "Boat" của Firdaus Sahak, https://sketchfab.com/3d-models/boat-dc676eac5985450a9271f9b31eb47778
 
 Đã chỉnh sửa: đổi kích thước, màu và chất liệu, giảm lưới thành bốn mức. Trực thăng trong cùng tệp do dự án tự dựng bằng `tools/tau/dong_tau.py`.
+
+## Chuyển động nhân vật (`ho/pho/cudong.glb`)
+
+- Microsoft Rocketbox Avatar Library (như trên), giấy phép MIT: đứng, đi, chạy, xoay người, bơi, đấm đá.
+- CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu, bản BVH của Bruce Hahne lấy qua https://github.com/una-dinosauria/cmu-mocap. Trang gốc ghi dữ liệu được dùng tự do cho nghiên cứu và dự án thương mại trên toàn thế giới. Lời ghi nguồn theo yêu cầu: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+
+Đã chỉnh sửa: chuyển sang bộ xương 29 khớp, lấy mẫu 30 hình mỗi giây, lật gương, tính sẵn đặc trưng để tìm chuyển động khớp nhất. Làm bằng `tools/pho/cudong/`.
+
+## Chữ và ảnh màn tải
+
+Barlow Condensed (`css/chuhd.css`), The Barlow Project Authors, https://github.com/jpt/barlow, giấy phép SIL OFL 1.1. `anh/bia.jpg` chụp từ chính cảnh trong game.

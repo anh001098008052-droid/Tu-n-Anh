@@ -18,7 +18,7 @@ function sanDuongQL() { const n = QLO.n, b = QLO.b, y = new Float32Array(n), i0 
   for (const [k, [d, i]] of m) { const w = rongQL(i * b) + 3.2, h = QLO.y[i] - .16, t = trenCau(i * b) ? ss(16, 2, Math.min(i - i0, i1 - i) * b + d * .5) : 1; if (d < 24) DH[k] = lerp(DH[k], h, ss(23, w, d) * t); if (d < w + .8 && t > .3) QLO.sach.push(k); } }
 /* mặt nhựa và lề không mọc cỏ */ const sachCoQL = () => { for (const k of QLO.sach) DM[k * 4 + 1] = 0; };
 /* ---- va chạm: mặt đường và mặt cầu ---- */
-function matQL(x, z, y) { const q = ganQL(x, z); if (!q || q.ngoai > 12 || Math.hypot(q.ngoai, Math.abs(q.l)) > (q.ngoai ? 13 : trenCau(q.s) ? 6.2 : rongQL(q.s) + 1.4) && !(q.s > QLO.L - 16 && Math.hypot(x - QLO.x[QLO.n - 1], z - QLO.z[QLO.n - 1]) < 14)) return null; return trenCau(q.s) && y !== undefined && y < q.y - 1.6 ? null : q.y + .05; }
+function matQL(x, z, y) { const q = ganQL(x, z); if (!q || q.ngoai > 12 || Math.hypot(q.ngoai, Math.abs(q.l)) > (q.ngoai ? 13 : trenCau(q.s) ? 6.2 : rongQL(q.s) + 1.4) && !(q.s > QLO.L - 16 && Math.hypot(x - QLO.x[QLO.n - 1], z - QLO.z[QLO.n - 1]) < 14)) return null; return trenCau(q.s) && y !== undefined && y < q.y - 1.6 ? null : q.y + (trenCau(q.s) && Math.abs(q.l) > 4.8 ? Math.abs(q.l) > 5.9 ? .42 : .24 : .05); }
 
 /* ---- dựng hình ---- */
 function dungQuocLo() {

@@ -34,7 +34,9 @@ Trang riêng, mã riêng ở `js/hd/`, giao diện ở `css/hd.css`, khóa lưu 
 | Người phố, người đi bộ | `nguoipho`, `danpho` |
 | Nhân vật chính: mặt và tóc, động tác, điều khiển | `matchinh`, `dienvien`, `nhanvat` |
 | Đánh nhau, súng, công an | `dau` |
-| Cốt truyện, bảng điều khiển, bản đồ, cửa hàng, lưu | `nhiemvu`, `bang` |
+| Chuyển động nhân vật chính (motion matching) | `cudong` |
+| Cốt truyện, bảng khi chơi, bản đồ, lưu | `nhiemvu`, `bang` |
+| Màn tạm dừng, cửa hàng, câu hỏi | `menu` |
 | Âm thanh, mở game | `am`, `vao` |
 
 Tất cả tệp chung một phạm vi biến toàn cục, nên tên ở cấp ngoài cùng phải khác nhau, kể cả so với các tệp ở `js/`. Nguồn và giấy phép của mô hình, ảnh: `anh/NGUON.md`.
@@ -62,3 +64,16 @@ Chưa kiểm: tốc độ khung hình trên máy thật, công an đuổi trên 
 
 Đã kiểm bằng máy tự lái (dưới swiftshader, không có GPU): đua đủ tám cổng trong 52 giây, bay đủ bảy vòng và đáp về bãi trong 82 giây, đáp nóc nhà cao 48 m rồi xuống đi bộ, đâm cao ốc thì hỏng và rơi, rơi xuống biển thì người bơi ra, mắc cạn rồi lùi ra được, nút cảm ứng lên xuống. Bay trên phố ở mức hình ảnh vừa: 562 lệnh vẽ, trước khi gộp cây là 937. Luật chơi và sáu nhiệm vụ cốt truyện vẫn chạy tới kết.
 Chưa kiểm: tốc độ khung hình trên máy thật, nghe âm thanh, cảm giác lái bằng tay người. Mái dốc (đình) tính là mặt phẳng ở độ cao nóc nên đáp lên mép mái trông hơi lơ lửng. Công an chưa đuổi được dưới nước và trên không.
+
+### Chuyển động nhân vật
+
+Nhân vật chính và các vai nam dùng motion matching: 11.737 khung chuyển động ghi từ người thật nằm trong `ho/pho/cudong.glb`, mỗi 0,1 giây `js/hd/cudong.js` tìm khung hợp nhất với hướng và tốc độ người chơi muốn, nối bằng cách làm tắt dần độ lệch, giữ chân bám đất và theo mặt dốc. Nhảy, cúi, bơi, đấm đá, ngã rồi đứng dậy là đoạn riêng. Vai nữ vẫn dùng cách trộn cũ.
+
+Đo ở 30 hình mỗi giây (chân trượt khi đang chạm đất): đứng 0,00 m/s, đi 0,12, chạy 0,15, nước rút 0,18, rẽ gấp 0,22, phanh 0,27, đấm 0,48. Tốn 0,06 đến 0,28 ms mỗi khung trên máy kiểm.
+Chưa làm: động tác mở cửa xe, vắt chân lên xe máy (đang trượt vào ghế), động tác cấy lúa.
+
+### Giao diện
+
+`css/hd.css`, `css/chuhd.css`, `js/hd/bang.js`, `js/hd/menu.js`. Màn tạm dừng có bốn thẻ (Bản đồ, Việc, Lâm, Cài đặt). Cửa hàng mở cạnh nhân vật hoặc chiếc xe, xem thử màu áo và màu sơn trước khi trả tiền, thoát ra thì trả lại như cũ. Phím: lên xuống chọn, trái phải đổi giá trị, Enter đồng ý, Q E đổi thẻ, Esc đóng.
+
+Đã kiểm: sáu nhiệm vụ chạy tới kết, mua đồ, xem thử rồi thoát, thiếu tiền, lưu và nạp lại, đua thuyền, bay, game cũ `index.html`; ảnh chụp ở 1280×720, điện thoại ngang 844×390 và dọc 390×844. Chưa kiểm: máy thật, trình đọc màn hình.

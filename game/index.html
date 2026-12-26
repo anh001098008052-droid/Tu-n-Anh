@@ -520,8 +520,18 @@ update=function(dt){
   const hp=f.hp,x=f.x,y=f.y+f.h*.56,map=W.map
   const result=damageHit(f,dmg,o)
   if(P?.slot==='forgePilot2'&&!reduced.matches&&hp>0&&f.hp<hp&&Number.isFinite(x+y)){
+   // Fold simultaneous hits on one target into a single flash, preserving the phoenix.
+   const same=impacts.findIndex(b=>b.target===f&&b.map===map&&G.time>=b.t&&G.time-b.t<.05)
+   if(same>=0){
+    const prev=impacts[same]
+    if(prev.wing&&!o.pet){
+     if(f.hp<=0)prev.power=1.35
+     return result
+    }
+    impacts.splice(same,1)
+   }
    if(impacts.length>=3)impacts.shift()
-   impacts.push({x,y,map,t:G.time,power:f.hp<=0?1.35:o.pet ? .65:f.forge?1.12:.85,wing:!!o.pet,color:o.pet?(o.c||'#47faff'):o.c||'#ff9136'})
+   impacts.push({target:f,x,y,map,t:G.time,power:f.hp<=0?1.35:o.pet ? .65:f.forge?1.12:.85,wing:!!o.pet,color:o.pet?(o.c||'#47faff'):o.c||'#ff9136'})
   }
   return result
  }

@@ -79,3 +79,8 @@ Hai mô hình lấy qua kho https://github.com/bob6664569/open-water, giấy ph�
 ## Chữ và ảnh màn tải
 
 Barlow Condensed (`css/chuhd.css`), The Barlow Project Authors, https://github.com/jpt/barlow, giấy phép SIL OFL 1.1. `anh/bia.jpg` chụp từ chính cảnh trong game.
+
+## Khuôn mặt sống (ho/pho/mat-*.glb)
+
+- Ảnh da, bản đồ gồ ghề, độ bóng của đầu và 22 dáng biểu cảm của 20 nhân vật: Microsoft Rocketbox Avatar Library, giấy phép MIT, (c) 2020 Microsoft. https://github.com/microsoft/Microsoft-Rocketbox
+- Đã chỉnh màu da, tóc, mắt và nén lại bằng `tools/pho/mat_chinh.py`. Không có dữ liệu khuôn mặt của người thật ngoài thư viện này.

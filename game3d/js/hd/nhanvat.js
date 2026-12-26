@@ -44,7 +44,8 @@ function lenXe(x) { if (TOI.pha !== 'di' || TOI.khoa) return; const d = TOI.dv; 
   } boLuong(g); GT.roi = GT.roi.filter(q => q !== x); } if (x.va) { const i = XEVA.indexOf(x); if (i >= 0) XEVA.splice(i, 1); x.va = null; } x.giu = 1; x.v = 0; x.vl = null; vlXe(x).dat = 1; x.vl.hs = x.hsG ?? 100; x.den = [0, 0, 0, 0]; const c = gheXe(x).cua, sx = Math.sin(x.h), cx = Math.cos(x.h), s = (d.p.x - x.p.x) * cx - (d.p.z - x.p.z) * sx > 0 || x.K.kieu !== 'may' ? 1 : -1; TOI.cuaS = s; TOI.keoT = TOI.keoLai ? .84 : 0; TOI.p0 = d.p.clone(); TOI.h0 = d.h; }
 function xuongXe(nhanh) { if (TOI.pha !== 'lai') return; const x = TOI.xe, v = Math.abs(x.v); if (laBay(x) && x.cao9 > 2.2) return toast('Hạ xuống thấp rồi mới rời ghế được'); if (laTau(x) && v > 5) return toast('Giảm tốc rồi mới rời thuyền được'); if (v > 5 && !nhanh) { /* nhảy khỏi xe đang chạy */ return vangXe(v * .8); } TOI.pha = 'xuong'; TOI.tP = 0; x.toi = 0; }
 /* văng khỏi xe */
-function vangXe(v) { const x = TOI.xe, d = TOI.dv; if (!x || TOI.pha === 'nga') return; const s = x.vl; x.toi = 0; x.cam = 0; x.hsG = s.hs; if (x.K.kieu === 'may') { x.nga = Math.random() < .5 ? 1 : -1; } x.va = { t: 0, dau: 1 }; XEVA.push(x); batRag(d, s.vx * .92, Math.min(3.1, .65 + Math.abs(v) * .09), s.vz * .92, .35 * Math.cos(x.h) * Math.sign(s.vx || 1)); d.xe = 0; d.laiG = undefined; TOI.xe = null; TOI.pha = 'nga'; TOI.tP = 0; matMau(Math.max(0, v - 6) * 2.2); }
+function vangXe(v) { const x = TOI.xe, d = TOI.dv; if (!x || TOI.pha === 'nga') return; const s = x.vl; x.toi = 0; x.cam = 0; x.hsG = s.hs; if (x.K.kieu === 'may') { x.nga = Math.random() < .5 ? 1 : -1; } x.va = { t: 0, dau: 1 }; XEVA.push(x); const launch = globalThis.PhoPhysics?.launch(s, gheXe(x).p, x.h);
+  batRag(d, launch?.[0] ?? s.vx*.92, Math.min(3.1,.65+Math.abs(v)*.09), launch?.[1] ?? s.vz*.92, launch?.[2] ?? .35*Math.cos(x.h)*Math.sign(s.vx||1)); d.xe = 0; d.laiG = undefined; TOI.xe = null; TOI.pha = 'nga'; TOI.tP = 0; matMau(Math.max(0, v - 6) * 2.2); }
 const nganToi = (vx, vy, vz) => { const d = TOI.dv; batRag(d, vx, vy, vz, .5); TOI.pha = 'nga'; TOI.tP = 0; TOI.ngam = 0; };
 function matMau(n) { if (TOI.pha === 'chet' || TOI.bat) return; const g = Math.min(TOI.giap, n * .7); TOI.giap -= g; TOI.mau -= n - g; TOI.tDau = 0; if (typeof hudDau === 'function') hudDau(n); if (TOI.mau <= 0) { TOI.mau = 0; if (TOI.pha === 'lai') { const x = TOI.xe; x.toi = 0; x.cam = 0; if (laBay(x)) TOI.dv.p.copy(x.p); TOI.xe = null; TOI.dv.xe = 0; } if (!TOI.dv.rag) batRag(TOI.dv, 0, .5, 0); TOI.pha = 'chet'; TOI.tP = 0; if (typeof khiChet === 'function') khiChet(); } }
 /* ---- mỗi khung ---- */
@@ -81,7 +82,7 @@ function mayQuayHD(dt) { const d = TOI.dv, x = TOI.pha === 'lai' || TOI.pha === 
   }
   if (MQ.n.y < -900) MQ.n.copy(nh); const k = 1 - Math.exp(-(x ? 22 : 16) * dt), ky = 1 - Math.exp(-10 * dt); MQ.n.x += (nh.x - MQ.n.x) * k; MQ.n.z += (nh.z - MQ.n.z) * k; MQ.n.y += (nh.y - MQ.n.y) * ky; MQ.d = damp(MQ.d, D * MQ.z, 5, dt); MQ.vai = damp(MQ.vai, lech, 7, dt); MQ.elevation = damp(MQ.elevation || 0, !TOI.ngam && gocPho === 3 ? .62 : d.rag ? .18 : 0, 6, dt);
   const pitch = clamp(MQ.p + MQ.elevation, -.75, 1.32);
-  const c = Math.cos(pitch), fx = Math.sin(MQ.y) * c, fy = -Math.sin(pitch), fz = Math.cos(MQ.y) * c, rx = -Math.cos(MQ.y), rz = Math.sin(MQ.y), ox = MQ.n.x + rx * MQ.vai, oy = MQ.n.y, oz = MQ.n.z + rz * MQ.vai; let L = MQ.d; for (let q = .3; q < MQ.d; q += .22) { const X = ox - fx * q, Y = oy - fy * q, Z = oz - fz * q; let ch = san(X, Z, Y - .45) + .22 > Y; if (!ch) for (const o of VAT.get((X >> 4) * 4096 + (Z >> 4)) || []) if (Y > o.y0 && Y < o.y1 && (o.hx ? Math.min(o.hx, o.hz) > .06 : o.r > .45) && chamVat(o, X, Z, .16)) { ch = 1; break; } if (ch) { L = Math.max(.35, q - .22); break; } } MQ.dt = L < MQ.dt ? damp(MQ.dt, L, 26, dt) : damp(MQ.dt, L, 4, dt); cam.position.set(ox - fx * MQ.dt, oy - fy * MQ.dt, oz - fz * MQ.dt); { const y = Math.max(san(cam.position.x, cam.position.z, cam.position.y - .5) + .18, nuocTai(cam.position.x, cam.position.z) + .12); if (cam.position.y < y) cam.position.y = y; }
+  const c = Math.cos(pitch), fx = Math.sin(MQ.y) * c, fy = -Math.sin(pitch), fz = Math.cos(MQ.y) * c, rx = -Math.cos(MQ.y), rz = Math.sin(MQ.y), ox = MQ.n.x + rx * MQ.vai, oy = MQ.n.y, oz = MQ.n.z + rz * MQ.vai; let L = globalThis.PhoPhysics?.limit(VAT,ox,oy,oz,fx,fy,fz,MQ.d) ?? MQ.d; for (let q = .3; q < L; q += .22) { const X = ox - fx * q, Y = oy - fy * q, Z = oz - fz * q; let ch = san(X, Z, Y - .45) + .22 > Y; if (!ch) for (const o of VAT.get((X >> 4) * 4096 + (Z >> 4)) || []) if (Y > o.y0 && Y < o.y1 && (o.hx ? Math.min(o.hx, o.hz) > .06 : o.r > .45) && chamVat(o, X, Z, .16)) { ch = 1; break; } if (ch) { L = Math.max(.35, q - .22); break; } } MQ.dt = phoSpring(MQ.dt,L,dt); cam.position.set(ox - fx * MQ.dt, oy - fy * MQ.dt, oz - fz * MQ.dt); { const y = Math.max(san(cam.position.x, cam.position.z, cam.position.y - .5) + .18, nuocTai(cam.position.x, cam.position.z) + .12); if (cam.position.y < y) cam.position.y = y; }
   MQ.rung = Math.max(0, MQ.rung - dt * 1.9); const g = CD.rung === 0 ? 0 : MQ.rung ** 2 * .12 + (x ? ss(14, 40, Math.abs(x.v)) * .006 : 0), t = uT.value * 38; cam.position.x += Math.sin(t) * g; cam.position.y += Math.sin(t * 1.31 + 1) * g; cam.position.z += Math.cos(t * 1.13) * g; cam.lookAt(cam.position.x + fx, cam.position.y + fy, cam.position.z + fz); if (x && CD.rung !== 0) cam.rotateZ(clamp(x.vl.w * Math.abs(x.v) * -.0022, -.05, .05)); const doc = innerHeight > innerWidth, f = fov + (doc ? 10 : 0); if (Math.abs(cam.fov - f) > .02) { MQ.fov = damp(MQ.fov, f, 5, dt); cam.fov = MQ.fov; cam.updateProjectionMatrix(); } /* lá che giữa máy quay và nhân vật thì tan ra */ matBuoc(x ? x.p : d.p, x ? .9 : 1.15, x ? (x.K.may ? 1.2 : 1.9) : .85); d.me.visible = MQ.dt > .55 || !!x; }
 /* ---- vòng lặp của cả bản hành động ---- */
 const HDV = { t: 0, dung: 1, n: 0 };
@@ -113,4 +114,42 @@ let gocPho = 0;
  nut.addEventListener('pointerdown',e=>e.stopPropagation());
  nut.onclick=doiGocPho;
  addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&document.body.classList.contains('choi')&&!HDV.dung)doiGocPho()});
+}
+/* Adapted from Sketchbook src/ts/core/FunctionLibrary.ts, spring.
+MIT License
+
+Copyright (c) 2020 swift502
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+function phoSpring(source,dest,dt) {
+  if (!Number.isFinite(source) || source >= dest) {
+    MQ.springV = MQ.springT = 0;
+    return dest;
+  }
+  let v=MQ.springV||0, t=(MQ.springT||0)+Math.min(dt,.1);
+  while(t>=1/60){
+    v=(v+(dest-source)/32)*.72;
+    source=Math.min(dest,source+v);
+    if(source===dest) v=0;
+    t-=1/60;
+  }
+  MQ.springT=t; MQ.springV=v;
+  return source;
 }

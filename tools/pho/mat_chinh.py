@@ -60,6 +60,7 @@ y0,y1,x0,x1=1700,2048,400,730; q=a[y0:y1,x0:x1]; yy,xx=np.mgrid[y0:y1,x0:x1]; r=
 C=Image.fromarray((a.clip(0,1)*255+.5).astype('u1')); CO=2048 if CHINH else 1024; C=C.resize((CO,CO),Image.LANCZOS); C.resize((512,512)).save(RAF[:-4]+'.xem.png') if os.environ.get('XEM') else 0
 nn=np.asarray(mo('normal')); BE=Image.fromarray(np.dstack([nn[...,0],nn[...,1],np.asarray(mo('specular').convert('L'))]))
 J=dict(v=int(len(P)),n=int(len(I)),s=s,dang=[t for t,_ in CD],I=them(I.astype('<u2').tobytes()),D=them((DL/s).round().astype('<i2').tobytes()),da=anh(C,86),be=anh(BE if CHINH else BE.resize((1024,1024),Image.LANCZOS),92 if CHINH else 90))
+if TEN=='Male_Adult_17': J['mat']=[.1907,.7149] # tâm con ngươi trên ảnh, kiểu này nằm khác chỗ
 if CHINH: # thân người: ảnh 1024 và nếp vải thật 1024 (hai kênh đầu là pháp tuyến, kênh ba là độ bóng)
     tb=lambda k:Image.open(glob.glob(D+f'/Textures/*_body_{k}.tga')[0]).convert('RGB')
     b=np.asarray(tb('color')).astype('f4')/255; l=b@np.array([.3,.59,.11]); dm=np.clip((b[...,0]/(b[...,2]+.02)-1.22)/.2,0,1)*np.clip((l-.22)/.12,0,1); dm=dm[...,None]

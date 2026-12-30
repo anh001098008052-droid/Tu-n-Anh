@@ -121,9 +121,9 @@ def nhuom(a,c,g=.55,tb=None):
 # ---- diễn viên: tên: nữ, thân, đầu, tóc, màu tóc, màu áo, màu quần, màu giày, thêm ----
 SM,HM,HF,VI,SH,SB,VR,VT,DS=['Sakurada_Fumiriya','HairSample_Male','HairSample_Female','Vivi','Sendagaya_Shino','Sendagaya_Shibu','Victoria_Rubin','Vita','Darkness_Shibu']
 DEN,NAU,HAT,DO,BAC,VANG='#2b2631','#4a3128','#6e4a34','#7d3b30','#b9b6bd','#c99a55'
-NG={'quang':(0,HM,SM,SM,DEN,'#f2efe8','#2c3140','#3a2a22',{'ngan':1}),'long':(0,HM,SM,HM,DEN,'#a8323a','#23242a','#1c1c20',{'da':.97}),'nam':(0,HM,HM,HM,NAU,'#3f7fb8','#5b5346','#e8e4da',{'ngan':1}),'duc':(0,SM,HM,SM,DEN,'#3d4a66','#2b2d36','#2a211d',{}),'khoa':(0,HM,SM,SM,HAT,'#e8b23c','#2f4468','#f1ede4',{'ngan':1}),'son':(0,HM,HM,HM,DEN,'#4f8a5b','#4a4238','#2b2521',{'ngan':1,'da':.90}),'bay':(0,HM,SM,HM,'#6f6a70','#8c8f96','#3a3a40','#2b2521',{'da':.92}),
- 'tai':(0,HM,HM,SM,DO,'#2b2c33','#394a6b','#d8d4cc',{'ngan':1}),'ti':(0,HM,SM,HM,DEN,'#e07a34','#3b5278','#efe9de',{'ngan':1,'da':.88}),'hung':(0,SM,SM,SM,NAU,'#6b2f33','#26272d','#1e1a18',{'da':.95}),'tho':(0,HM,HM,HM,DEN,'#e8812b','#3f5677','#6b4a2f',{'ngan':1,'da':.88}),'ca':(0,SM,SM,SM,DEN,'#b99b62','#a98d58','#1b1a1c',{'dp':1}),'ve':(0,SM,HM,SM,DEN,'#6f93bd','#232a3d','#17171a',{'dp':1,'da':.95}),
- 'lan':(1,HM,SH,SH,DEN,'#f0a9b4','#3b5078','#f3efe8',{'ngan':1}),'mai':(1,HF,VI,VI,HAT,'#8fc7b4','#4b5a78','#e9dfd2',{}),'thu':(1,HM,HF,SB,NAU,'#f1e6cf','#55708f','#d9c7b0',{}),'ngoc':(1,HF,SH,SH,'#3a2a3a','#e9d9a8','#4b5a78','#c7a077',{}),'vy':(1,HM,VR,SB,'#8a5a3c','#9b86c9','#2f3444','#efe9e2',{}),'ha':(1,SM,SB,SH,DEN,'#38425e','#2a2c36','#241d1b',{}),'hanh':(1,HF,HF,SB,'#59564f','#c98a6b','#4b5a78','#8a6a52',{'da':.95})}
+NG={'quang':(0,HM,SM,SM,DEN,'#f2efe8','#2c3140','#3a2a22',{'ngan':1}),'long':(0,HM,SM,HM,DEN,'#a8323a','#23242a','#1c1c20',{'da':.97}),'nam':(0,SM,SM,SM,'#5f5a5e','#34506e','#5b5346','#e8e4da',{'ngan':1}),'duc':(0,SM,SM,SM,DEN,'#3d4a66','#2b2d36','#2a211d',{}),'khoa':(0,HM,SM,SM,HAT,'#e8b23c','#2f4468','#f1ede4',{'ngan':1}),'son':(0,SM,HM,HM,'#a9a5ab','#6a7f5c','#4a4238','#2b2521',{'ko':1,'da':.92}),'bay':(0,HM,SM,HM,'#6f6a70','#8c8f96','#3a3a40','#2b2521',{'da':.92}),
+ 'tai':(0,HM,HM,SM,DO,'#2b2c33','#394a6b','#d8d4cc',{'ngan':1}),'ti':(0,HM,SM,HM,DEN,'#e07a34','#3b5278','#efe9de',{'ngan':1,'da':.88}),'hung':(0,SM,SM,SM,NAU,'#6b2f33','#26272d','#1e1a18',{'da':.95}),'tho':(0,HM,HM,HM,DEN,'#e8812b','#3f5677','#6b4a2f',{'ngan':1,'da':.88}),'ca':(0,SM,SM,SM,DEN,'#b99b62','#a98d58','#1b1a1c',{'dp':1}),'ve':(0,SM,SM,SM,DEN,'#6f93bd','#232a3d','#17171a',{'dp':1,'da':.95}),
+ 'lan':(1,HM,SH,SH,DEN,'#f0a9b4','#3b5078','#f3efe8',{'ngan':1}),'mai':(1,HF,VI,VI,HAT,'#8fc7b4','#4b5a78','#e9dfd2',{}),'thu':(1,HM,HF,SB,NAU,'#f1e6cf','#55708f','#d9c7b0',{}),'ngoc':(1,HF,SH,SH,'#3a2a3a','#e9d9a8','#4b5a78','#c7a077',{}),'vy':(1,HM,VR,SB,'#8a5a3c','#9b86c9','#2f3444','#efe9e2',{}),'ha':(1,SM,SB,SH,DEN,'#38425e','#2a2c36','#241d1b',{}),'hanh':(1,HF,HF,SB,'#918d8c','#c98a6b','#4b5a78','#8a6a52',{'da':.95})}
 def loai(t):
     for k in('Face_00_SKIN','Body_00_SKIN','Tops','Bottoms','Shoes','AccessoryNeck','HairBack','HAIR','EyeIris','EyeWhite','EyeHighlight','EyeExtra','Eyeline','Eyelash','FaceBrow','FaceMouth'):
         if k in t: return {'Face_00_SKIN':'mat','Body_00_SKIN':'da','Tops':'ao','Bottoms':'quan','Shoes':'giay','AccessoryNeck':'co','HairBack':'toc','HAIR':'toc','EyeIris':'iris','EyeWhite':'trang','EyeHighlight':'sang','EyeExtra':'bo','Eyeline':'vien','Eyelash':'mi','FaceBrow':'may','FaceMouth':'mieng'}[k]
@@ -135,7 +135,7 @@ def lay(ten):
         for p in m.phan:
             k=loai(p['ten'])
             if k not in nhom: continue
-            if k=='co' and nu==1 and th==SM: pass
+            if k=='co' and them.get('ko'): continue  # không cà vạt
             if k in('ao','quan') and nu==1 and nguon!=SM and nguon!=HM: vay(p,m)
             P,N,sh=gan(m,p,nu,.88 if nu and th in(SM,HM) else 1.); a=m.anh(p['m']).copy(); c=np.array(p['m']['vectorProperties']['_Color'][:3]); W=p['W'].copy()
             if k=='toc': a=nhuom(a,hexa(mt),.62); W[:]=0; W[:,XI['dau']]=1; y=GX[nu][XI['co']][1]; t=np.clip((y+.04-P[:,1])/.22,0,1)*.8; W[:,XI['dau']]=1-t; W[:,XI['lung2']]=t
@@ -161,8 +161,57 @@ def lay(ten):
             i_=p['ten']+nguon; a=next((q['a'] for q in L if q['id']==i_),a)  # các mảnh cùng vật liệu dùng chung một ảnh
             L.append(dict(k=k,P=P,N=N,U=p['U'],W=W,F=F,B=p['B']*sh if k not in('toc','da','ao','quan','giay','co') else None,M=p['M']*sh if p['M'].any() else None,a=a,id=p['ten']+nguon))
     for p in L: p['dau']=GX[nu][XI['dau']]
-    daDau(L,mt); boKhuat(L)
+    nanMat(L,**MATR.get(ten,{})); daDau(L,mt); boKhuat(L)
     return nu,L
+# ---- nặn mặt ---- mc, mr: mắt cao, mắt rộng; ham: bề ngang hàm; cam: cằm dài thêm (m); may: mày đậm; gia: tuổi 0..1; rau: màu râu; kieu: 1 ria mép, 2 ria và râu cằm, 3 râu lởm chởm
+MATR={'quang':dict(mc=.90,mr=.98,ham=1.03,cam=.003,may=1.2),'long':dict(mc=.70,mr=1.0,ham=1.08,cam=.007,may=1.5,rau='#2a2529',kieu=3),'nam':dict(mc=.62,mr=.92,ham=1.13,cam=.008,may=1.4,gia=.75,rau='#6e6a6e',kieu=2),'duc':dict(mc=.80,ham=1.05,cam=.004),'khoa':dict(mc=.96,mr=1.03),
+ 'son':dict(mc=.58,mr=.90,ham=1.10,cam=.007,may=1.3,gia=1.,rau='#b4b0b4',kieu=1),'bay':dict(mc=.62,mr=.94,ham=1.12,cam=.008,may=1.7,gia=.55,rau='#3a3438',kieu=3),'tai':dict(mc=.76,mr=1.02,ham=1.04,may=1.3),'ti':dict(mc=1.05,mr=1.05,ham=.98,cam=-.003),'hung':dict(mc=.66,mr=.95,ham=1.12,cam=.008,may=1.6,gia=.35,rau='#2f2826',kieu=1),
+ 'tho':dict(mc=.68,mr=.93,ham=1.09,cam=.005,may=1.4,gia=.6,rau='#4a4244',kieu=3),'ca':dict(mc=.72,mr=.96,ham=1.09,cam=.006,may=1.4,gia=.3),'ve':dict(mc=.70,ham=1.08,cam=.005,may=1.3,gia=.25),'lan':dict(mc=.98),'mai':dict(mc=.90,mr=1.02),'thu':dict(mc=.76,mr=.96,ham=1.05,cam=.002,gia=.35),'ngoc':dict(mc=.88,ham=1.02),'vy':dict(mc=1.0),'ha':dict(mc=.80,mr=.98,ham=1.02,cam=.003,gia=.12),'hanh':dict(mc=.60,mr=.90,ham=1.08,cam=.003,gia=.95)}
+def nanMat(L,mc=1.,mr=1.,ham=1.,cam=0.,may=1.,gia=0.,rau=None,kieu=0):
+    """kéo mềm cả vùng quanh mắt và hàm (da, mắt, mi cùng một phép kéo nên không hở), rồi vẽ nếp nhăn và râu lên ảnh da theo toạ độ thật trên mặt"""
+    H0=L[0]['dau']; ir=np.concatenate([p['P'] for p in L if p['k']=='iris'])-H0; D_=ir[ir[:,0]>0].mean(0); mg=[p for p in L if p['k']=='mieng']; da=[p for p in L if p['k']=='mat']
+    if not da: return
+    Q=np.concatenate([p['P'] for p in da])-H0; z=np.where(np.abs(Q[:,0])<.012,Q[:,2],-9); g_=(Q[:,1]<D_[1])&(Q[:,1]>D_[1]-.075); mui=Q[np.where(g_,z,-9).argmax()]; yc=Q[np.abs(Q[:,0])<.012][:,1].min(); ym=mui[1]-(mui[1]-yc)*.46
+    def keo(P):
+        o=P-H0; x,y,z=o[:,0].copy(),o[:,1].copy(),o[:,2].copy(); s=np.sign(x); ax=np.abs(x); tr=np.clip((z-.02)/.03,0,1)
+        dx=ax-D_[0]; dy=y-D_[1]; r=np.sqrt((dx/.050)**2+(dy/.046)**2); w=np.clip(1.6-r,0,1); w=w*w*(3-2*w)*tr; y2=y+dy*(mc-1)*w; ax2=ax+dx*(mr-1)*w
+        k=np.clip((D_[1]-.012-y)/.055,0,1); k=k*k*(3-2*k); ax2=ax2*(1+(ham-1)*k); y2=y2-cam*np.clip((mui[1]-y)/(mui[1]-yc),0,1.2)*np.clip((z+.02)/.05,0,1); return np.c_[s*ax2,y2,z]+H0
+    for p in L:
+        if p['k'] in('mat','iris','trang','sang','vien','mi','may','mieng'):
+            P=p['P']; q=keo(P)
+            for m in 'BM':
+                if p[m] is not None: p[m]=keo(P+p[m])-q
+            p['P']=q
+            if p['k']=='may' and may>1:
+                o=p['P']; x=np.abs(o[:,0]-H0[0]); c=np.polyfit(x,o[:,1],2); b=np.polyval(c,x); o[:,1]=b+(o[:,1]-b)*(1+(may-1)*2.2); o[:,2]+=.0008
+        if p['k']=='may': p['a'][...,3]=np.clip(p['a'][...,3]*may,0,1); (rau and gia>.7) and p['a'].__setitem__((...,slice(0,3)),p['a'][...,:3]*0+hexa(rau)*.62)
+    if gia<=0 and not rau: return
+    for p in da:
+        a=p['a']; H,Wd=a.shape[:2]; f=min(1.,1024/Wd); h,w=int(H*f),int(Wd*f); C=np.full((h,w,3),9.,'f4'); o=p['P']-H0; U=p['U']*[w,h]
+        for T in p['F']:
+            u=U[T]; lo=np.floor(u.min(0)).astype(int); hi=np.ceil(u.max(0)).astype(int)+1; lo=np.maximum(lo,0); hi=np.minimum(hi,[w,h])
+            if (hi<=lo).any() or o[T][:,2].max()<0: continue
+            yy,xx=np.mgrid[lo[1]:hi[1],lo[0]:hi[0]]; e1,e2=u[1]-u[0],u[2]-u[0]; dt=e1[0]*e2[1]-e1[1]*e2[0]
+            if abs(dt)<1e-6: continue
+            X=xx+.5-u[0,0]; Y=yy+.5-u[0,1]; b=(X*e2[1]-Y*e2[0])/dt; c=(e1[0]*Y-e1[1]*X)/dt; q=(b>-.12)&(c>-.12)&(b+c<1.12); S=o[T[0]]+b[...,None]*(o[T[1]]-o[T[0]])+c[...,None]*(o[T[2]]-o[T[0]]); C[lo[1]:hi[1],lo[0]:hi[0]][q]=S[q]
+        ax,y,z=np.abs(C[...,0]),C[...,1],C[...,2]; ok=(ax<1)&(z>.01); tt=np.zeros((h,w))
+        def net(P,r,k):
+            nonlocal tt; P=np.array(P); d=np.full((h,w),9.); vt=np.zeros((h,w))
+            for i in range(len(P)-1):
+                A,B=P[i],P[i+1]; v=B-A; t=np.clip(((ax-A[0])*v[0]+(y-A[1])*v[1])/(v@v),0,1); e=np.hypot(ax-A[0]-t*v[0],y-A[1]-t*v[1]); n=e<d; d=np.where(n,e,d); vt=np.where(n,(i+t)/(len(P)-1),vt)
+            tt=np.maximum(tt,k*np.exp(-(d/(r*(.35+.65*np.sin(np.pi*np.clip(vt,.04,.96)))))**2)*ok)
+        ex,ey=D_[0],D_[1]; mx,my=.0,mui[1]; hm=ym-cam*.5; e_h=.017*mc
+        if gia>0:
+            net([(.012,my+.004),(.021,my-.006),(.0255,hm-.001),(.025,hm-.010)],.0014,.62*gia+.12)
+            net([(ex-.017,ey-e_h-.004),(ex-.003,ey-e_h-.0095),(ex+.013,ey-e_h-.006)],.0013,.55*gia)
+            if gia>.5:
+                for i in(-1,0,1): net([(ex+.023,ey-.001+i*.004),(ex+.033,ey-.001+i*.009)],.0009,.5*gia)
+                for i in range(2): net([(0.,ey+.050+i*.011),(.020,ey+.0515+i*.011),(.034,ey+.048+i*.011)],.0011,.45*gia)
+                net([(.0045,ey+.020),(.0035,ey+.030)],.0011,.5*gia)
+        tt=np.asarray(Image.fromarray((np.clip(tt,0,1)*255).astype('u1')).resize((Wd,H),Image.BILINEAR)).astype('f4')[...,None]/255; a[...,:3]*=1-tt*np.array([.34,.50,.52])
+        if rau:
+            rng=np.random.default_rng(7); hat=np.asarray(Image.fromarray((rng.random((h//2,w//2))*255).astype('u1')).resize((w,h),Image.BILINEAR)).astype('f4')/255; ss=lambda e0,e1,v:(lambda k:k*k*(3-2*k))(np.clip((v-e0)/(e1-e0),0,1)); yt=my-.0125; ria=ss(.0065,.0035,np.abs(y-(yt-.0035-ax*.22)))*ss(.029,.022,ax); cb=ss(.0125,.0105,np.hypot(ax*1.05,(y-(yc-cam+.013))*(.80+.0*ax))); ham_=ss(.0,1.,np.clip((hm+.012-ax*.30-y)/.034,0,1))*ss(.0,.012,np.hypot(ax*.8,y-hm)-.004)
+            m=ria*.92 if kieu==1 else np.maximum(ria,cb)*.92 if kieu==2 else np.maximum(np.maximum(ria*.8,cb*.7),ham_*.55)*.55; m=m*(.78+.22*hat)*ok; m=np.asarray(Image.fromarray((np.clip(m,0,1)*255).astype('u1')).resize((Wd,H),Image.BILINEAR)).astype('f4')[...,None]/255; a[...,:3]=a[...,:3]*(1-m)+hexa(rau)*m
 def vay(p,m):
     """phần váy dưới hông: chia trọng số cho hông và hai đùi, tránh gấu váy lệch và chân đâm qua váy"""
     if p.get('vay'): return
@@ -172,7 +221,7 @@ def daDau(L,mt):
     from PIL import ImageDraw
     for p in L:
         if p['k'] not in('mat','da'): continue
-        a=p['a']; H,W=a.shape[:2]; o=(p['P']-L[0]['dau']); s=(o[:,1]>.155)|((o[:,2]<.018)&(o[:,1]>.02)&(np.abs(o[:,0])<.075))|((o[:,2]<-.02)&(o[:,1]>-.01)); s=s if p['k']=='mat' else (p['W'][:,XI['dau']]>.6)&((o[:,2]<.03)|(o[:,1]>.12))&(o[:,1]>-.03); m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m)
+        a=p['a']; H,W=a.shape[:2]; o=(p['P']-L[0]['dau']); s=(o[:,1]>.155)|((o[:,2]<.018)&(o[:,1]>.02)&(np.abs(o[:,0])<.075))|((o[:,2]<-.02)&(o[:,1]>-.01)); tai_=(np.abs(o[:,0])>.060)&(o[:,1]>-.03)&(o[:,1]<.085)&(o[:,2]>-.055); s&=~tai_; s=s if p['k']=='mat' else (p['W'][:,XI['dau']]>.6)&((o[:,2]<.03)|(o[:,1]>.12))&(o[:,1]>-.03)&~tai_; m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m)
         for f in p['F']:
             if s[f].all(): d.polygon([tuple(q) for q in p['U'][f]*[W,H]],fill=255)
         from PIL import ImageFilter

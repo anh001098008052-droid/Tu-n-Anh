@@ -3,6 +3,8 @@
 import json,struct,io,sys,os,numpy as np
 import bpy
 from PIL import Image
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from may_ao import may
 D,GAME,RA=sys.argv[1:4]; CO=int(sys.argv[4]) if len(sys.argv)>4 else 1024; CHI=sys.argv[5].split(',') if len(sys.argv)>5 else None
 XN='cho lung lung1 lung2 co dau ham donT taT ctT tayT cai1T ngonT ngon2T duiT cangT chanT muiT donP taP ctP tayP cai1P ngonP ngon2P duiP cangP chanP muiP'.split(); XI={k:i for i,k in enumerate(XN)}
 def glb(f):
@@ -121,45 +123,48 @@ def nhuom(a,c,g=.55,tb=None):
 # ---- diễn viên: tên: nữ, thân, đầu, tóc, màu tóc, màu áo, màu quần, màu giày, thêm ----
 SM,HM,HF,VI,SH,SB,VR,VT,DS=['Sakurada_Fumiriya','HairSample_Male','HairSample_Female','Vivi','Sendagaya_Shino','Sendagaya_Shibu','Victoria_Rubin','Vita','Darkness_Shibu']
 DEN,NAU,HAT,DO,BAC,VANG='#2b2631','#4a3128','#6e4a34','#7d3b30','#b9b6bd','#c99a55'
-NG={'quang':(0,HM,SM,SM,DEN,'#f2efe8','#2c3140','#3a2a22',{'ngan':1}),'long':(0,HM,SM,HM,DEN,'#a8323a','#23242a','#1c1c20',{'da':.97}),'nam':(0,SM,SM,SM,'#5f5a5e','#34506e','#5b5346','#e8e4da',{'ngan':1}),'duc':(0,SM,SM,SM,DEN,'#3d4a66','#2b2d36','#2a211d',{}),'khoa':(0,HM,SM,SM,HAT,'#e8b23c','#2f4468','#f1ede4',{'ngan':1}),'son':(0,SM,HM,HM,'#a9a5ab','#6a7f5c','#4a4238','#2b2521',{'ko':1,'da':.92}),'bay':(0,HM,SM,HM,'#6f6a70','#8c8f96','#3a3a40','#2b2521',{'da':.92}),
- 'tai':(0,HM,HM,SM,DO,'#2b2c33','#394a6b','#d8d4cc',{'ngan':1}),'ti':(0,HM,SM,HM,DEN,'#e07a34','#3b5278','#efe9de',{'ngan':1,'da':.88}),'hung':(0,SM,SM,SM,NAU,'#6b2f33','#26272d','#1e1a18',{'da':.95}),'tho':(0,HM,HM,HM,DEN,'#e8812b','#3f5677','#6b4a2f',{'ngan':1,'da':.88}),'ca':(0,SM,SM,SM,DEN,'#b99b62','#a98d58','#1b1a1c',{'dp':1}),'ve':(0,SM,SM,SM,DEN,'#6f93bd','#232a3d','#17171a',{'dp':1,'da':.95}),
- 'lan':(1,HM,SH,SH,DEN,'#f0a9b4','#3b5078','#f3efe8',{'ngan':1}),'mai':(1,HF,VI,VI,HAT,'#8fc7b4','#4b5a78','#e9dfd2',{}),'thu':(1,HM,HF,SB,NAU,'#f1e6cf','#55708f','#d9c7b0',{}),'ngoc':(1,HF,SH,SH,'#3a2a3a','#e9d9a8','#4b5a78','#c7a077',{}),'vy':(1,HM,VR,SB,'#8a5a3c','#9b86c9','#2f3444','#efe9e2',{}),'ha':(1,SM,SB,SH,DEN,'#38425e','#2a2c36','#241d1b',{}),'hanh':(1,HF,HF,SB,'#918d8c','#c98a6b','#4b5a78','#8a6a52',{'da':.95})}
+NG={'quang':(0,HM,SM,SM,DEN,'#ffb92b','#33507c','#f1ede4',{'may':'mo','da':.93,'gau':1,'tn':1,'tui':1}),'long':(0,HM,SM,HM,DEN,'#a8323a','#23242a','#1c1c20',{'da':.97}),'nam':(0,HM,SM,SM,'#5f5a5e','#34506e','#5b5346','#e8e4da',{'may':'somi','da':.96}),'duc':(0,HM,SM,SM,DEN,'#3d4a66','#2b2d36','#2a211d',{'may':'polo'}),'khoa':(0,HM,SM,SM,HAT,'#3f9d8f','#2f4468','#f1ede4',{'may':'mo','trong':'#dfeaf2'}),'son':(0,HM,HM,HM,'#a9a5ab','#6a7f5c','#4a4238','#2b2521',{'may':'somi','da':.92,'tn':1}),'bay':(0,HM,SM,HM,'#6f6a70','#8c8f96','#3a3a40','#2b2521',{'may':'thun','da':.90,'tn':1}),
+ 'tai':(0,HM,HM,SM,DO,'#2b2c33','#394a6b','#d8d4cc',{'may':'polo'}),'ti':(0,HM,SM,HM,DEN,'#e07a34','#3b5278','#efe9de',{'may':'thun','da':.88,'tn':1}),'hung':(0,HM,SM,SM,NAU,'#6b2f33','#26272d','#1e1a18',{'may':'somi','tay':.62,'da':.95}),'tho':(0,HM,HM,HM,DEN,'#e8812b','#3f5677','#6b4a2f',{'may':'thun','da':.86,'tn':1}),'ca':(0,HM,SM,SM,DEN,'#c9b06f','#a98d58','#1b1a1c',{'may':'somi','da':.94,'tn':1}),'ve':(0,HM,SM,SM,DEN,'#6f93bd','#232a3d','#17171a',{'may':'somi','da':.95,'tn':1}),
+ 'lan':(1,HM,SH,SH,DEN,'#f0a9b4','#3b5078','#f3efe8',{'may':'thun'}),'mai':(1,HF,VI,VI,HAT,'#8fc7b4','#4b5a78','#e9dfd2',{}),'thu':(1,HM,HF,SB,NAU,'#f1e6cf','#55708f','#d9c7b0',{}),'ngoc':(1,HF,SH,SH,'#3a2a3a','#e9d9a8','#4b5a78','#c7a077',{}),'vy':(1,HM,VR,SB,'#8a5a3c','#9b86c9','#2f3444','#efe9e2',{}),'ha':(1,SM,SB,SH,DEN,'#38425e','#2a2c36','#241d1b',{}),'hanh':(1,HF,HF,SB,'#918d8c','#c98a6b','#4b5a78','#8a6a52',{'da':.95})}
 def loai(t):
     for k in('Face_00_SKIN','Body_00_SKIN','Tops','Bottoms','Shoes','AccessoryNeck','HairBack','HAIR','EyeIris','EyeWhite','EyeHighlight','EyeExtra','Eyeline','Eyelash','FaceBrow','FaceMouth'):
         if k in t: return {'Face_00_SKIN':'mat','Body_00_SKIN':'da','Tops':'ao','Bottoms':'quan','Shoes':'giay','AccessoryNeck':'co','HairBack':'toc','HAIR':'toc','EyeIris':'iris','EyeWhite':'trang','EyeHighlight':'sang','EyeExtra':'bo','Eyeline':'vien','Eyelash':'mi','FaceBrow':'may','FaceMouth':'mieng'}[k]
-CANH={'mat':300,'da':330,'quan':250,'giay':130,'toc':150,'iris':150,'trang':40,'sang':60,'vien':140,'mi':110,'may':110,'mieng':90,'co':70}
+CANH={'mat':300,'da':330,'quan':250,'giay':130,'toc':150,'iris':150,'trang':40,'sang':60,'vien':140,'mi':110,'may':110,'mieng':90,'co':70,'trong':110,'gau':60,'tui':170}
 def lay(ten):
     nu,th,da_,to,mt,ma,mq,mg,them=NG[ten]; L=[]; kt=them.get('da',1.); da_mau=np.array([1.,.965,.93])*np.array([kt,kt**1.35,kt**1.9])
     for nguon,nhom in ((th,('da','ao','quan','giay','co')),(da_,('mat','iris','trang','sang','vien','mi','may','mieng')),(to,('toc',))):
-        m=mau(nguon)
-        for p in m.phan:
-            k=loai(p['ten'])
-            if k not in nhom: continue
+        m=mau(nguon); ap=them.get('may') if nhom[0]=='da' else None
+        for p in m.phan+(may(m,ap,XI,loai,them) if ap else []):
+            k=p.get('k0') or loai(p['ten'])
+            if k not in nhom and 'k0' not in p or ap and k in('ao','co') and 'k0' not in p: continue
             if k=='co' and them.get('ko'): continue  # không cà vạt
-            if k in('ao','quan') and nu==1 and nguon!=SM and nguon!=HM: vay(p,m)
-            P,N,sh=gan(m,p,nu,.88 if nu and th in(SM,HM) else 1.); a=m.anh(p['m']).copy(); c=np.array(p['m']['vectorProperties']['_Color'][:3]); W=p['W'].copy()
-            if k=='toc': a=nhuom(a,hexa(mt),.62); W[:]=0; W[:,XI['dau']]=1; y=GX[nu][XI['co']][1]; t=np.clip((y+.04-P[:,1])/.22,0,1)*.8; W[:,XI['dau']]=1-t; W[:,XI['lung2']]=t
+            if k in('ao','quan') and nu==1 and nguon!=SM and nguon!=HM and 'a0' not in p: vay(p,m)
+            P,N,sh=gan(m,p,nu,.88 if nu and th in(SM,HM) else 1.); a=p['a0'].copy() if 'a0' in p else m.anh(p['m']).copy(); c=np.array(p['m']['vectorProperties']['_Color'][:3]); W=p['W'].copy()
+            if k=='toc': a=nhuom(a,hexa(mt),.62); P=catToc(P,GX[nu][XI['dau']]) if them.get('tn') else P; W[:]=0; W[:,XI['dau']]=1; y=GX[nu][XI['co']][1]; t=np.clip((y+.04-P[:,1])/.22,0,1)*.8; W[:,XI['dau']]=1-t; W[:,XI['lung2']]=t
             elif k=='da':
                 xanh=(a[...,2]>a[...,0]*.99)|(a[...,:3].max(-1)<.45); H,Wd=a.shape[:2]; yy,xx=np.mgrid[0:H,0:Wd]; xx=xx/Wd; yy=yy/H; bap=((xx<.235)|(xx>.765))&(yy>.36)&(yy<.62); mz=np.median(a[int(H*.28):int(H*.36),int(Wd*.05):int(Wd*.18),:3].reshape(-1,3),0)  # băng đen ở khuỷu tay thành da
                 a[...,:3]=np.where((xanh&bap)[...,None],mz*da_mau,np.where(xanh[...,None],hexa('#3b3742'),a[...,:3]*da_mau))
             elif k=='mat': a[...,:3]*=da_mau; C=GX[nu][XI['dau']]+np.array([0,.09,-.035]); d=P-C; d[:,1]*=.75; d/=np.linalg.norm(d,axis=1,keepdims=True); N=N*.30+d*.70; N/=np.linalg.norm(N,axis=1,keepdims=True)
             elif k=='ao':
-                if them.get('dp'): l=a[...,:3]@SANG; a=np.dstack([np.clip(np.clip(.80+l[...,None]*.30,0,1.1)*hexa(ma),0,1),a[...,3]])
+                if 'a0' in p: l=a[...,:1]; a=np.dstack([np.clip(l*hexa(ma)*1.05*(1-(1-l)*np.array([.55,.35,.0])),0,1),a[...,3]])
+                elif them.get('dp'): l=a[...,:3]@SANG; a=np.dstack([np.clip(np.clip(.80+l[...,None]*.30,0,1.1)*hexa(ma),0,1),a[...,3]])
                 elif th==SM:  # áo gi lê: chỉ phần sẫm đổi màu, sơ mi giữ trắng
                     l=a[...,:3]@SANG; q=np.clip((l-.34)/.2,0,1)[...,None]; v=nhuom(a,hexa(ma),.5,.17); s_=np.dstack([np.clip(np.stack([l]*3,-1)*[1.04,1.03,1.02]+.06,0,1),a[...,3]]); a=np.dstack([v[...,:3]*(1-q)+s_[...,:3]*q,a[...,3]])
                 else: a=nhuom(a,hexa(ma),.75,.86)
+            elif k=='gau': a=np.dstack([a[...,:3]*np.clip(hexa(mq)*1.1+.30,0,1),a[...,3]])
+            elif k=='trong': a=np.dstack([a[...,:3]*hexa(them.get('trong','#f6f3ea')),a[...,3]])
             elif k=='quan': a=nhuom(a,hexa(mq),.55)
             elif k=='giay': a=nhuom(a,hexa(mg),.6)
             elif k=='co': a=nhuom(a,hexa('#2f3a5a' if ten!='hung' else '#a8323a'),.6)
             elif k in('vien','mi','may'): a[...,:3]=np.clip(a[...,:3]*c*.55,0,1)
             elif k=='iris': l=a[...,:3]@SANG; b=hexa('#6b4632'); l=l/max(.35,np.percentile(l[a[...,3]>.5],97)); a[...,:3]=np.clip(b*(l[...,None]*1.25+.08)+np.clip(l-.8,0,1)[...,None]*.7,0,1)
             F=p['F']
-            if k=='ao' and them.get('ngan') and th==HM:  # áo nỉ có mũ thành áo thun: bỏ dây rút và nửa dưới tay áo; giữ mũ sau gáy
+            if k=='ao' and them.get('ngan') and th==HM and 'a0' not in p:  # áo nỉ có mũ thành áo thun: bỏ dây rút và nửa dưới tay áo; giữ mũ sau gáy
                 G=GX[nu]; U_=p['U']; oT=((U_[:,0]<.31)|(U_[:,0]>.69))&(U_[:,1]<.47)|(sum(W[:,XI[q+S]] for q in('ct','tay','ngon','ngon2','cai1') for S in 'TP')>.3); day=((U_[:,0]>.345)&(U_[:,0]<.363)|(U_[:,0]>.637)&(U_[:,0]<.655))&(U_[:,1]>.42)&(U_[:,1]<.63); xa=np.zeros(len(P),bool); P=P.copy()
                 for S,d_ in(('T',1),('P',-1)): e=G[XI['ct'+S]]-G[XI['ta'+S]]; L_=np.linalg.norm(e); e=e/L_; t=(P-G[XI['ta'+S]])@e/L_; q=oT&(P[:,0]*d_>0)&(t>.72); xa|=q; P[q]-=np.outer((t[q]-.72)*L_,e)
                 F=F[~(xa[F].all(1)|day[F].all(1))]
             i_=p['ten']+nguon; a=next((q['a'] for q in L if q['id']==i_),a)  # các mảnh cùng vật liệu dùng chung một ảnh
-            L.append(dict(k=k,P=P,N=N,U=p['U'],W=W,F=F,B=p['B']*sh if k not in('toc','da','ao','quan','giay','co') else None,M=p['M']*sh if p['M'].any() else None,a=a,id=p['ten']+nguon))
+            L.append(dict(k=k,P=P,N=N,U=p['U'],W=W,F=F,B=p['B']*sh if k not in('toc','da','ao','quan','giay','co','trong','gau','tui') else None,M=p['M']*sh if p['M'].any() else None,a=a,id=p['ten']+nguon))
     for p in L: p['dau']=GX[nu][XI['dau']]
     nanMat(L,**MATR.get(ten,{})); daDau(L,mt); boKhuat(L)
     return nu,L
@@ -212,6 +217,9 @@ def nanMat(L,mc=1.,mr=1.,ham=1.,cam=0.,may=1.,gia=0.,rau=None,kieu=0):
         if rau:
             rng=np.random.default_rng(7); hat=np.asarray(Image.fromarray((rng.random((h//2,w//2))*255).astype('u1')).resize((w,h),Image.BILINEAR)).astype('f4')/255; ss=lambda e0,e1,v:(lambda k:k*k*(3-2*k))(np.clip((v-e0)/(e1-e0),0,1)); yt=my-.0125; ria=ss(.0065,.0035,np.abs(y-(yt-.0035-ax*.22)))*ss(.029,.022,ax); cb=ss(.0125,.0105,np.hypot(ax*1.05,(y-(yc-cam+.013))*(.80+.0*ax))); ham_=ss(.0,1.,np.clip((hm+.012-ax*.30-y)/.034,0,1))*ss(.0,.012,np.hypot(ax*.8,y-hm)-.004)
             m=ria*.92 if kieu==1 else np.maximum(ria,cb)*.92 if kieu==2 else np.maximum(np.maximum(ria*.8,cb*.7),ham_*.55)*.55; m=m*(.78+.22*hat)*ok; m=np.asarray(Image.fromarray((np.clip(m,0,1)*255).astype('u1')).resize((Wd,H),Image.BILINEAR)).astype('f4')[...,None]/255; a[...,:3]=a[...,:3]*(1-m)+hexa(rau)*m
+def catToc(P,H):
+    """tóc cắt ngắn: hai bên và gáy ép sát, ngọn thu lên trên tai; mái ngắn bớt để lộ mày và mắt"""
+    o=P-H; x,y,z=o.T.copy(); s=np.clip((.055-z)/.03,0,1); s=s*s*(3-2*s); t=np.where(y<.095,.095-(.095-y)*.26,y); y1=y+(t-y)*s; k=np.clip((.13-y1)/.06,0,1)*s; x=x*(1-.15*k); z=np.where(z<0,z*(1-.13*k),z); q=np.clip((x+.06)/.11,0,1); q=q*q*(3-2*q); f=np.where(y1<.155,.155-(.155-y1)*(.46+.44*q),y1); y1=y1+(f-y1)*(1-s); u=np.clip((y1-.16)/.05,0,1)*np.clip((z+.02)/.07,0,1); y1=y1+.016*u; x=x+.012*u; return np.c_[x,y1,z]+H
 def vay(p,m):
     """phần váy dưới hông: chia trọng số cho hông và hai đùi, tránh gấu váy lệch và chân đâm qua váy"""
     if p.get('vay'): return
@@ -221,7 +229,7 @@ def daDau(L,mt):
     from PIL import ImageDraw
     for p in L:
         if p['k'] not in('mat','da'): continue
-        a=p['a']; H,W=a.shape[:2]; o=(p['P']-L[0]['dau']); s=(o[:,1]>.155)|((o[:,2]<.018)&(o[:,1]>.02)&(np.abs(o[:,0])<.075))|((o[:,2]<-.02)&(o[:,1]>-.01)); tai_=(np.abs(o[:,0])>.060)&(o[:,1]>-.03)&(o[:,1]<.085)&(o[:,2]>-.055); s&=~tai_; s=s if p['k']=='mat' else (p['W'][:,XI['dau']]>.6)&((o[:,2]<.03)|(o[:,1]>.12))&(o[:,1]>-.03)&~tai_; m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m)
+        a=p['a']; H,W=a.shape[:2]; o=(p['P']-L[0]['dau']); s=(o[:,1]>.155)|((o[:,2]<.018)&(o[:,1]>.02)&(np.abs(o[:,0])<.075))|((o[:,2]<-.02)&(o[:,1]>-.01)); tai_=(np.abs(o[:,0])>.066)&(o[:,1]>-.03)&(o[:,1]<.085)&(o[:,2]>-.055); s&=~tai_; s=s if p['k']=='mat' else (p['W'][:,XI['dau']]>.6)&((o[:,2]<.03)|(o[:,1]>.12))&(o[:,1]>-.03)&~tai_; m=Image.new('L',(W,H),0); d=ImageDraw.Draw(m)
         for f in p['F']:
             if s[f].all(): d.polygon([tuple(q) for q in p['U'][f]*[W,H]],fill=255)
         from PIL import ImageFilter
@@ -230,7 +238,7 @@ def boKhuat(L):
     """bỏ da nằm dưới áo quần, thu phần da còn lại vào một chút để không lòi qua vải"""
     from mathutils.bvhtree import BVHTree
     from mathutils import Vector
-    V=[p for p in L if p['k'] in('ao','quan','giay')]; d=np.cumsum([0]+[len(p['P']) for p in V]); P=np.concatenate([p['P'] for p in V]); F=np.concatenate([p['F']+a for p,a in zip(V,d)]); B=BVHTree.FromPolygons(P.tolist(),F.tolist())
+    V=[p for p in L if p['k'] in('ao','quan','giay','trong')]; d=np.cumsum([0]+[len(p['P']) for p in V]); P=np.concatenate([p['P'] for p in V]); F=np.concatenate([p['F']+a for p,a in zip(V,d)]); B=BVHTree.FromPolygons(P.tolist(),F.tolist())
     for p in L:
         if p['k']!='da': continue
         c=np.zeros(len(p['P']),bool); g=c.copy()
@@ -291,7 +299,7 @@ def giam(p,n):
     from mathutils import kdtree
     kd=kdtree.KDTree(len(p['P'])); [kd.insert(q,i) for i,q in enumerate(p['P'])]; kd.balance(); N=np.array([p['N'][kd.find(q)[1]] for q in P])
     key=np.c_[vi,np.round(U[li]*8192)]; _,a,iv=np.unique(key,axis=0,return_index=True,return_inverse=True); bpy.data.objects.remove(o); return dict(P=P[vi[a]],N=N[vi[a]],U=U[li[a]],W=w[vi[a]],F=iv.reshape(-1,3))
-MUC=[{'da':1300,'ao':2300,'quan':900,'giay':420,'toc':4200,'co':90,'mieng':150},{'da':360,'ao':640,'quan':300,'giay':120,'toc':560,'co':30,'mat':200,'iris':40,'trang':24,'vien':60,'mi':30,'may':24,'sang':0,'mieng':0},{'da':80,'ao':170,'quan':90,'giay':36,'toc':130,'co':0,'mat':50,'iris':12,'trang':0,'vien':18,'mi':0,'may':0,'sang':0,'mieng':0}]
+MUC=[{'da':1300,'ao':2300,'trong':260,'gau':200,'tui':620,'quan':900,'giay':420,'toc':4200,'co':90,'mieng':150},{'da':360,'ao':640,'trong':60,'gau':50,'tui':200,'quan':300,'giay':120,'toc':560,'co':30,'mat':200,'iris':40,'trang':24,'vien':60,'mi':30,'may':24,'sang':0,'mieng':0},{'da':80,'ao':170,'trong':20,'gau':12,'tui':50,'quan':90,'giay':36,'toc':130,'co':0,'mat':50,'iris':12,'trang':0,'vien':18,'mi':0,'may':0,'sang':0,'mieng':0}]
 def gop(L,mu):
     R=[]; tg={}
     for p in L: tg[p['k']]=tg.get(p['k'],0)+len(p['F'])

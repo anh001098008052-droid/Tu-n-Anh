@@ -20,7 +20,7 @@ def dec(a):
         pts.append(((x / Q - LON0) * KX, -(y / Q - LAT0) * KY))
     return pts
 
-HALF = [13, 12, 10, 8, 6, 4, 3]           # half road width (m) by class, incl. pavement
+HALF = [13, 12, 10, 8, 6, 4, 3, 2, 1.5]   # half road width (m) by class, incl. pavement
 CENTER = (0.0, 120.0)                      # town centre, metres
 R_MAX = 3200.0                             # no blocks beyond this radius
 
@@ -34,14 +34,14 @@ def add_seg(a, b, half):
             seg_grid.setdefault((gx, gy), []).append((a, b, half))
 
 roads = []
-for c, name, ref, fl, g in D['roads']:
+for c, name, ref, fl, lanes, ms, g in D['roads']:
     pts = dec(g); roads.append((c, name, pts))
     for i in range(len(pts) - 1):
         add_seg(pts[i], pts[i + 1], HALF[c])
 for big, name, g in D['rivers']:
     pts = dec(g)
     for i in range(len(pts) - 1):
-        add_seg(pts[i], pts[i + 1], 32 if big else 7)
+        add_seg(pts[i], pts[i + 1], (5, 10, 32)[big])
 for g in D['rail']:
     pts = dec(g)
     for i in range(len(pts) - 1):
@@ -62,10 +62,10 @@ def hits_segment(points):
 
 # ---------- water / park polygons ----------
 polys = []
-for name, g in D['water']:
-    pts = dec(g); xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
-    polys.append((min(xs), min(ys), max(xs), max(ys), pts))
-for name, g in D['parks']:
+# blocks stay out of everything that is not a residential/commercial area
+for kind, name, g in D['areas']:
+    if kind in (0, 1):
+        continue
     pts = dec(g); xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
     polys.append((min(xs), min(ys), max(xs), max(ys), pts))
 
@@ -100,7 +100,7 @@ def rect_samples(cx, cy, w, d, ang, step=OCC):
     return out
 def occ_key(p): return (int(math.floor(p[0] / OCC)), int(math.floor(p[1] / OCC)))
 
-for h, est, g in D.get('bld', []):
+for h, est, hn, g in D.get('bld', []):
     pts = dec(g); xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
     x = min(xs)
     while x <= max(xs):
@@ -114,7 +114,7 @@ for h, est, g in D.get('bld', []):
 out = []
 count = 0
 for c, name, pts in roads:
-    if c == 0:
+    if c == 0 or c >= 7:
         continue
     for i in range(len(pts) - 1):
         a, b = pts[i], pts[i + 1]

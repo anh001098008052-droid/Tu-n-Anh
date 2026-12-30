@@ -1,19 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bản đồ Phủ Lý</title>
+<meta name="claude:search" content="Bản đồ chi tiết khu vực Phủ Lý với ba kiểu xem: dẫn đường ban đêm, bản đồ sáng ban ngày và ảnh vệ tinh, có góc nhìn 3D. Người dùng tìm cơ quan, khách sạn, bệnh viện, quán ăn, tên đường, xem ranh giới phường, khu dân cư, ruộng, ao hồ và chỉ đường giữa hai điểm kèm xem trước tuyến. Giống một ứng dụng bản đồ dẫn đường trên điện thoại.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap">
 <style>
-/* Layout: full-height app — side panel (desktop) / bottom sheet (phone) + 3D map.
-   The map itself is a fixed night-navigation look (navy ground, grey roads with lane marks, extruded blocks);
-   the panel follows the viewer's light/dark theme. */
+/* Layout: full-height app — side panel (desktop) / bottom sheet (phone) + map with three looks
+   (night navigation, day map, satellite). The panel follows the viewer's light/dark theme. */
 :root{
   --panel:#ffffff; --ink:#1c2430; --muted:#5b6676; --line:#e2e5e9; --chip:#f2f4f6;
-  --accent:#0e8a6b; --accent-ink:#ffffff;
-  --start:#1c7ed6; --end:#d6336c;
+  --accent:#0e8a6b; --accent-ink:#ffffff; --start:#1c7ed6; --end:#d6336c;
   --shadow:0 2px 10px rgba(20,30,40,.14);
-  /* night map palette (same in both themes) */
-  --m-ground:#0e1422; --m-ctrl:#1b2333; --m-ctrl-ink:#e8ecf3; --m-ctrl-line:#2c3648;
+  --m-ctrl:#1b2333; --m-ctrl-ink:#e8ecf3; --m-ctrl-line:#2c3648;
   --font:"Be Vietnam Pro", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
@@ -28,23 +31,25 @@
 }
 html,body{height:100%}
 [hidden]{display:none!important}
-body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:14px;overflow:hidden}
-.app{display:grid;grid-template-columns:360px 1fr;height:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--panel);color:var(--ink);font-family:var(--font);font-size:14px;overflow:hidden;
+  padding-top:env(safe-area-inset-top,0px)}
+.app{display:grid;grid-template-columns:370px 1fr;height:100%}
 .panel{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line);background:var(--panel);
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:16px;padding-block:16px 0;gap:12px}
 .brand{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .brand h1{font-size:20px;font-weight:700;margin:0;letter-spacing:-.01em}
 .brand small{color:var(--muted);font-size:12px}
-.search{position:relative}
-.search input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px 10px 36px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
+.search{position:relative;display:block}
+.search input{width:100%;font:inherit;font-size:16px;padding:10px 12px 10px 36px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink)}
 .search input:focus{outline:2px solid var(--accent);outline-offset:0;background:var(--panel)}
 .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
 .tabs{display:flex;gap:4px;background:var(--chip);border-radius:10px;padding:3px}
-.tabs button{flex:1;font:inherit;font-weight:600;font-size:13px;border:0;background:transparent;color:var(--muted);padding:7px 0;border-radius:8px;cursor:pointer}
+.tabs button{flex:1;font:inherit;font-weight:600;font-size:13px;border:0;background:transparent;color:var(--muted);padding:9px 0;border-radius:8px;cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:500;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:4px 10px 4px 4px;border-radius:999px;cursor:pointer}
-.chip svg{width:20px;height:20px;border-radius:50%;background:#fff;padding:3px;box-sizing:border-box;box-shadow:0 0 0 1px var(--line)}
+.chip svg{width:20px;height:20px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 0 0 1px var(--line)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .chip .n{color:var(--muted);font-variant-numeric:tabular-nums}
 .chip[aria-pressed="true"] .n{color:inherit;opacity:.7}
@@ -55,14 +60,16 @@ body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:
 .item .ic svg{width:18px;height:18px}
 .item b{display:block;font-weight:600;font-size:14px;line-height:1.35}
 .item span{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.more{font:inherit;font-size:13px;color:var(--accent);background:none;border:0;padding:12px 4px;cursor:pointer;text-align:left;font-weight:600}
 .empty{color:var(--muted);padding:16px 4px;line-height:1.5}
 .card{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .card h2{font-size:16px;margin:0;line-height:1.35}
-.card .meta{color:var(--muted);font-size:12.5px;line-height:1.5}
+.card .meta{color:var(--muted);font-size:12.5px;line-height:1.55}
+.card .meta a{color:var(--accent)}
 .row{display:flex;gap:6px;flex-wrap:wrap}
-.btn{font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:8px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn{font:inherit;font-size:13px;font-weight:600;border-radius:8px;padding:9px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn:focus-visible,.chip:focus-visible,.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:focus-visible,.chip:focus-visible,.tabs button:focus-visible,.more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .field{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .field .pin{width:12px;height:12px;border-radius:50%}
 .field .v{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -74,10 +81,13 @@ body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:
 .steps{display:flex;flex-direction:column}
 .step{display:grid;grid-template-columns:1fr auto;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
 .step em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px;color:var(--muted)}
+.stats b{display:block;color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
 .foot{color:var(--muted);font-size:11.5px;line-height:1.5;padding:8px 0 calc(12px + env(safe-area-inset-bottom, 0px));border-top:1px solid var(--line)}
 
 /* map */
-.mapwrap{position:relative;min-width:0;min-height:0;background:var(--m-ground);overflow:hidden}
+.mapwrap{position:relative;min-width:0;min-height:0;background:#0e1422;overflow:hidden}
+.mapwrap[data-look="day"]{background:#eef0eb}
 #map{position:absolute;inset:0}
 #ov{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 .maplibregl-map{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;font:inherit}
@@ -85,26 +95,33 @@ body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:
 .maplibregl-canvas-container.maplibregl-interactive{cursor:grab}
 .maplibregl-canvas-container.maplibregl-interactive:active{cursor:grabbing}
 .picking-on .maplibregl-canvas-container.maplibregl-interactive{cursor:crosshair}
+.looks{position:absolute;right:max(12px, env(safe-area-inset-right, 0px));top:12px;display:flex;background:var(--m-ctrl);border:1px solid var(--m-ctrl-line);border-radius:12px;padding:3px;gap:2px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.looks button{font:inherit;font-size:12.5px;font-weight:600;color:#aeb8c9;background:none;border:0;border-radius:9px;padding:8px 11px;cursor:pointer;min-height:36px}
+.looks button[aria-pressed="true"]{background:#e8ecf3;color:#0e1422}
+.looks button:focus-visible{outline:2px solid #2bc59a;outline-offset:1px}
 .ctrl{position:absolute;right:max(12px, env(safe-area-inset-right, 0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
-.ctrl button{width:42px;height:42px;border-radius:12px;border:1px solid var(--m-ctrl-line);background:var(--m-ctrl);color:var(--m-ctrl-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.ctrl button{width:44px;height:44px;border-radius:12px;border:1px solid var(--m-ctrl-line);background:var(--m-ctrl);color:var(--m-ctrl-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .ctrl button:focus-visible{outline:2px solid #2bc59a;outline-offset:2px}
+.ctrl button[aria-pressed="false"]{opacity:.45}
 .ctrl .zoom{font-size:20px;font-weight:500}
 #compass svg{transition:transform .15s}
-.legend{position:absolute;left:12px;bottom:44px;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#c9d1df;background:rgba(14,20,34,.78);border:1px solid #2c3648;border-radius:8px;padding:6px 8px;max-width:calc(100% - 90px)}
+.scale{position:absolute;left:12px;bottom:12px;font-size:11px;color:#c9d1df;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.scale div{height:5px;border:2px solid currentColor;border-top:0;margin-top:2px}
+.mapwrap[data-look="day"] .scale{color:#3a4250;text-shadow:none}
+.legend{position:absolute;left:12px;bottom:44px;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#c9d1df;background:rgba(14,20,34,.8);border:1px solid #2c3648;border-radius:8px;padding:6px 8px;max-width:calc(100% - 90px)}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:2px;flex:none}
-.ctrl button[aria-pressed="false"]{opacity:.45}
-.scale{position:absolute;left:12px;bottom:12px;font-size:11px;color:#c9d1df;font-weight:600}
-.scale div{height:5px;border:2px solid #c9d1df;border-top:0;margin-top:2px}
-.attr{position:absolute;right:max(8px, env(safe-area-inset-right, 0px));bottom:6px;font-size:10px;color:#8592a8}
-.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#e8ecf3;color:#0e1422;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:calc(100% - 120px);text-align:center}
+.attr{position:absolute;right:max(8px, env(safe-area-inset-right, 0px));bottom:6px;font-size:10px;color:#9aa6ba;text-shadow:0 1px 2px rgba(0,0,0,.6);max-width:60%;text-align:right}
+.mapwrap[data-look="day"] .legend{background:rgba(255,255,255,.9);border-color:#d6d9de;color:#3a4250}
+.mapwrap[data-look="day"] .attr{color:#5b6676;text-shadow:none}
+.toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:#e8ecf3;color:#0e1422;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:0 4px 14px rgba(0,0,0,.35);max-width:calc(100% - 120px);text-align:center}
 .nav{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px;max-width:min(320px, calc(100% - 90px))}
 .nav .top{background:#0f7a5f;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.nav .top small{display:block;opacity:.8;font-size:11.5px}
+.nav .top small{display:block;opacity:.85;font-size:12px}
 .nav .top b{display:block;font-size:16px;line-height:1.3}
 .nav .bot{background:var(--m-ctrl);color:var(--m-ctrl-ink);border:1px solid var(--m-ctrl-line);border-radius:12px;padding:8px 12px;display:flex;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
-.nav .bot button{margin-left:auto;font:inherit;font-weight:600;font-size:12px;background:#d6336c;color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer}
-.loading{position:absolute;inset:0;display:grid;place-items:center;color:#c9d1df;font-size:14px;text-align:center;padding:16px}
+.nav .bot button{margin-left:auto;font:inherit;font-weight:600;font-size:12px;background:#d6336c;color:#fff;border:0;border-radius:8px;padding:8px 10px;cursor:pointer}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#c9d1df;font-size:14px;text-align:center;padding:16px;background:#0e1422}
 @media (max-width:760px){
   .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
   .mapwrap{grid-row:1}
@@ -116,18 +133,24 @@ body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:
   .brand h1{font-size:17px}
   .grab{display:block!important}
   .ctrl{top:auto;bottom:28px;transform:none}
+  .looks button{padding:8px 9px}
+  .legend{display:none}
+  .chips{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px;scrollbar-width:none}
+  .chip{flex:none}
 }
-.grab{display:none;width:40px;height:4px;border-radius:2px;background:var(--line);margin:-4px auto 0;border:0;padding:0;cursor:pointer}
+.grab{display:none;width:44px;height:16px;border:0;padding:6px 0;margin:-8px auto -4px;background:none;cursor:pointer}
+.grab::before{content:"";display:block;height:4px;border-radius:2px;background:var(--line)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
 </style>
-
+</head>
+<body>
 <div class="app">
   <aside class="panel" id="panel">
     <button class="grab" id="grab" aria-label="Thu gọn / mở rộng bảng"></button>
     <div class="brand"><h1>Bản đồ Phủ Lý</h1><small>Ninh Bình (trước là Hà Nam)</small></div>
     <label class="search hide-c">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Tìm cơ quan, khách sạn, tên đường…" autocomplete="off" aria-label="Tìm kiếm">
+      <input id="q" type="search" placeholder="Tìm cơ quan, quán ăn, tên đường, phường…" autocomplete="off" aria-label="Tìm kiếm">
     </label>
     <div class="tabs hide-c" role="tablist">
       <button role="tab" id="tab-find" aria-selected="true">Địa điểm</button>
@@ -144,14 +167,20 @@ body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:
       <div class="row"><button class="btn" id="swap">Đảo chiều</button><button class="btn" id="clear">Xoá tuyến</button></div>
       <div id="route-out" class="list" style="gap:6px"></div>
     </div>
-    <div class="foot hide-c">Dữ liệu © OpenStreetMap contributors (ODbL), tải ngày 23/11/2026. Khối nhà màu tối là nhà minh họa do máy tạo dọc các tuyến phố cho dễ hình dung, không phải vị trí hay hình dáng nhà thật (bấm nút hình toà nhà để tắt). Nhà sáng màu là 280 nhà thật trên OSM, chiều cao phần lớn ước tính. Thời gian đi là ước tính; khi chạy thực tế, bấm “Dẫn đường bằng Google Maps” để có tình trạng giao thông.</div>
+    <div class="stats hide-c" id="stats"></div>
+    <div class="foot hide-c">Dữ liệu © OpenStreetMap contributors (ODbL), tải tháng 12/2026. Ảnh vệ tinh: Esri, Maxar, Earthstar Geographics (có thể chụp từ 1–3 năm trước). Khối nhà màu tối ở kiểu Tối/Sáng là nhà minh họa do máy tạo dọc tuyến phố, không phải nhà thật (bấm nút hình toà nhà để tắt). Thời gian đi là ước tính; khi chạy thực tế, bấm “Dẫn đường bằng Google Maps”.</div>
   </aside>
-  <main class="mapwrap" id="wrap">
+  <main class="mapwrap" id="wrap" data-look="night">
     <div id="map"></div>
     <canvas id="ov" aria-hidden="true"></canvas>
     <div class="nav" id="nav" hidden>
       <div class="top"><small id="nav-dist">Còn 0 m</small><b id="nav-road">—</b></div>
       <div class="bot"><span id="nav-eta">—</span><button id="nav-stop">Thoát</button></div>
+    </div>
+    <div class="looks" role="group" aria-label="Kiểu bản đồ">
+      <button data-look="night" aria-pressed="true">Tối</button>
+      <button data-look="day" aria-pressed="false">Sáng</button>
+      <button data-look="sat" aria-pressed="false">Vệ tinh</button>
     </div>
     <div class="ctrl">
       <button id="compass" aria-label="Xoay về hướng Bắc"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4 10h-8z" fill="#ff5a5a"/><path d="M12 22l-4-10h8z" fill="#e8ecf3"/></svg></button>
@@ -161,42 +190,60 @@ body{background:var(--panel);color:var(--ink);font-family:var(--font);font-size:
       <button id="gen" aria-label="Bật / tắt nhà minh họa" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-3v14zm6 0V5l6-3v19zm7 0V9l5 2v10z" fill="#e8ecf3"/></svg></button>
       <button id="home" aria-label="Về trung tâm Phủ Lý"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="#e8ecf3"/></svg></button>
     </div>
-    <div class="legend" id="legend"><span><i style="background:#7083b0"></i>Nhà thật (OSM)</span><span><i style="background:#3b465e;box-shadow:inset 0 0 0 1px #5d6a86"></i>Nhà minh họa, không phải vị trí thật</span></div>
+    <div class="legend" id="legend"><span><i style="background:#7083b0"></i>Nhà thật (OSM)</span><span id="lg-gen"><i style="background:#3b465e;box-shadow:inset 0 0 0 1px #5d6a86"></i>Nhà minh họa, không phải vị trí thật</span></div>
     <div class="scale" id="scale"><span></span><div></div></div>
-    <div class="attr">© OpenStreetMap</div>
+    <div class="attr" id="attr">© OpenStreetMap</div>
     <div class="toast" id="toast" hidden></div>
-    <div class="loading" id="loading">Đang tải bản đồ…</div>
+    <div class="loading" id="loading">Đang tải bản đồ… <span id="ld-pct"></span></div>
   </main>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
+{
 (async function(){
 const $ = id => document.getElementById(id);
 if(!window.maplibregl){ $('loading').textContent='Không tải được thư viện bản đồ. Hãy kiểm tra mạng rồi tải lại trang.'; return; }
 
-/* ---------- categories + pictograms (24×24 SVG paths) ---------- */
+/* ---------- categories + pictograms (24×24 SVG paths), in display priority order ---------- */
 const CATS = {
-  gov:    {name:'Cơ quan',       color:'#c2541f', icon:'M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z'},
-  health: {name:'Bệnh viện',     color:'#e03131', icon:'M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z'},
-  hotel:  {name:'Khách sạn',     color:'#6741d9', icon:'M2 6h2.5v7H11V8.5h7.5A3.5 3.5 0 0 1 22 12v7h-2.5v-2.5h-15V19H2zM7.8 12.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z'},
-  transit:{name:'Ga, bến xe',    color:'#1c7ed6', icon:'M6 2.5h12a2.5 2.5 0 0 1 2.5 2.5v11.5a2 2 0 0 1-1.2 1.8V21h-3v-2.2H7.7V21h-3v-2.7a2 2 0 0 1-1.2-1.8V5A2.5 2.5 0 0 1 6 2.5zM6 6v5.5h12V6zm1.8 7.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm8.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z'},
-  bank:   {name:'Ngân hàng',     color:'#3b5bdb', icon:'M12 2l10 5v2.5H2V7zM4 11h3v7H4zm6.5 0h3v7h-3zM17 11h3v7h-3zM2 19.5h20V22H2z'},
-  fuel:   {name:'Cây xăng',      color:'#2f9e44', icon:'M5 2.5h8A1.5 1.5 0 0 1 14.5 4v17.5h-11V4A1.5 1.5 0 0 1 5 2.5zM6 5.5V10h6V5.5zM15.5 7l4 4v7.3a2.7 2.7 0 0 1-5.4 0V15h1.7v3.3a1 1 0 0 0 2 0v-6.6l-2.3-2.3z'},
-  edu:    {name:'Trường học',    color:'#e8590c', icon:'M12 3L1 8.5l11 5.5 9-4.5V16h2V8.5zM5.5 12.6v4.1c0 1.9 2.9 3.3 6.5 3.3s6.5-1.4 6.5-3.3v-4.1L12 15.9z'},
-  shop:   {name:'Chợ, siêu thị', color:'#ae3ec9', icon:'M5.5 8h13l1.2 13.5H4.3zM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8h-2.2V6.5a1.3 1.3 0 0 0-2.6 0V8z'},
-  sight:  {name:'Đền, chùa, công viên', color:'#d4a017', icon:'M12 1.5l3.5 3.5h-7zM3 7h18l-3.5 3.5h-11zM7 11.5h10V13H7zM5.5 16.5h13L16 13.5H8zM7.2 16.5h2.3V21H7.2zm7.3 0h2.3V21h-2.3zM3.5 21h17v1.5h-17z'},
+  gov:     {name:'Cơ quan',        color:'#c2541f', p:0, icon:'M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z'},
+  health:  {name:'Bệnh viện, phòng khám', color:'#e03131', p:0, icon:'M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z'},
+  transit: {name:'Ga, bến xe',     color:'#1c7ed6', p:0, icon:'M6 2.5h12a2.5 2.5 0 0 1 2.5 2.5v11.5a2 2 0 0 1-1.2 1.8V21h-3v-2.2H7.7V21h-3v-2.7a2 2 0 0 1-1.2-1.8V5A2.5 2.5 0 0 1 6 2.5zM6 6v5.5h12V6zm1.8 7.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm8.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z'},
+  hotel:   {name:'Khách sạn, nhà nghỉ', color:'#6741d9', p:1, icon:'M2 6h2.5v7H11V8.5h7.5A3.5 3.5 0 0 1 22 12v7h-2.5v-2.5h-15V19H2zM7.8 12.2a2.2 2.2 0 1 1 0-4.4 2.2 2.2 0 0 1 0 4.4z'},
+  sight:   {name:'Đền, chùa, di tích', color:'#d4a017', p:1, icon:'M12 1.5l3.5 3.5h-7zM3 7h18l-3.5 3.5h-11zM7 11.5h10V13H7zM5.5 16.5h13L16 13.5H8zM7.2 16.5h2.3V21H7.2zm7.3 0h2.3V21h-2.3zM3.5 21h17v1.5h-17z'},
+  edu:     {name:'Trường học',     color:'#e8590c', p:1, icon:'M12 3L1 8.5l11 5.5 9-4.5V16h2V8.5zM5.5 12.6v4.1c0 1.9 2.9 3.3 6.5 3.3s6.5-1.4 6.5-3.3v-4.1L12 15.9z'},
+  bank:    {name:'Ngân hàng, ATM', color:'#3b5bdb', p:2, icon:'M12 2l10 5v2.5H2V7zM4 11h3v7H4zm6.5 0h3v7h-3zM17 11h3v7h-3zM2 19.5h20V22H2z'},
+  fuel:    {name:'Cây xăng',       color:'#2f9e44', p:2, icon:'M5 2.5h8A1.5 1.5 0 0 1 14.5 4v17.5h-11V4A1.5 1.5 0 0 1 5 2.5zM6 5.5V10h6V5.5zM15.5 7l4 4v7.3a2.7 2.7 0 0 1-5.4 0V15h1.7v3.3a1 1 0 0 0 2 0v-6.6l-2.3-2.3z'},
+  shop:    {name:'Chợ, siêu thị',  color:'#ae3ec9', p:2, icon:'M5.5 8h13l1.2 13.5H4.3zM8.5 8V6.5a3.5 3.5 0 0 1 7 0V8h-2.2V6.5a1.3 1.3 0 0 0-2.6 0V8z'},
+  pharmacy:{name:'Nhà thuốc',      color:'#0ca678', p:2, icon:'M7 2.5h10v4H7zM5 7.5h14V21H5zm5.5 3v2.5H8v3h2.5V19h3v-2.5H16v-3h-2.5v-2.5z'},
+  food:    {name:'Quán ăn',        color:'#f76707', p:3, icon:'M6 2h1.5v6.5H9V2h1.5v6.5H12V2h1.5v7.5A3 3 0 0 1 11 12.4V22H8.5v-9.6A3 3 0 0 1 6 9.5zM17 2c1.7 0 3 2.2 3 6v5h-2v9h-2.5V2z'},
+  cafe:    {name:'Cà phê',         color:'#9c6644', p:3, icon:'M3 7h14v6a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zm14 1.5h1.5a3 3 0 0 1 0 6H17v-2h1.5a1 1 0 0 0 0-2H17zM3 20.5h15V22H3z'},
+  parking: {name:'Bãi đỗ xe',      color:'#1971c2', p:3, icon:'M4 3h16v18H4zm5 3v12h2.6v-4H14a4 4 0 0 0 0-8zm2.6 2.3H14a1.7 1.7 0 0 1 0 3.4h-2.4z'},
+  sport:   {name:'Thể thao, công viên', color:'#37b24d', p:3, icon:'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 0 0-7.9 6.6h3.3L12 7.3l4.6 3.3h3.3A8 8 0 0 0 12 4zm-4.6 8.6H4.1a8 8 0 0 0 4.4 6.2zm9.2 0-1.1 6.2a8 8 0 0 0 4.4-6.2z'},
+  store:   {name:'Cửa hàng',       color:'#c2255c', p:4, icon:'M3 3h8.5L21 12.5 12.5 21 3 11.5zm4.5 2.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'},
+  office:  {name:'Văn phòng, công ty', color:'#5c677a', p:4, icon:'M9 3h6a1.5 1.5 0 0 1 1.5 1.5V6H21v14H3V6h4.5V4.5A1.5 1.5 0 0 1 9 3zm0 1.8V6h6V4.8zM3 11h18v1.6H3z'},
+  service: {name:'Tiện ích khác',  color:'#7d8794', p:4, icon:'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1.3 8v8h2.6v-8zm1.3-4.5a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z'},
 };
+const CAT_KEYS = Object.keys(CATS);
 const ICON = {}; for(const k in CATS) ICON[k]=new Path2D(CATS[k].icon);
 const svgIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="${CATS[k].color}" fill-rule="evenodd" d="${CATS[k].icon}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const SPEED = [60,45,35,30,25,20,12];           // km/h by road class, for ETA
+const SPEED = [60,45,35,30,25,20,12,10];          // km/h by road class (0–7), for ETA
 const LAT0 = 20.5455, LON0 = 105.9135;
 const KX = 111320*Math.cos(LAT0*Math.PI/180), KY = 110574;
+const BASE = (location.origin + location.pathname).replace(/[^/]*$/, '');
 
+/* ---------- load data with progress ---------- */
 let D;
-try { D = await fetch('data.json').then(r => { if(!r.ok) throw 0; return r.json(); }); }
-catch(e){ $('loading').textContent = 'Không tải được dữ liệu bản đồ. Hãy tải lại trang.'; return; }
+try {
+  const r = await fetch('data.json'); if(!r.ok) throw 0;
+  const reader = r.body && r.body.getReader ? r.body.getReader() : null;
+  if(reader){ const parts=[]; let got=0; for(;;){ const {done,value}=await reader.read(); if(done) break; parts.push(value); got+=value.length; $('ld-pct').textContent=(got/1048576).toFixed(1)+' MB'; }
+    const all=new Uint8Array(got); let o=0; for(const p of parts){ all.set(p,o); o+=p.length; } D=JSON.parse(new TextDecoder().decode(all)); }
+  else D = await r.json();
+} catch(e){ $('loading').textContent = 'Không tải được dữ liệu bản đồ. Hãy tải lại trang.'; return; }
 const Q = D.q;
 
 /* ---------- decode ---------- */
@@ -205,21 +252,26 @@ function dec(a){
   for(let i=0;i<a.length;i+=2){ x+=a[i]; y+=a[i+1]; ints.push(x,y); ll.push([x/Q,y/Q]); }
   return {ll, ints};
 }
+const decLL = a => dec(a).ll;
 const toM = (lon,lat) => [(lon-LON0)*KX, -(lat-LAT0)*KY];
-const roads = D.roads.map(([c,name,ref,fl,g]) => { const d=dec(g); return {c,name,ref,oneway:fl&1,bridge:(fl&2)?1:0,ll:d.ll,ints:d.ints}; });
-const pois = D.pois.map(([cat,name,x,y,addr,phone,hours],i) => ({i,cat,name,lon:x/Q,lat:y/Q,addr,phone,hours}));
+const roads = D.roads.map(([c,name,ref,fl,lanes,ms,g]) => { const d=dec(g); return {c,name,ref,oneway:fl&1,bridge:(fl&2)?1:0,tunnel:(fl&4)?1:0,lanes,ms,ll:d.ll,ints:d.ints}; });
+const pois = D.pois.map(([cat,name,x,y,addr,phone,hours,web],i) => ({i,cat:CATS[cat]?cat:'service',name,lon:x/Q,lat:y/Q,addr,phone,hours,web}));
+const places = (D.places||[]).map(([rank,name,x,y]) => ({rank,name,lon:x/Q,lat:y/Q}));
 
 const fc = feats => ({type:'FeatureCollection', features:feats});
 const line = (coords, props) => ({type:'Feature', properties:props||{}, geometry:{type:'LineString', coordinates:coords}});
 const poly = (ring, props) => { if(ring.length && (ring[0][0]!==ring[ring.length-1][0]||ring[0][1]!==ring[ring.length-1][1])) ring=ring.concat([ring[0]]);
   return {type:'Feature', properties:props||{}, geometry:{type:'Polygon', coordinates:[ring]}}; };
 
-const roadsGJ = fc(roads.map(r => line(r.ll, {c:r.c, b:r.bridge, o:r.oneway})));
-const waterGJ = fc(D.water.map(([n,g]) => poly(dec(g).ll)));
-const riverGJ = fc(D.rivers.map(([big,n,g]) => line(dec(g).ll, {big})));
-const railGJ  = fc(D.rail.map(g => line(dec(g).ll)));
-const parkGJ  = fc(D.parks.map(([n,g]) => poly(dec(g).ll)));
-const bldFeats = (D.bld||[]).map(([h,est,g]) => poly(dec(g).ll, {h, g:0}));
+const roadsGJ = fc(roads.map(r => line(r.ll, {c:r.c, b:r.bridge, o:r.oneway, l:r.lanes})));
+const areaGJ  = fc(D.areas.map(([k,n,g]) => poly(decLL(g), {k})));
+const riverGJ = fc(D.rivers.map(([k,n,g]) => line(decLL(g), {k})));
+const railGJ  = fc(D.rail.map(g => line(decLL(g))));
+const adminGJ = fc((D.admin||[]).map(([lvl,g]) => line(decLL(g), {lvl})));
+const houseNums = [];
+const bldFeats = (D.bld||[]).map(([h,est,hn,g]) => { const ll=decLL(g);
+  if(hn){ let sx=0,sy=0; ll.forEach(p=>{sx+=p[0];sy+=p[1];}); houseNums.push({t:hn,lon:sx/ll.length,lat:sy/ll.length}); }
+  return poly(ll, {h, g:0}); });
 // Illustrative blocks (g:1): not real buildings — generated along streets so the 3D view reads like a town.
 const G = D.gen||[];
 for(let i=0;i<G.length;i+=6){
@@ -229,75 +281,131 @@ for(let i=0;i<G.length;i+=6){
   bldFeats.push(poly(ring,{h, g:1}));
 }
 const bldGJ = fc(bldFeats);
+const nReal = (D.bld||[]).length, nGen = G.length/6;
+
+/* ---------- looks (palettes) ---------- */
+const AREA_COL = {
+  //        res       com       ind       farm      cem       wood      inst      park'g    pitch     park      water     wetland   constr
+  night: ['#151c2c','#1b1d33','#1c1f2a','#122019','#182119','#0f2519','#1d1a2c','#1b2232','#123026','#13281f','#1a3657','#163040','#1f1d22'],
+  day:   ['#e8e5df','#f1e2e1','#e5dfe9','#e2ecd0','#d5e2d0','#c4ddb9','#f3ecd7','#e4e4e4','#cbe7c4','#cce7c0','#a6cbe9','#c3dfe0','#e8e3d4'],
+};
+const LOOK = {
+  night:{bg:'#0e1422', water:'#1a3657', rail:'#59627a', railTie:'#0e1422',
+    caseC:['#aab3c5','#aab3c5','#98a1b4','#7d879c','#6b7489','#4c5568','#454d5f','#3d4556'],
+    roadC:['#4d5567','#4d5567','#465063','#414a5c','#3b4355','#323a4b','#2e3545','#2a3040'],
+    foot:'#5b6680', centreY:'#f2c94c', centreW:'#d7dce6', admin:'#b9a2ff',
+    bReal:['#5a6d98','#6b80ae','#8297c6'], bGen:['#323b50','#3b465e','#47546f'],
+    label:'#dfe5ee', halo:'rgba(14,20,34,.92)', waterLabel:'#6f9bd1', place:'#c5b8ff', placeHalo:'rgba(14,20,34,.9)', poiText:'#f1f4f9'},
+  day:{bg:'#eef0eb', water:'#a6cbe9', rail:'#8a8f98', railTie:'#eef0eb',
+    caseC:['#d58a3c','#d58a3c','#d9a94f','#c9ccd3','#c3c7ce','#cdd1d7','#d2d5da','#c8b9a4'],
+    roadC:['#f7b267','#f7b267','#fcd98a','#fff1c2','#ffffff','#ffffff','#ffffff','#efe6d6'],
+    foot:'#b49f84', centreY:'#e0a12b', centreW:'#c9cdd3', admin:'#8e6cc4',
+    bReal:['#cfc6ba','#c7bdb0','#b9ae9f'], bGen:['#e2ddd4','#dcd6cc','#d3ccc1'],
+    label:'#2f3744', halo:'rgba(255,255,255,.95)', waterLabel:'#3d6f9a', place:'#6a4fa3', placeHalo:'rgba(255,255,255,.9)', poiText:'#1f2733'},
+  sat:{bg:'#10161f', water:'rgba(0,0,0,0)', rail:'rgba(255,255,255,.55)', railTie:'rgba(0,0,0,0)',
+    caseC:Array(8).fill('rgba(0,0,0,0)'),
+    roadC:['#ffc45c','#ffc45c','#ffe28c','#9fd0ff','#9fd0ff','#ffffff','#e9edf2','#d9cbb5'],
+    foot:'rgba(255,255,255,.55)', centreY:'rgba(255,214,90,.9)', centreW:'rgba(255,255,255,.7)', admin:'#e3d4ff',
+    bReal:['#000','#000','#000'], bGen:['#000','#000','#000'],
+    label:'#ffffff', halo:'rgba(0,0,0,.78)', waterLabel:'#cfe6ff', place:'#ffe9a8', placeHalo:'rgba(0,0,0,.8)', poiText:'#ffffff'},
+};
+let look = 'night';
+try { const s = localStorage.getItem('phuly-look'); if(LOOK[s]) look = s; } catch(e){}
 
 /* ---------- map ---------- */
 const ZS = [[12,0.12],[15,0.9],[18,7.2]];
-const lw = (w) => ['interpolate',['exponential',2],['zoom'], ...ZS.flatMap(([z,k])=>[z, w*k])];
 const lwBy = (f) => ['interpolate',['exponential',2],['zoom'], ...ZS.flatMap(([z,k])=>[z, f(k)])];
-const byClass = (vals) => ['match',['get','c'],0,vals[0],1,vals[1],2,vals[2],3,vals[3],4,vals[4],5,vals[5],vals[6]];
+const byClass = (vals) => ['match',['get','c'],0,vals[0],1,vals[1],2,vals[2],3,vals[3],4,vals[4],5,vals[5],6,vals[6],vals[7]];
+const W = [26,24,20,16,12,8,6,4.5];
 const map = new maplibregl.Map({
   container:'map', attributionControl:false, maxPitch:70, minZoom:11.5, maxZoom:19.5,
   center:[105.9135,20.5445], zoom:14.6, pitch:55, bearing:-18,
   maxBounds:[[105.80,20.44],[106.03,20.65]],
-  style:{version:8, sources:{}, layers:[{id:'bg', type:'background', paint:{'background-color':'#0e1422'}}]},
+  style:{version:8, sources:{}, layers:[{id:'bg', type:'background', paint:{'background-color':LOOK[look].bg}}]},
 });
+let loaded=false;
 map.on('load', () => {
-  map.addSource('park',{type:'geojson',data:parkGJ});
-  map.addSource('water',{type:'geojson',data:waterGJ});
-  map.addSource('river',{type:'geojson',data:riverGJ});
-  map.addSource('rail',{type:'geojson',data:railGJ});
-  map.addSource('roads',{type:'geojson',data:roadsGJ});
-  map.addSource('bld',{type:'geojson',data:bldGJ});
-  map.addSource('route',{type:'geojson',data:fc([])});
-  map.addSource('hl',{type:'geojson',data:fc([])});
-  map.addLayer({id:'park',type:'fill',source:'park',paint:{'fill-color':'#13261f'}});
-  map.addLayer({id:'water',type:'fill',source:'water',paint:{'fill-color':'#1a3657'}});
-  map.addLayer({id:'river',type:'line',source:'river',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a3657','line-width':lwBy(k=>['case',['==',['get','big'],1], 60*k, 10*k])}});
-  map.addLayer({id:'rail',type:'line',source:'rail',paint:{'line-color':'#59627a','line-width':['interpolate',['linear'],['zoom'],12,1,17,3]}});
-  map.addLayer({id:'rail-tie',type:'line',source:'rail',paint:{'line-color':'#0e1422','line-width':['interpolate',['linear'],['zoom'],12,.4,17,1.4],'line-dasharray':[2,2]}});
-  const W = [26,24,20,16,12,8,6];
+  const src = (id,data) => map.addSource(id,{type:'geojson',data});
+  map.addSource('sat-lo',{type:'raster',tiles:[BASE+'sat/{z}/{x}/{y}.jpg'],tileSize:512,minzoom:12,maxzoom:14,bounds:[105.86,20.49,105.97,20.60]});
+  map.addSource('sat-hi',{type:'raster',tiles:[BASE+'sat/{z}/{x}/{y}.jpg'],tileSize:512,minzoom:15,maxzoom:16,bounds:[105.884,20.514,105.946,20.576]});
+  src('area',areaGJ); src('river',riverGJ); src('rail',railGJ); src('roads',roadsGJ); src('admin',adminGJ);
+  src('bld',bldGJ); src('route',fc([])); src('hl',fc([]));
+  map.addLayer({id:'sat-lo',type:'raster',source:'sat-lo',layout:{visibility:'none'},paint:{'raster-fade-duration':150}});
+  map.addLayer({id:'sat-hi',type:'raster',source:'sat-hi',layout:{visibility:'none'},paint:{'raster-fade-duration':150}});
+  map.addLayer({id:'area',type:'fill',source:'area',filter:['!=',['get','k'],10],paint:{'fill-color':'#000'}});
+  map.addLayer({id:'water',type:'fill',source:'area',filter:['==',['get','k'],10],paint:{'fill-color':'#000'}});
+  map.addLayer({id:'river',type:'line',source:'river',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-width':lwBy(k=>['match',['get','k'],2,55*k,1,10*k,Math.max(1,4*k)])}});
+  map.addLayer({id:'admin',type:'line',source:'admin',filter:['>=',['get','lvl'],7],paint:{'line-color':'#000','line-width':['interpolate',['linear'],['zoom'],12,1,17,2.2],'line-dasharray':[4,2.5],'line-opacity':.85}});
+  map.addLayer({id:'rail',type:'line',source:'rail',paint:{'line-color':'#000','line-width':['interpolate',['linear'],['zoom'],12,1,17,3]}});
+  map.addLayer({id:'rail-tie',type:'line',source:'rail',paint:{'line-color':'#000','line-width':['interpolate',['linear'],['zoom'],12,.4,17,1.4],'line-dasharray':[2,2]}});
+  map.addLayer({id:'foot',type:'line',source:'roads',filter:['==',['get','c'],8],minzoom:15,paint:{'line-color':'#000','line-width':['interpolate',['linear'],['zoom'],15,.6,18,2],'line-dasharray':[2,1.5]}});
   for(const b of [0,1]){
-    const f = ['==',['get','b'],b];
-    map.addLayer({id:'case'+b,type:'line',source:'roads',filter:f,layout:{'line-cap':'round','line-join':'round'},
-      paint:{'line-color':byClass(['#aab3c5','#aab3c5','#98a1b4','#7d879c','#6b7489','#4c5568','#454d5f']),'line-width':lwBy(k=>byClass(W.map(w=>w*1.14*k+1.2)))}});
-    map.addLayer({id:'road'+b,type:'line',source:'roads',filter:f,layout:{'line-cap':'round','line-join':'round'},
-      paint:{'line-color':byClass(['#4d5567','#4d5567','#465063','#414a5c','#3b4355','#323a4b','#2e3545']),'line-width':lwBy(k=>byClass(W.map(w=>w*k)))}});
-    // centre markings: solid yellow on trunk/primary, dashed white on secondary/tertiary/residential
-    map.addLayer({id:'cl-y'+b,type:'line',source:'roads',filter:['all',f,['<=',['get','c'],2],['==',['get','o'],0]],minzoom:14.5,
-      paint:{'line-color':'#f2c94c','line-width':['interpolate',['linear'],['zoom'],14.5,.6,18,2.2]}});
-    map.addLayer({id:'cl-w'+b,type:'line',source:'roads',filter:['all',f,['>=',['get','c'],3],['<=',['get','c'],5]],minzoom:15.5,
-      paint:{'line-color':'#d7dce6','line-opacity':.75,'line-width':['interpolate',['linear'],['zoom'],15.5,.5,18,1.6],'line-dasharray':[3,3]}});
-    map.addLayer({id:'ln-w'+b,type:'line',source:'roads',filter:['all',f,['<=',['get','c'],2]],minzoom:16,
-      paint:{'line-color':'#d7dce6','line-opacity':.55,'line-width':1,'line-dasharray':[4,4],'line-offset':['interpolate',['exponential',2],['zoom'],16,5,18,20]}});
+    const f = ['all',['==',['get','b'],b],['<=',['get','c'],7]];
+    map.addLayer({id:'case'+b,type:'line',source:'roads',filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-width':lwBy(k=>byClass(W.map(w=>w*1.14*k+1.2)))}});
+    map.addLayer({id:'road'+b,type:'line',source:'roads',filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-width':lwBy(k=>byClass(W.map(w=>w*k)))}});
+    map.addLayer({id:'cl-y'+b,type:'line',source:'roads',filter:['all',['==',['get','b'],b],['<=',['get','c'],2],['==',['get','o'],0]],minzoom:14.5,
+      paint:{'line-color':'#000','line-width':['interpolate',['linear'],['zoom'],14.5,.6,18,2.2]}});
+    map.addLayer({id:'cl-w'+b,type:'line',source:'roads',filter:['all',['==',['get','b'],b],['>=',['get','c'],3],['<=',['get','c'],5]],minzoom:15.5,
+      paint:{'line-color':'#000','line-opacity':.75,'line-width':['interpolate',['linear'],['zoom'],15.5,.5,18,1.6],'line-dasharray':[3,3]}});
+    map.addLayer({id:'ln-w'+b,type:'line',source:'roads',filter:['all',['==',['get','b'],b],['<=',['get','c'],4],['any',['<=',['get','c'],2],['>=',['get','l'],4]]],minzoom:16,
+      paint:{'line-color':'#000','line-opacity':.55,'line-width':1,'line-dasharray':[4,4],'line-offset':['interpolate',['exponential',2],['zoom'],16,5,18,20]}});
   }
-  map.addLayer({id:'hl',type:'line',source:'hl',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2bc59a','line-opacity':.55,'line-width':['interpolate',['linear'],['zoom'],12,5,18,22]}});
-  map.addLayer({id:'route-glow',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2bc59a','line-opacity':.25,'line-width':['interpolate',['linear'],['zoom'],12,10,18,34],'line-blur':4}});
+  map.addLayer({id:'hl',type:'line',source:'hl',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2bc59a','line-opacity':.6,'line-width':['interpolate',['linear'],['zoom'],12,5,18,22]}});
+  map.addLayer({id:'route-glow',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2bc59a','line-opacity':.3,'line-width':['interpolate',['linear'],['zoom'],12,10,18,34],'line-blur':4}});
   map.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#22d3a0','line-width':['interpolate',['linear'],['zoom'],12,4,18,14]}});
-  map.addLayer({id:'bld',type:'fill-extrusion',source:'bld',minzoom:13.5,paint:{
-    'fill-extrusion-color':['case',['==',['get','g'],1],
-       ['interpolate',['linear'],['get','h'],6,'#323b50',14,'#3b465e',30,'#47546f'],
-       ['interpolate',['linear'],['get','h'],3,'#5a6d98',12,'#6b80ae',30,'#8297c6']],
-    'fill-extrusion-height':['get','h'],'fill-extrusion-base':0,
+  map.addLayer({id:'bld-line',type:'line',source:'bld',filter:['==',['get','g'],0],minzoom:14.5,layout:{visibility:'none'},paint:{'line-color':'rgba(255,214,120,.85)','line-width':['interpolate',['linear'],['zoom'],14.5,.5,18,1.6]}});
+  map.addLayer({id:'bld',type:'fill-extrusion',source:'bld',minzoom:13.5,paint:{'fill-extrusion-color':'#000','fill-extrusion-height':['get','h'],'fill-extrusion-base':0,
     'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],13.5,0,14.5,.92]}});
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:.35,position:[1.2,210,40]});
-  $('loading').remove(); drawOverlay();
+  loaded=true; applyLook(look); $('loading').remove(); drawOverlay();
 });
 
-/* ---------- overlay: road names, POI icons, pins ---------- */
+function applyLook(name){
+  look=name; const L=LOOK[name], sat=name==='sat';
+  try { localStorage.setItem('phuly-look', name); } catch(e){}
+  $('wrap').dataset.look=name;
+  document.querySelectorAll('.looks button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.look===name));
+  $('attr').textContent = sat ? 'Ảnh vệ tinh: Esri, Maxar, Earthstar Geographics · © OpenStreetMap' : '© OpenStreetMap';
+  if(!loaded) return;
+  const P=(id,prop,v)=>map.setPaintProperty(id,prop,v), V=(id,on)=>map.setLayoutProperty(id,'visibility',on?'visible':'none');
+  P('bg','background-color',L.bg);
+  V('sat-lo',sat); V('sat-hi',sat);
+  V('area',!sat); if(!sat) P('area','fill-color',['match',['get','k'],...AREA_COL[name].flatMap((c,i)=>[i,c]),AREA_COL[name][0]]);
+  V('water',!sat); P('water','fill-color',L.water);
+  V('river',!sat); P('river','line-color',L.water);
+  P('admin','line-color',L.admin); P('rail','line-color',L.rail); P('rail-tie','line-color',L.railTie); P('foot','line-color',L.foot);
+  for(const b of [0,1]){
+    V('case'+b,!sat); P('case'+b,'line-color',byClass(L.caseC)); P('road'+b,'line-color',byClass(L.roadC));
+    P('road'+b,'line-width', sat ? ['interpolate',['linear'],['zoom'],12,byClass([1.6,1.6,1.4,1.2,1,.5,.4,.4]),17,byClass([4,4,3.4,2.8,2.4,1.6,1.2,1])] : lwBy(k=>byClass(W.map(w=>w*k))));
+    P('road'+b,'line-opacity', sat ? ['match',['get','c'],0,.9,1,.9,2,.9,3,.85,4,.8,.6] : 1);
+    V('cl-y'+b,!sat); V('cl-w'+b,!sat); V('ln-w'+b,!sat);
+    P('cl-y'+b,'line-color',L.centreY); P('cl-w'+b,'line-color',L.centreW); P('ln-w'+b,'line-color',L.centreW);
+  }
+  V('bld',!sat); V('bld-line',sat);
+  P('bld','fill-extrusion-color',['case',['==',['get','g'],1],
+     ['interpolate',['linear'],['get','h'],6,L.bGen[0],14,L.bGen[1],30,L.bGen[2]],
+     ['interpolate',['linear'],['get','h'],3,L.bReal[0],12,L.bReal[1],30,L.bReal[2]]]);
+  map.setLight({anchor:'viewport',color:'#ffffff',intensity:name==='day'?.5:.35,position:[1.2,210,40]});
+  $('legend').hidden = sat; $('gen').hidden = sat;
+  map.triggerRepaint();
+}
+document.querySelectorAll('.looks button').forEach(b=>b.onclick=()=>applyLook(b.dataset.look));
+applyLook(look);
+
+/* ---------- overlay: road names, place names, POI icons, house numbers, pins ---------- */
 const ov=$('ov'), ctx=ov.getContext('2d'); let DPR=1, OW=0, OH=0;
 function sizeOv(){ DPR=Math.min(devicePixelRatio||1,2.5); OW=ov.clientWidth; OH=ov.clientHeight; ov.width=Math.round(OW*DPR); ov.height=Math.round(OH*DPR); }
 const FONT='"Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif';
-const MINZ=[12.3,12.3,12.8,13.8,14.8,15.8,16.8];
+const MINZ=[12.3,12.3,12.8,13.8,14.8,15.8,16.6,17.2,17.6];
 const labelCands=[];
 for(const r of roads){
   if(!r.name||r.ll.length<2) continue;
-  // longest run of nearly-straight consecutive segments → label along its chord
   const m=r.ll.map(p=>toM(p[0],p[1]));
-  let bs=0,be=1,bl=0, rs=0, rl=0, prevAng=null;
+  let bs=0,be=1,bl=0,rs=0,prevAng=null;
   for(let i=0;i<m.length-1;i++){
-    const dx=m[i+1][0]-m[i][0], dy=m[i+1][1]-m[i][1], l=Math.hypot(dx,dy), ang=Math.atan2(dy,dx);
-    if(prevAng!==null){ let d=Math.abs(ang-prevAng); if(d>Math.PI) d=2*Math.PI-d; if(d>0.35){ rs=i; rl=0; } }
-    rl+=l; prevAng=ang;
+    const dx=m[i+1][0]-m[i][0], dy=m[i+1][1]-m[i][1], ang=Math.atan2(dy,dx);
+    if(prevAng!==null){ let d=Math.abs(ang-prevAng); if(d>Math.PI) d=2*Math.PI-d; if(d>0.35) rs=i; }
+    prevAng=ang;
     const chord=Math.hypot(m[i+1][0]-m[rs][0], m[i+1][1]-m[rs][1]);
     if(chord>bl){ bl=chord; bs=rs; be=i+1; }
   }
@@ -305,51 +413,74 @@ for(const r of roads){
   labelCands.push({c:r.c,name:r.name,len:bl,a:r.ll[bs],b:r.ll[be]});
 }
 labelCands.sort((a,b)=>a.c-b.c||b.len-a.len);
-const waterLabels=[]; D.rivers.forEach(([big,n,g])=>{ if(n&&big){ const ll=dec(g).ll; const m=Math.floor(ll.length/2); if(ll.length>2) waterLabels.push({name:n,a:ll[m-1],b:ll[m]}); }});
-D.water.forEach(([n,g])=>{ if(!n) return; const ll=dec(g).ll; let sx=0,sy=0; ll.forEach(p=>{sx+=p[0];sy+=p[1];}); waterLabels.push({name:n,pt:[sx/ll.length,sy/ll.length]}); });
+const waterLabels=[];
+D.rivers.forEach(([k,n,g])=>{ if(n&&k>=1){ const ll=decLL(g); const m=Math.floor(ll.length/2); if(ll.length>2) waterLabels.push({name:n,a:ll[m-1],b:ll[m]}); }});
+D.areas.forEach(([k,n,g])=>{ if(!n||k!==10) return; const ll=decLL(g); let sx=0,sy=0; ll.forEach(p=>{sx+=p[0];sy+=p[1];}); waterLabels.push({name:n,pt:[sx/ll.length,sy/ll.length]}); });
+const PLACE_Z=[11.5,12.8,13.8,15.2,16.4];
 
-let filter=new Set(Object.keys(CATS)), selected=null, route=null, A=null, B=null, picking=null, car=null;
+let filter=new Set(CAT_KEYS), selected=null, route=null, A=null, B=null, picking=null, car=null;
 let poiHits=[];
 function overlaps(b,boxes){ for(const o of boxes) if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]) return true; return false; }
+function txt(t,x,y,fill,halo,w){ ctx.strokeStyle=halo; ctx.lineWidth=w||3.5; ctx.strokeText(t,x,y); ctx.fillStyle=fill; ctx.fillText(t,x,y); }
 function drawOverlay(){
   if(!OW) sizeOv();
+  const L=LOOK[look];
   ctx.setTransform(DPR,0,0,DPR,0,0); ctx.clearRect(0,0,OW,OH);
-  const z=map.getZoom(), boxes=[], used=new Set(), horizon = OH*0.08;
+  const z=map.getZoom(), boxes=[], used=new Set(), horizon = OH*0.06;
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineJoin='round';
+  // place names (wards, villages, hamlets)
+  for(const p of places){
+    if(z<PLACE_Z[p.rank]||z>PLACE_Z[p.rank]+4.5) continue;
+    const s=map.project([p.lon,p.lat]); if(s.x<0||s.y<horizon||s.x>OW||s.y>OH) continue;
+    const size=[18,15,13.5,12,11][p.rank];
+    ctx.font=`${p.rank<=1?700:600} ${size}px ${FONT}`; const t=p.rank<=2?p.name.toUpperCase():p.name;
+    if('letterSpacing' in ctx) ctx.letterSpacing = p.rank<=2?'1.5px':'0px';
+    const tw=ctx.measureText(t).width; const bx=[s.x-tw/2-4,s.y-size,s.x+tw/2+4,s.y+size]; if(overlaps(bx,boxes)) continue;
+    boxes.push(bx); txt(t,s.x,s.y,L.place,L.placeHalo,4);
+  }
+  if('letterSpacing' in ctx) ctx.letterSpacing='0px';
   // water names
   ctx.font='italic 500 12.5px '+FONT;
   for(const w of waterLabels){ if(z<13||used.has(w.name)) continue;
     let p, ang=0; if(w.pt){ p=map.project(w.pt); } else { const a=map.project(w.a), b=map.project(w.b); p={x:(a.x+b.x)/2,y:(a.y+b.y)/2}; ang=Math.atan2(b.y-a.y,b.x-a.x); if(ang>Math.PI/2)ang-=Math.PI; if(ang<-Math.PI/2)ang+=Math.PI; }
     if(p.x<0||p.y<horizon||p.x>OW||p.y>OH) continue; const tw=ctx.measureText(w.name).width; const bx=[p.x-tw/2-4,p.y-10,p.x+tw/2+4,p.y+10]; if(overlaps(bx,boxes)) continue;
-    boxes.push(bx); used.add(w.name); ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(ang); ctx.fillStyle='#6f9bd1'; ctx.fillText(w.name,0,0); ctx.restore(); }
+    boxes.push(bx); used.add(w.name); ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(ang);
+    if(look==='sat') txt(w.name,0,0,L.waterLabel,L.halo,3); else { ctx.fillStyle=L.waterLabel; ctx.fillText(w.name,0,0); } ctx.restore(); }
   // road names along the road
   let n=0;
-  for(const L of labelCands){
-    if(z<MINZ[L.c]||used.has(L.name)||n>70) continue;
-    const a=map.project(L.a), b=map.project(L.b); const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+  for(const L2 of labelCands){
+    if(z<MINZ[L2.c]||used.has(L2.name)||n>80) continue;
+    const a=map.project(L2.a), b=map.project(L2.b); const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
     if(mx<-40||my<horizon||mx>OW+40||my>OH+20) continue;
-    const size=L.c<=2?12.5:L.c<=4?11.5:10.5; ctx.font='italic 500 '+size+'px '+FONT;
-    const tw=ctx.measureText(L.name).width; const segLen=Math.hypot(b.x-a.x,b.y-a.y); if(segLen<tw+10) continue;
+    const size=L2.c<=2?12.5:L2.c<=4?11.5:10.5; ctx.font='italic 500 '+size+'px '+FONT;
+    const tw=ctx.measureText(L2.name).width; const segLen=Math.hypot(b.x-a.x,b.y-a.y); if(segLen<tw+10) continue;
     let ang=Math.atan2(b.y-a.y,b.x-a.x); if(ang>Math.PI/2)ang-=Math.PI; if(ang<-Math.PI/2)ang+=Math.PI;
     const hw=Math.abs(Math.cos(ang))*tw/2+Math.abs(Math.sin(ang))*7, hh=Math.abs(Math.sin(ang))*tw/2+Math.abs(Math.cos(ang))*7;
     const bx=[mx-hw-2,my-hh-2,mx+hw+2,my+hh+2]; if(overlaps(bx,boxes)) continue;
-    boxes.push(bx); used.add(L.name); n++;
-    ctx.save(); ctx.translate(mx,my); ctx.rotate(ang); ctx.strokeStyle='rgba(14,20,34,.9)'; ctx.lineWidth=3.5; ctx.strokeText(L.name,0,0); ctx.fillStyle='#dfe5ee'; ctx.fillText(L.name,0,0); ctx.restore();
+    boxes.push(bx); used.add(L2.name); n++;
+    ctx.save(); ctx.translate(mx,my); ctx.rotate(ang); txt(L2.name,0,0,L.label,L.halo); ctx.restore();
   }
-  // POIs
+  // house numbers at street level
+  if(z>=17.6){ ctx.font='500 10px '+FONT;
+    for(const h of houseNums){ const s=map.project([h.lon,h.lat]); if(s.x<0||s.y<horizon||s.x>OW||s.y>OH) continue;
+      const tw=ctx.measureText(h.t).width; const bx=[s.x-tw/2-1,s.y-6,s.x+tw/2+1,s.y+6]; if(overlaps(bx,boxes)) continue; boxes.push(bx); txt(h.t,s.x,s.y,L.label,L.halo,3); } }
+  // POIs: important categories first, more appear as you zoom in
   poiHits=[];
-  const big = z>=14.2, r = big?13:5;
-  const order = pois.filter(p=>filter.has(p.cat) && p!==selected).map(p=>({p, s:map.project([p.lon,p.lat])})).filter(o=>o.s.x>-20&&o.s.y>horizon&&o.s.x<OW+20&&o.s.y<OH+20).sort((a,b)=>a.s.y-b.s.y);
+  const big = z>=14.2, r = big?13:5, maxP = z<13.5?0:z<14.5?1:z<15.5?2:z<16.3?3:4;
+  const order = pois.filter(p=>filter.has(p.cat) && p!==selected && (CATS[p.cat].p<=maxP || filter.size===1))
+    .map(p=>({p, s:map.project([p.lon,p.lat])}))
+    .filter(o=>o.s.x>-20&&o.s.y>horizon&&o.s.x<OW+20&&o.s.y<OH+20)
+    .sort((a,b)=>CATS[a.p.cat].p-CATS[b.p.cat].p || a.s.y-b.s.y);
   for(const {p,s} of order){
     const ib=[s.x-r,s.y-r,s.x+r,s.y+r];
     if(big && overlaps(ib,boxes)) continue;
     boxes.push(ib); poiHits.push({p,x:s.x,y:s.y,r:Math.max(r,12)});
     marker(s.x,s.y,p.cat,r,big);
     if(z>=15.3){ ctx.font='600 11.5px '+FONT; const tw=ctx.measureText(p.name).width; const lb=[s.x-tw/2-2,s.y+r+2,s.x+tw/2+2,s.y+r+17];
-      if(!overlaps(lb,boxes)){ boxes.push(lb); ctx.textAlign='center'; ctx.strokeStyle='rgba(14,20,34,.92)'; ctx.lineWidth=3.5; ctx.strokeText(p.name,s.x,s.y+r+10); ctx.fillStyle='#f1f4f9'; ctx.fillText(p.name,s.x,s.y+r+10); } }
+      if(!overlaps(lb,boxes)){ boxes.push(lb); ctx.textAlign='center'; txt(p.name,s.x,s.y+r+10,L.poiText,L.halo); } }
   }
   if(selected){ const s=map.project([selected.lon,selected.lat]); pin(s.x,s.y,CATS[selected.cat].color,selected.cat); poiHits.push({p:selected,x:s.x,y:s.y-22,r:16});
-    ctx.font='700 13px '+FONT; ctx.textAlign='center'; ctx.strokeStyle='rgba(14,20,34,.95)'; ctx.lineWidth=4; ctx.strokeText(selected.name,s.x,s.y+14); ctx.fillStyle='#fff'; ctx.fillText(selected.name,s.x,s.y+14); }
+    ctx.font='700 13px '+FONT; ctx.textAlign='center'; txt(selected.name,s.x,s.y+14,L.poiText,L.halo,4); }
   [[A,'#4dabf7','A'],[B,'#f06595','B']].forEach(([p,col,t])=>{ if(!p) return; const s=map.project([p.lon,p.lat]); pin(s.x,s.y,col,null,t); });
   if(car){ const s=map.project(car); ctx.save(); ctx.translate(s.x,s.y);
     ctx.beginPath(); ctx.ellipse(0,0,22,11,0,0,7); ctx.strokeStyle='rgba(77,171,247,.9)'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle='rgba(77,171,247,.18)'; ctx.fill();
@@ -366,37 +497,37 @@ function marker(x,y,cat,r,big){
   else { ctx.lineWidth=1.5; ctx.strokeStyle='#fff'; ctx.stroke(); }
   ctx.restore();
 }
-function pin(x,y,col,cat,txt){
+function pin(x,y,col,cat,t){
   ctx.save(); ctx.translate(x,y); ctx.shadowColor='rgba(0,0,0,.5)'; ctx.shadowBlur=8; ctx.shadowOffsetY=3;
   ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(0,0); ctx.bezierCurveTo(-5,-9,-15,-14,-15,-25); ctx.arc(0,-25,15,Math.PI,0); ctx.bezierCurveTo(15,-14,5,-9,0,0); ctx.closePath(); ctx.fill();
   ctx.shadowColor='transparent'; ctx.beginPath(); ctx.arc(0,-25,10.5,0,7); ctx.fillStyle='#fff'; ctx.fill();
   if(cat){ const k=15/24; ctx.translate(-12*k,-25-12*k); ctx.scale(k,k); ctx.fillStyle=col; ctx.fill(ICON[cat],'evenodd'); }
-  else { ctx.fillStyle=col; ctx.font='700 12px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,0,-24.5); }
+  else { ctx.fillStyle=col; ctx.font='700 12px '+FONT; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(t,0,-24.5); }
   ctx.restore();
 }
 function updateScale(){
   const c=map.getCenter(); const a=map.project(c); const ll=map.unproject([a.x+100,a.y]);
-  const mPer100 = Math.hypot((ll.lng-c.lng)*KX,(ll.lat-c.lat)*KY); const mpp=mPer100/100;
+  const mpp = Math.hypot((ll.lng-c.lng)*KX,(ll.lat-c.lat)*KY)/100;
   const target=100*mpp, pow=10**Math.floor(Math.log10(target)); let v=pow; for(const m of [1,2,5]) if(m*pow<=target) v=m*pow;
   $('scale').querySelector('span').textContent = v>=1000?(v/1000)+' km':v+' m'; $('scale').querySelector('div').style.width=(v/mpp)+'px';
 }
 map.on('render', drawOverlay);
 map.on('rotate', ()=>{ $('compass').firstElementChild.style.transform=`rotate(${-map.getBearing()}deg)`; });
 map.on('pitchend', ()=>{ $('dim').textContent = map.getPitch()>5?'2D':'3D'; });
-new ResizeObserver(()=>{ sizeOv(); map.resize(); drawOverlay(); }).observe($('wrap'));
+const resizeObs = new ResizeObserver(()=>{ sizeOv(); map.resize(); drawOverlay(); }); resizeObs.observe($('wrap'));
 document.fonts && document.fonts.ready.then(()=>map.triggerRepaint());
 
 /* ---------- controls ---------- */
 $('compass').onclick=()=>map.easeTo({bearing:0});
 $('dim').onclick=()=>{ const flat=map.getPitch()>5; map.easeTo(flat?{pitch:0,bearing:0}:{pitch:58,bearing:-18}); $('dim').textContent=flat?'3D':'2D'; };
-$('gen').onclick=()=>{ const on=$('gen').getAttribute('aria-pressed')!=='true'; $('gen').setAttribute('aria-pressed',on); map.setFilter('bld', on?null:['==',['get','g'],0]); $('legend').querySelectorAll('span')[1].hidden=!on; };
 $('zin').onclick=()=>map.zoomIn(); $('zout').onclick=()=>map.zoomOut();
+$('gen').onclick=()=>{ const on=$('gen').getAttribute('aria-pressed')!=='true'; $('gen').setAttribute('aria-pressed',on); map.setFilter('bld', on?null:['==',['get','g'],0]); $('lg-gen').hidden=!on; };
 $('home').onclick=()=>map.flyTo({center:[105.9135,20.5445],zoom:14.6,pitch:55,bearing:-18});
 
-/* ---------- routing graph ---------- */
+/* ---------- routing graph (cars and motorbikes: classes 0–7) ---------- */
 const nodeIdx=new Map(), NLL=[], NX=[], NY=[], adj=[];
 function nid(ix,iy,ll){ const k=ix*1e7+iy; let id=nodeIdx.get(k); if(id===undefined){ id=NLL.length; nodeIdx.set(k,id); NLL.push(ll); const m=toM(ll[0],ll[1]); NX.push(m[0]); NY.push(m[1]); adj.push([]);} return id; }
-roads.forEach((r,ri)=>{ const sp=SPEED[r.c]/3.6; let prev=nid(r.ints[0],r.ints[1],r.ll[0]);
+roads.forEach((r,ri)=>{ if(r.c>7) return; const sp=(r.ms?Math.min(r.ms,SPEED[r.c]*1.3):SPEED[r.c])/3.6; let prev=nid(r.ints[0],r.ints[1],r.ll[0]);
   for(let i=1;i<r.ll.length;i++){ const cur=nid(r.ints[2*i],r.ints[2*i+1],r.ll[i]); const len=Math.hypot(NX[cur]-NX[prev],NY[cur]-NY[prev]);
     adj[prev].push(cur,len,len/sp,ri); if(!r.oneway) adj[cur].push(prev,len,len/sp,ri); prev=cur; } });
 function nearestNode(lon,lat){ const [x,y]=toM(lon,lat); let b=-1,bd=Infinity; for(let i=0;i<NX.length;i++){ if(!adj[i].length) continue; const d=(NX[i]-x)**2+(NY[i]-y)**2; if(d<bd){bd=d;b=i;} } return b; }
@@ -417,7 +548,7 @@ function dijkstra(s,t){
 
 /* ---------- taps ---------- */
 map.on('click', e=>{
-  if(picking){ const {lng,lat}=e.lngLat; setEnd(picking,{lon:lng,lat,name:placeName(lng,lat)}); picking=null; $('wrap').classList.remove('picking-on'); hideToast(); return; }
+  if(picking){ const {lng,lat}=e.lngLat, w=picking; picking=null; $('wrap').classList.remove('picking-on'); hideToast(); setEnd(w,{lon:lng,lat,name:placeName(lng,lat)}); return; }
   let best=null,bd=Infinity; for(const h of poiHits){ const d=Math.hypot(h.x-e.point.x,h.y-e.point.y); if(d<h.r+4&&d<bd){bd=d;best=h.p;} }
   if(best) select(best,false); else { selected=null; renderSel(); map.triggerRepaint(); }
 });
@@ -426,27 +557,28 @@ function placeName(lon,lat){ const n=nearestNode(lon,lat); for(let k=0;k<adj[n].
 /* ---------- panel ---------- */
 const counts={}; pois.forEach(p=>counts[p.cat]=(counts[p.cat]||0)+1);
 const chipsEl=$('chips'); let onlyCat=null;
-Object.entries(CATS).forEach(([k,c])=>{ if(!counts[k]) return; const b=document.createElement('button'); b.className='chip'; b.dataset.k=k; b.setAttribute('aria-pressed','false');
-  b.innerHTML=`${svgIcon(k)}${c.name} <span class="n">${counts[k]}</span>`;
-  b.onclick=()=>{ onlyCat=onlyCat===k?null:k; filter=new Set(onlyCat?[onlyCat]:Object.keys(CATS));
-    chipsEl.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===onlyCat?'true':'false')); renderList(); map.triggerRepaint(); };
-  chipsEl.appendChild(b); });
+chipsEl.innerHTML = CAT_KEYS.filter(k=>counts[k]).map(k=>`<button class="chip" data-k="${k}" aria-pressed="false">${svgIcon(k)}${esc(CATS[k].name)} <span class="n">${counts[k]}</span></button>`).join('');
+chipsEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; onlyCat=onlyCat===k?null:k; filter=new Set(onlyCat?[onlyCat]:CAT_KEYS);
+  chipsEl.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===onlyCat?'true':'false')); shown=60; renderList(); map.triggerRepaint(); });
+$('stats').innerHTML = [[roads.filter(r=>r.c<=7).length,'tuyến đường'],[pois.length,'địa điểm'],[nReal,'nhà thật']].map(([v,l])=>`<div><b>${v.toLocaleString('vi-VN')}</b>${l}</div>`).join('');
 const streetNames=[...new Set(roads.filter(r=>r.name).map(r=>r.name))];
 const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
-const poiKey=pois.map(p=>norm(p.name+' '+p.addr)), streetKey=streetNames.map(norm);
-const ORDER=['gov','transit','hotel','health','bank','fuel','shop','edu','sight'];
+const poiKey=pois.map(p=>norm(p.name+' '+p.addr)), streetKey=streetNames.map(norm), placeKey=places.map(p=>norm(p.name));
+let shown=60;
 function renderList(){
   const q=norm($('q').value.trim()), list=$('list'); list.innerHTML='';
-  const items=pois.filter((p,i)=>filter.has(p.cat)&&(!q||poiKey[i].includes(q))).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||a.name.localeCompare(b.name,'vi'));
+  const items=pois.filter((p,i)=>filter.has(p.cat)&&(!q||poiKey[i].includes(q))).sort((a,b)=>CATS[a.cat].p-CATS[b.cat].p||CAT_KEYS.indexOf(a.cat)-CAT_KEYS.indexOf(b.cat)||a.name.localeCompare(b.name,'vi'));
   const streets=q?streetNames.filter((n,i)=>streetKey[i].includes(q)).slice(0,8):[];
-  streets.forEach(n=>{ const b=document.createElement('button'); b.className='item';
-    b.innerHTML='<div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5b6676" d="M9 2h2l-1 20H8zM13 2h2l1 20h-2zM11.4 5h1.2v3h-1.2zm0 5h1.2v3h-1.2zm0 5h1.2v3h-1.2z"/></svg></div><div><b></b><span>Tuyến đường</span></div>';
-    b.querySelector('b').textContent=n; b.onclick=()=>showStreet(n); list.appendChild(b); });
-  items.slice(0,250).forEach(p=>{ const b=document.createElement('button'); b.className='item';
-    b.innerHTML=`<div class="ic">${svgIcon(p.cat)}</div><div><b></b><span></span></div>`;
-    b.querySelector('b').textContent=p.name; b.querySelector('span').textContent=[CATS[p.cat].name,p.addr].filter(Boolean).join(' · ');
-    b.onclick=()=>select(p,true); list.appendChild(b); });
-  if(!items.length&&!streets.length) list.innerHTML='<div class="empty">Không tìm thấy kết quả. Thử gõ không dấu, ví dụ “bien hoa” hoặc “khach san”.</div>';
+  const pls=q?places.filter((p,i)=>placeKey[i].includes(q)).slice(0,5):[];
+  const add=(icon,title,sub,fn)=>{ const b=document.createElement('button'); b.className='item'; b.innerHTML=`<div class="ic">${icon}</div><div><b></b><span></span></div>`;
+    b.querySelector('b').textContent=title; b.querySelector('span').textContent=sub; b.onclick=fn; list.appendChild(b); };
+  const pinIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#7b5cc4" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>';
+  const roadIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5b6676" d="M9 2h2l-1 20H8zM13 2h2l1 20h-2zM11.4 5h1.2v3h-1.2zm0 5h1.2v3h-1.2zm0 5h1.2v3h-1.2z"/></svg>';
+  pls.forEach(p=>add(pinIc,p.name,['Thành phố','Phường, xã','Khu vực','Thôn, xóm','Điểm dân cư'][p.rank],()=>{ map.flyTo({center:[p.lon,p.lat],zoom:Math.max(14.5,PLACE_Z[p.rank]+1.2)}); toast(p.name); }));
+  streets.forEach(n=>add(roadIc,n,'Tuyến đường',()=>showStreet(n)));
+  items.slice(0,shown).forEach(p=>add(svgIcon(p.cat),p.name,[CATS[p.cat].name,p.addr].filter(Boolean).join(' · '),()=>select(p,true)));
+  if(items.length>shown){ const m=document.createElement('button'); m.className='more'; m.textContent=`Xem thêm ${Math.min(60,items.length-shown)} trong ${items.length-shown} địa điểm còn lại`; m.onclick=()=>{ shown+=60; renderList(); }; list.appendChild(m); }
+  if(!items.length&&!streets.length&&!pls.length) list.innerHTML='<div class="empty">Không tìm thấy kết quả. Thử gõ không dấu, ví dụ “bien hoa”, “pho”, “lam ha”.</div>';
 }
 function bboxOf(coords){ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; coords.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}); return [[x0,y0],[x1,y1]]; }
 function fitPad(){ return isPhone()?{top:60,bottom:40,left:30,right:70}:{top:80,bottom:60,left:60,right:90}; }
@@ -455,15 +587,17 @@ function showStreet(n){
   map.fitBounds(bboxOf(rs.flatMap(r=>r.ll)),{padding:fitPad(),maxZoom:17,pitch:map.getPitch(),bearing:map.getBearing()}); toast(n);
 }
 function select(p,fly){ selected=p; map.getSource('hl')?.setData(fc([])); renderSel();
-  if(fly) map.flyTo({center:[p.lon,p.lat],zoom:Math.max(map.getZoom(),16.5)}); map.triggerRepaint(); if(isPhone()) panel.classList.remove('collapsed'); }
+  if(fly) map.flyTo({center:[p.lon,p.lat],zoom:Math.max(map.getZoom(),16.8)}); map.triggerRepaint(); if(isPhone()) panel.classList.remove('collapsed'); }
 const gmaps=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(6)},${p.lon.toFixed(6)}`;
 function renderSel(){
   const el=$('sel'); el.innerHTML=''; if(!selected) return; const p=selected;
   const c=document.createElement('div'); c.className='card';
   c.innerHTML=`<h2></h2><div class="meta"></div><div class="row"><button class="btn primary" data-a="to">Đến đây</button><button class="btn" data-a="from">Đi từ đây</button><a class="btn" target="_blank" rel="noopener">Dẫn đường bằng Google Maps ↗</a></div>`;
   c.querySelector('h2').textContent=p.name;
-  c.querySelector('.meta').textContent=[CATS[p.cat].name,p.addr,p.phone&&('ĐT: '+p.phone),p.hours&&('Giờ mở cửa: '+p.hours),`${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`].filter(Boolean).join(' · ');
-  c.querySelector('a').href=gmaps(p);
+  const meta=c.querySelector('.meta');
+  meta.textContent=[CATS[p.cat].name,p.addr,p.phone&&('ĐT: '+p.phone),p.hours&&('Giờ mở cửa: '+p.hours),`${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`].filter(Boolean).join(' · ');
+  if(p.web && p.web.startsWith('https://')){ const a=document.createElement('a'); a.href=p.web; a.target='_blank'; a.rel='noopener'; a.textContent=' · Trang web ↗'; meta.appendChild(a); }
+  c.querySelector('a.btn').href=gmaps(p);
   c.querySelector('[data-a=to]').onclick=()=>{ setEnd('b',{lon:p.lon,lat:p.lat,name:p.name}); openTab('route'); };
   c.querySelector('[data-a=from]').onclick=()=>{ setEnd('a',{lon:p.lon,lat:p.lat,name:p.name}); openTab('route'); };
   el.appendChild(c);
@@ -514,12 +648,11 @@ function startDrive(){
 }
 function stepDrive(t){
   if(!drive) return; const dt=Math.min(.05,(t-drive.last)/1000); drive.last=t;
-  const speed=Math.max(60, drive.total/40);                      // whole route in ≈40 s
-  drive.d=Math.min(drive.total, drive.d+speed*dt);
+  drive.d=Math.min(drive.total, drive.d+Math.max(60, drive.total/40)*dt);
   const {pts,cum}=drive; let i=1; while(i<cum.length-1&&cum[i]<drive.d) i++;
   const f=(drive.d-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]); const a=pts[i-1], b=pts[i];
   const lon=a.ll[0]+(b.ll[0]-a.ll[0])*f, lat=a.ll[1]+(b.ll[1]-a.ll[1])*f;
-  let target=Math.atan2(b.x-a.x,-(b.y-a.y))*180/Math.PI; let diff=((target-drive.bearing+540)%360)-180; drive.bearing+=diff*Math.min(1,dt*3);
+  const target=Math.atan2(b.x-a.x,-(b.y-a.y))*180/Math.PI; const diff=((target-drive.bearing+540)%360)-180; drive.bearing+=diff*Math.min(1,dt*3);
   car=[lon,lat];
   map.jumpTo({center:[lon,lat],bearing:drive.bearing,pitch:62,zoom:17.6});
   const rem=drive.total-drive.d; $('nav-road').textContent=route.segRoad[Math.min(i-1,route.segRoad.length-1)];
@@ -536,11 +669,14 @@ function openTab(t){
   if(t==='route') renderRoute();
 }
 $('tab-find').onclick=()=>openTab('find'); $('tab-route').onclick=()=>openTab('route');
-$('q').addEventListener('input',()=>{ openTab('find'); renderList(); });
+$('q').addEventListener('input',()=>{ openTab('find'); shown=60; renderList(); });
 let tt; function toast(m){ const t=$('toast'); t.textContent=m; t.hidden=false; clearTimeout(tt); if(!picking) tt=setTimeout(hideToast,2500); }
 function hideToast(){ $('toast').hidden=true; }
 const panel=$('panel'); const isPhone=()=>matchMedia('(max-width:760px)').matches;
 $('grab').onclick=()=>panel.classList.toggle('collapsed');
 renderList();
 })();
+}
 </script>
+</body>
+</html>

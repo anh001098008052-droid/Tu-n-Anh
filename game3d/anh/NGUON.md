@@ -84,3 +84,10 @@ Barlow Condensed (`css/chuhd.css`), The Barlow Project Authors, https://github.c
 
 - Ảnh da, bản đồ gồ ghề, độ bóng của đầu và 22 dáng biểu cảm của 20 nhân vật: Microsoft Rocketbox Avatar Library, giấy phép MIT, (c) 2020 Microsoft. https://github.com/microsoft/Microsoft-Rocketbox
 - Đã chỉnh màu da, tóc, mắt và nén lại bằng `tools/pho/mat_chinh.py`. Không có dữ liệu khuôn mặt của người thật ngoài thư viện này.
+
+## Nhân vật kiểu tranh vẽ (`game3d/ho/tranh/nguoi.glb`)
+
+- Nguồn: các mẫu VRoid Studio bản beta của VRoid Project (Victoria Rubin, Vivi, Sendagaya Shino, Sendagaya Shibu, Sakurada Fumiriya, HairSample Female, HairSample Male), lấy từ kho công khai `madjin/vrm-samples`, thư mục `vroid/beta`.
+- Giấy phép: siêu dữ liệu trong từng tệp VRM ghi `licenseName: CC0`, `allowedUserName: Everyone`, `commercialUssageName: Allow`. Các mẫu AvatarSample A, B, C có điều kiện riêng nên KHÔNG dùng.
+- Đã đổi: ghép đầu, tóc, thân giữa các mẫu; nhuộm màu tóc, áo, quần; cắt tay áo; bỏ da khuất dưới vải; gắn lại vào bộ xương 29 khớp của game; giảm lưới ba mức. Công cụ: `tools/tranh/nguoi_tranh.py`, `tools/tranh/gop.py`.
+- Cây, mây, cỏ, nét cọ của kiểu tranh vẽ do mã của dự án tự vẽ, không dùng ảnh ngoài. Không lấy tài nguyên của trò chơi khác.

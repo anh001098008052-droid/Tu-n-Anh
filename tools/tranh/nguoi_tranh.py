@@ -2,7 +2,7 @@
 # chạy: <python có bpy> -I nguoi_tranh.py <thư mục vrm> <nguoi.glb của game> <tệp ra> [cỡ ảnh] [chỉ những tên này, cách bởi dấu phẩy]
 import json,struct,io,sys,os,numpy as np
 import bpy
-from PIL import Image
+from PIL import Image,ImageFilter
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from may_ao import may
 D,GAME,RA=sys.argv[1:4]; CO=int(sys.argv[4]) if len(sys.argv)>4 else 1024; CHI=sys.argv[5].split(',') if len(sys.argv)>5 else None
@@ -65,6 +65,12 @@ class Mau:
                     for b in bl.get(t,[]):
                         if b['mesh']==o['mesh'] and p.get('targets'): dl=dl+s.acc(p['targets'][b['index']]['POSITION'])[u]*(b['weight']/100)
                     mo[k]=dl*[-1,1,-1]
+                tn=[q.split('Fcl_')[-1] for q in (p.get('extras') or {}).get('targetNames',[])]
+                for k,ds in (('S',(('MTH_Fun',1.),('BRW_Fun',.7),('EYE_Joy',.16))),('C',(('BRW_Angry',1.),('MTH_Down',.7))),('G',(('BRW_Surprised',1.),('EYE_Surprised',.35)))):  # nét mặt: S cười, C cau, G nhướn mày
+                    dl=np.zeros((len(u),3))
+                    for t,h in ds:
+                        if t in tn: dl=dl+s.acc(p['targets'][tn.index(t)]['POSITION'])[u]*h
+                    mo[k]=dl*[-1,1,-1]
                 m=mv[p['material']]; s.phan.append(dict(ten=m['name'],m=m,P=P,N=Nn,U=U,W=W,F=F.reshape(-1,3),**mo))
     def acc(s,i):
         a=s.J['accessors'][i]; v=s.J['bufferViews'][a['bufferView']]; o=v.get('byteOffset',0)+a.get('byteOffset',0); k=SL[a['type']]; t=np.dtype(KIEU[a['componentType']]); st=v.get('byteStride',0)
@@ -125,11 +131,14 @@ SM,HM,HF,VI,SH,SB,VR,VT,DS=['Sakurada_Fumiriya','HairSample_Male','HairSample_Fe
 DEN,NAU,HAT,DO,BAC,VANG='#2b2631','#4a3128','#6e4a34','#7d3b30','#b9b6bd','#c99a55'
 NG={'quang':(0,HM,SM,SM,DEN,'#ffb92b','#33507c','#f1ede4',{'may':'mo','da':.93,'gau':1,'tn':1,'tui':1}),'long':(0,HM,SM,HM,DEN,'#a8323a','#23242a','#1c1c20',{'da':.97}),'nam':(0,HM,SM,SM,'#5f5a5e','#34506e','#5b5346','#e8e4da',{'may':'somi','da':.96}),'duc':(0,HM,SM,SM,DEN,'#3d4a66','#2b2d36','#2a211d',{'may':'polo'}),'khoa':(0,HM,SM,SM,HAT,'#3f9d8f','#2f4468','#f1ede4',{'may':'mo','trong':'#dfeaf2'}),'son':(0,HM,HM,HM,'#a9a5ab','#6a7f5c','#4a4238','#2b2521',{'may':'somi','da':.92,'tn':1}),'bay':(0,HM,SM,HM,'#6f6a70','#8c8f96','#3a3a40','#2b2521',{'may':'thun','da':.90,'tn':1}),
  'tai':(0,HM,HM,SM,DO,'#2b2c33','#394a6b','#d8d4cc',{'may':'polo'}),'ti':(0,HM,SM,HM,DEN,'#e07a34','#3b5278','#efe9de',{'may':'thun','da':.88,'tn':1}),'hung':(0,HM,SM,SM,NAU,'#6b2f33','#26272d','#1e1a18',{'may':'somi','tay':.62,'da':.95}),'tho':(0,HM,HM,HM,DEN,'#e8812b','#3f5677','#6b4a2f',{'may':'thun','da':.86,'tn':1}),'ca':(0,HM,SM,SM,DEN,'#c9b06f','#a98d58','#1b1a1c',{'may':'somi','da':.94,'tn':1}),'ve':(0,HM,SM,SM,DEN,'#6f93bd','#232a3d','#17171a',{'may':'somi','da':.95,'tn':1}),
- 'lan':(1,HM,SH,SH,DEN,'#f0a9b4','#3b5078','#f3efe8',{'may':'thun'}),'mai':(1,HF,VI,VI,HAT,'#8fc7b4','#4b5a78','#e9dfd2',{}),'thu':(1,HM,HF,SB,NAU,'#f1e6cf','#55708f','#d9c7b0',{}),'ngoc':(1,HF,SH,SH,'#3a2a3a','#e9d9a8','#4b5a78','#c7a077',{}),'vy':(1,HM,VR,SB,'#8a5a3c','#9b86c9','#2f3444','#efe9e2',{}),'ha':(1,SM,SB,SH,DEN,'#38425e','#2a2c36','#241d1b',{}),'hanh':(1,HF,HF,SB,'#918d8c','#c98a6b','#4b5a78','#8a6a52',{'da':.95})}
+ 'lan':(1,HM,SH,SH,DEN,'#f0a9b4','#3b5078','#f3efe8',{'may':'thun'}),'mai':(1,HM,VI,VI,HAT,'#7fc6b0','#44598a','#e9dfd2',{'may':'mo','trong':'#fdf6e6','dai':-.045}),'thu':(1,HM,HF,SB,NAU,'#8b62a4','#26242e','#c9a27a',{'may':'baba','tay':1.72,'dai':-.17,'tron':1}),'ngoc':(1,HM,SH,SH,'#3a2a3a','#f4f0e6','#2b2f45','#3a2f33',{'may':'somi','tay':.60,'dai':-.05,'tron':1}),'vy':(1,HM,VR,SB,'#8a5a3c','#f2c14e','#5a78a8','#efe9e2',{'may':'thun','dai':-.03}),'ha':(1,HM,SB,SH,DEN,'#cfe0ea','#30384f','#241d1b',{'may':'somi','tay':1.70,'tron':1}),'hanh':(1,HM,HF,SB,'#918d8c','#6a80ad','#6a80ad','#8a6a52',{'may':'bo','tay':.86,'dai':-.13,'tron':1,'da':.95,'hoa':['#fff4ee','#ffc9d6','#ffe6a3','#8cc79c']})}
 def loai(t):
     for k in('Face_00_SKIN','Body_00_SKIN','Tops','Bottoms','Shoes','AccessoryNeck','HairBack','HAIR','EyeIris','EyeWhite','EyeHighlight','EyeExtra','Eyeline','Eyelash','FaceBrow','FaceMouth'):
         if k in t: return {'Face_00_SKIN':'mat','Body_00_SKIN':'da','Tops':'ao','Bottoms':'quan','Shoes':'giay','AccessoryNeck':'co','HairBack':'toc','HAIR':'toc','EyeIris':'iris','EyeWhite':'trang','EyeHighlight':'sang','EyeExtra':'bo','Eyeline':'vien','Eyelash':'mi','FaceBrow':'may','FaceMouth':'mieng'}[k]
 CANH={'mat':300,'da':330,'quan':250,'giay':130,'toc':150,'iris':150,'trang':40,'sang':60,'vien':140,'mi':110,'may':110,'mieng':90,'co':70,'trong':110,'gau':60,'tui':170}
+def phuHoa(a,mau,l,co=1.):
+    from may_ao import hoaVai
+    c,k=hoaVai(a.shape[0],mau,co); c=c[:,:a.shape[1]]; k=k[:,:a.shape[1]]; a[...,:3]=a[...,:3]*(1-k)+c*np.clip(l,.5,1.1)*k
 def lay(ten):
     nu,th,da_,to,mt,ma,mq,mg,them=NG[ten]; L=[]; kt=them.get('da',1.); da_mau=np.array([1.,.965,.93])*np.array([kt,kt**1.35,kt**1.9])
     for nguon,nhom in ((th,('da','ao','quan','giay','co')),(da_,('mat','iris','trang','sang','vien','mi','may','mieng')),(to,('toc',))):
@@ -146,14 +155,16 @@ def lay(ten):
                 a[...,:3]=np.where((xanh&bap)[...,None],mz*da_mau,np.where(xanh[...,None],hexa('#3b3742'),a[...,:3]*da_mau))
             elif k=='mat': a[...,:3]*=da_mau; C=GX[nu][XI['dau']]+np.array([0,.09,-.035]); d=P-C; d[:,1]*=.75; d/=np.linalg.norm(d,axis=1,keepdims=True); N=N*.30+d*.70; N/=np.linalg.norm(N,axis=1,keepdims=True)
             elif k=='ao':
-                if 'a0' in p: l=a[...,:1]; a=np.dstack([np.clip(l*hexa(ma)*1.05*(1-(1-l)*np.array([.55,.35,.0])),0,1),a[...,3]])
+                if 'a0' in p: l=a[...,:1]; a=np.dstack([np.clip(l*hexa(ma)*1.05*(1-(1-l)*np.array([.55,.35,.0])),0,1),a[...,3]]); them.get('hoa') and phuHoa(a,them['hoa'],l)
                 elif them.get('dp'): l=a[...,:3]@SANG; a=np.dstack([np.clip(np.clip(.80+l[...,None]*.30,0,1.1)*hexa(ma),0,1),a[...,3]])
                 elif th==SM:  # áo gi lê: chỉ phần sẫm đổi màu, sơ mi giữ trắng
                     l=a[...,:3]@SANG; q=np.clip((l-.34)/.2,0,1)[...,None]; v=nhuom(a,hexa(ma),.5,.17); s_=np.dstack([np.clip(np.stack([l]*3,-1)*[1.04,1.03,1.02]+.06,0,1),a[...,3]]); a=np.dstack([v[...,:3]*(1-q)+s_[...,:3]*q,a[...,3]])
                 else: a=nhuom(a,hexa(ma),.75,.86)
             elif k=='gau': a=np.dstack([a[...,:3]*np.clip(hexa(mq)*1.1+.30,0,1),a[...,3]])
             elif k=='trong': a=np.dstack([a[...,:3]*hexa(them.get('trong','#f6f3ea')),a[...,3]])
-            elif k=='quan': a=nhuom(a,hexa(mq),.55)
+            elif k=='quan':
+                a=nhuom(a,hexa(mq),.55)
+                if them.get('tron'): l=np.clip(a[...,:3]@SANG/max(.02,hexa(mq)@SANG),.55,1.35)[...,None]; b=Image.fromarray((np.clip(l[...,0]/1.35,0,1)*255).astype('u1')).filter(ImageFilter.GaussianBlur(a.shape[0]/110)); l=np.asarray(b).astype('f4')[...,None]/255*1.35; a[...,:3]=np.clip(hexa(mq)*(l*.75+.32),0,1); them.get('hoa') and phuHoa(a,them['hoa'],l,1.0)  # quần vải trơn, bỏ đường chỉ quần bò
             elif k=='giay': a=nhuom(a,hexa(mg),.6)
             elif k=='co': a=nhuom(a,hexa('#2f3a5a' if ten!='hung' else '#a8323a'),.6)
             elif k in('vien','mi','may'): a[...,:3]=np.clip(a[...,:3]*c*.55,0,1)
@@ -164,7 +175,7 @@ def lay(ten):
                 for S,d_ in(('T',1),('P',-1)): e=G[XI['ct'+S]]-G[XI['ta'+S]]; L_=np.linalg.norm(e); e=e/L_; t=(P-G[XI['ta'+S]])@e/L_; q=oT&(P[:,0]*d_>0)&(t>.72); xa|=q; P[q]-=np.outer((t[q]-.72)*L_,e)
                 F=F[~(xa[F].all(1)|day[F].all(1))]
             i_=p['ten']+nguon; a=next((q['a'] for q in L if q['id']==i_),a)  # các mảnh cùng vật liệu dùng chung một ảnh
-            L.append(dict(k=k,P=P,N=N,U=p['U'],W=W,F=F,B=p['B']*sh if k not in('toc','da','ao','quan','giay','co','trong','gau','tui') else None,M=p['M']*sh if p['M'].any() else None,a=a,id=p['ten']+nguon))
+            L.append(dict(k=k,P=P,N=N,U=p['U'],W=W,F=F,B=p['B']*sh if k not in('toc','da','ao','quan','giay','co','trong','gau','tui') else None,M=p['M']*sh if p['M'].any() else None,**{q:p[q]*sh if q in p and p[q].any() else None for q in 'SCG'},a=a,id=p['ten']+nguon))
     for p in L: p['dau']=GX[nu][XI['dau']]
     nanMat(L,**MATR.get(ten,{})); daDau(L,mt); boKhuat(L)
     return nu,L
@@ -184,8 +195,8 @@ def nanMat(L,mc=1.,mr=1.,ham=1.,cam=0.,may=1.,gia=0.,rau=None,kieu=0):
     for p in L:
         if p['k'] in('mat','iris','trang','sang','vien','mi','may','mieng'):
             P=p['P']; q=keo(P)
-            for m in 'BM':
-                if p[m] is not None: p[m]=keo(P+p[m])-q
+            for m in 'BMSCG':
+                if p.get(m) is not None: p[m]=keo(P+p[m])-q
             p['P']=q
             if p['k']=='may' and may>1:
                 o=p['P']; x=np.abs(o[:,0]-H0[0]); c=np.polyfit(x,o[:,1],2); b=np.polyval(c,x); o[:,1]=b+(o[:,1]-b)*(1+(may-1)*2.2); o[:,2]+=.0008
@@ -310,11 +321,16 @@ def gop(L,mu):
         if k=='bo': continue
         o={q:np.concatenate([p[q] for p in ps]) for q in('P','N','U','W')}; d=np.cumsum([0]+[len(p['P']) for p in ps]); o['F']=np.concatenate([p['F']+a for p,a in zip(ps,d)]); n=MUC[mu].get(k)
         LP={'mat':40,'da':40,'toc':80}.get(k,120 if k in('trang','iris','sang','vien','mi','may','mieng') else 0)  # loại phần: 40 da, 80 tóc, 120 mắt miệng (không viền nét)
-        if mu==0 and k in('mat','trang','vien','mi','may','iris','sang'): r=dict(o); r['B']=np.concatenate([p['B'] for p in ps]); r['M']=np.concatenate([p['M'] if p['M'] is not None else np.zeros_like(p['P']) for p in ps]); r['L']=np.full(len(r['P']),LP); R.append(r); continue
+        if mu==0 and k in('mat','trang','vien','mi','may','iris','sang'):
+            r=dict(o); r['T']=np.full(len(r['P']),int(k in('iris','sang')))
+            for q in 'SCG': r[q]=np.concatenate([p[q] if p.get(q) is not None else np.zeros_like(p['P']) for p in ps])
+            r['B']=r['P']*0; r['B']=np.concatenate([p['B'] for p in ps]); r['M']=np.concatenate([p['M'] if p['M'] is not None else np.zeros_like(p['P']) for p in ps]); r['L']=np.full(len(r['P']),LP); R.append(r); continue
         n=len(o['F']) if n is None else int(n*len(o['F'])/tg[k])
         if n<4: continue
         r=giam(o,n); r['B']=np.zeros_like(r['P']); r['M']=np.zeros_like(r['P']); r['L']=np.full(len(r['P']),LP); R.append(r)
-    d=np.cumsum([0]+[len(r['P']) for r in R]); g={q:np.concatenate([r[q] for r in R]) for q in('P','N','U','W','B','M','L')}; g['F']=np.concatenate([r['F']+a for r,a in zip(R,d)]); return g
+    d=np.cumsum([0]+[len(r['P']) for r in R]); g={q:np.concatenate([r[q] for r in R]) for q in('P','N','U','W','B','M','L')}; g['F']=np.concatenate([r['F']+a for r,a in zip(R,d)])
+    for q in 'SCG': g[q]=np.concatenate([r.get(q,np.zeros_like(r['P'])) for r in R])
+    g['T']=np.concatenate([r.get('T',np.zeros(len(r['P']),int)) for r in R]); return g
 bpy.ops.wm.read_factory_settings(use_empty=True)
 ph=[]; so=0; BV=[]
 def them(b):
@@ -327,6 +343,8 @@ for t in NG:
     for i in range(3):
         g=gop(L,i); P=g['P']; lo=P.min(0); hi=P.max(0); s=(hi-lo).max()/65535; I=np.argsort(-g['W'],1)[:,:4]; w=np.take_along_axis(g['W'],I,1); w/=np.maximum(1e-9,w.sum(1,keepdims=True)); W=(w*255).round().astype(int); W[:,0]+=255-W.sum(1); c=dict(v=len(P),i=int(g['F'].size),mo=int(g['F'].size),lo=lo.round(5).tolist(),s=float(s),P=them(np.c_[((P-lo)/s).round(),np.zeros(len(P))].astype('<u2').tobytes()),N=them(np.c_[(g['N']*127).round(),np.zeros(len(P))].astype('i1').tobytes()),U=them((g['U'].clip(0,1)*65535).round().astype('<u2').tobytes()),J=them(I.astype('u1').tobytes()),W=them(W.astype('u1').tobytes()),F=them(g['F'].astype('<u2').tobytes()))
         if i==0: q=max(np.abs(g['B']).max(),np.abs(g['M']).max(),1e-6)/127; c['bs']=float(q); c['B']=them(np.c_[(g['B']/q).round(),np.zeros(len(P))].astype('i1').tobytes()); c['M']=them(np.c_[(g['M']/q).round(),g['L']].astype('i1').tobytes())
+        if i==0:  # nét mặt chỉ có ở vài nghìn điểm nên cất thưa: số điểm, ba dáng, cờ tròng đen
+            dn_=np.c_[g['S'],g['C'],g['G']]; q=max(np.abs(dn_).max(),1e-6)/127; dn_=(dn_/q).round().astype('i1'); i3=np.nonzero(dn_.any(1)|(g['T']>0))[0]; b=np.zeros(len(i3),dtype=[('i','<u2'),('d','i1',9),('t','i1')]); b['i']=i3; b['d']=dn_[i3]; b['t']=g['T'][i3]; c['es']=float(q); c['X']=them(b.tobytes())
         e['muc'].append(c)
         if i==0: e['cao']=float(P[:,1].max()); e['day']=float(P[:,1].min())
     RAJ.append(e); print(t,'cao',round(e['cao'],2),'đáy',round(e['day'],3),[m['i']//3 for m in e['muc']],so>>10,'KB',flush=True)

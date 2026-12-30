@@ -7,7 +7,7 @@ for f in sys.argv[2:]:
     for e in J['extras']['tranh']['nguoi']:
         e['mau']+=k
         for m in e['muc']:
-            for c in 'PNUJWFBM':
+            for c in 'PNUJWFBMX':
                 if c in m: m[c]+=k
         N.append(e)
     B+=d+b'\0'*(-len(d)%4)

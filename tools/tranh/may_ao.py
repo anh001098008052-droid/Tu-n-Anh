@@ -1,4 +1,5 @@
 # may_ao.py: may áo trên thân CC0 của mẫu VRoid (tư thế chữ T). Mọi lưới và ảnh vải ở đây tự dựng, không lấy từ mẫu quần áo nào.
+# 'baba' áo bà ba tay dài không cổ, cài cúc giữa, hai túi vạt; 'bo' áo đồ bộ cổ tròn tay lỡ
 # kiểu: 'mo' sơ mi mở cúc khoác ngoài áo thun; 'somi' sơ mi cài cúc; 'thun' áo thun cổ tròn; 'polo' áo thun có cổ
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
@@ -40,7 +41,7 @@ def luoi(P,U,ra,lat=False):
     # đỉnh trùng chỗ (mép khép vòng) dùng chung pháp tuyến
     key=np.round(V*1e5).astype(int); _,iv=np.unique(key,axis=0,return_inverse=True); iv=iv.ravel(); S=np.zeros((iv.max()+1,3)); np.add.at(S,iv,Q); Q=S[iv]; Q/=np.maximum(1e-9,np.linalg.norm(Q,axis=1,keepdims=True)); return V,F,Q,U.reshape(-1,2)
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
-def thanAo(s,g,y0,ph,rong,cots,hangs,co,UV,lui=0.):
+def thanAo(s,g,y0,ph,rong,cots,hangs,co,UV,deu=0):
     """thân áo: g(θ) mép trên, y0 gấu, ph(t) nửa góc hở phía trước"""
     X=s.X; ys=np.linspace(y0,1.56*X['co'][1]/1.456,64); tt=np.linspace(-np.pi,np.pi,97); R=vaNan(np.array([[s.r(y,t) for t in tt] for y in ys])); R=np.minimum(R,.30)
     # vải treo: đi xuống thì không thu vào quá nhanh
@@ -52,12 +53,14 @@ def thanAo(s,g,y0,ph,rong,cots,hangs,co,UV,lui=0.):
     r=(H[i,j]*(1-fa)+H[i+1,j]*fa)*(1-fb)+(H[i,j+1]*(1-fa)+H[i+1,j+1]*fa)*fb; r=r+rong(t,ti); r=lap(r,ph(0.5)<1e-3,1)
     # nếp vải lượn nhẹ ở gấu
     r=r+.0045*(1-t)**2*np.sin(ti*7+1.3)+.003*(1-t)**2*np.sin(ti*13)
-    P=np.stack([np.sin(th)*r,np.broadcast_to(y,r.shape),s.tz+np.cos(th)*r],-1); ra=np.stack([np.sin(th),0*th,np.cos(th)],-1); u0,v0,u1,v1=UV; U=np.stack([u0+(u1-u0)*np.broadcast_to(u,r.shape),v1+(v0-v1)*np.broadcast_to(t,r.shape)],-1); return P,ra,U,th
+    P=np.stack([np.sin(th)*r,np.broadcast_to(y,r.shape),s.tz+np.cos(th)*r],-1); ra=np.stack([np.sin(th),0*th,np.cos(th)],-1); u0,v0,u1,v1=UV; tv=t
+    if deu: e=np.linalg.norm(np.diff(P,axis=0),axis=2).mean(1); tv=np.r_[0,np.cumsum(e)]; tv=(tv/tv[-1])[:,None]  # vải có hoa: trải theo độ dài thật để hoa không bị kéo dài ở vai
+    U=np.stack([u0+(u1-u0)*np.broadcast_to(u,r.shape),v1+(v0-v1)*np.broadcast_to(tv,r.shape)],-1); return P,ra,U,th
 def tayAo(s,S,dai,e0,e1,UV):
-    a,b=s.X['ta'+S],s.X['ct'+S]; L=abs(b[0]-a[0]); sg=1 if S=='T' else -1; xs=a[0]+sg*np.linspace(-.022,dai*L,8); ph=np.linspace(0,2*np.pi,21); R=np.zeros((8,21)); C=np.zeros((8,3)); Dd=np.zeros((21,3))
+    a,b=s.X['ta'+S],s.X['ct'+S]; L=abs(b[0]-a[0]); sg=1 if S=='T' else -1; nh=8 if dai<1 else 16; xs=a[0]+sg*np.linspace(-.022,dai*L,nh); ph=np.linspace(0,2*np.pi,21); R=np.zeros((nh,21)); C=np.zeros((nh,3)); Dd=np.zeros((21,3))
     for i,x in enumerate(xs):
         for j,q in enumerate(ph): C[i],Dd[j],R[i,j]=s.rt(x,q,S)
-    R=vaNan(np.minimum(R,.075)); t=np.linspace(0,1,8)[:,None]; R=np.maximum(R,np.median(R,1,keepdims=True)*.96); R=lap(R[:,:-1],True,2); R=np.c_[R,R[:,:1]]; R=R+(e0+(e1-e0)*t)*ss(-.12,.35,t)-.010*(1-ss(0,.3,t))+.004*t*np.sin(ph*3+1)
+    R=vaNan(np.minimum(R,.075)); t=np.linspace(0,1,nh)[:,None]; R=np.maximum(R,np.median(R,1,keepdims=True)*.96); R=lap(R[:,:-1],True,2); R=np.c_[R,R[:,:1]]; R=R+(e0+(e1-e0)*t)*ss(-.12,.35,t)-.010*(1-ss(0,.3,t))+.004*t*np.sin(ph*3+1)
     P=C[:,None]+Dd[None]*R[...,None]; ra=np.broadcast_to(Dd[None],P.shape); u0,v0,u1,v1=UV; U=np.stack([np.broadcast_to(u0+(u1-u0)*ph/(2*np.pi),R.shape),v0+(v1-v0)*np.broadcast_to(t,R.shape)],-1); return P,ra,U
 def coAo(P,ra,mo,UV,cao=.020,xoe=.017):
     """cổ bẻ: đi lên theo gáy rồi gập ra ngoài; phía trước xòe thành ve"""
@@ -83,9 +86,23 @@ def vai(kieu):
             if kieu=='somi' or x<.5: d.rounded_rectangle((n*x-58,H*.30,n*x+58,H*.50),10,outline=192,width=4); d.line([(n*x-58,H*.335),(n*x+58,H*.335)],fill=198,width=3)
         if kieu=='somi':
             for i in range(6): y=H*(.07+i*.155); d.ellipse((n-20,y-7,n-6,y+7),fill=150)
+    if kieu=='baba':  # nẹp cúc giữa ngực, hai túi vạt trước
+        for x in(16,n-16): d.line([(x,0),(x,H)],fill=192,width=3)
+        for i in range(5): y=H*(.10+i*.17); d.ellipse((n-14,y-7,n,y+7),fill=140); d.ellipse((0,y-7,8,y+7),fill=140)
+        for x in(.13,.87): d.rounded_rectangle((n*x-62,H*.66,n*x+62,H*.90),8,outline=190,width=4); d.line([(n*x-62,H*.70),(n*x+62,H*.70)],fill=196,width=3)
     if kieu=='polo':
         d.rectangle((0,0,20,H*.30),fill=222); d.rectangle((n-20,0,n,H*.30),fill=222); d.line([(20,0),(20,H*.30)],fill=190,width=4); d.line([(n-20,0),(n-20,H*.30)],fill=190,width=4)
     y2=int(n*.88); d.rectangle((0,y2,n,n),fill=244); d.line([(0,n-14),(n,n-14)],fill=200,width=3); return np.asarray(I).astype('f4')/255
+def hoaVai(n,mau,co=1.,hat=3):
+    """hoa văn vải đồ bộ: bông năm cánh và lá nhỏ rải đều, tự vẽ; trả về màu và độ phủ"""
+    q=n*2; I=Image.new('RGBA',(q,q),(0,0,0,0)); d=ImageDraw.Draw(I); rg=np.random.default_rng(hat); b=int(q/(12/co)); 
+    for j in range(-1,q//b+2):
+        for i in range(-1,q//b+2):
+            x=(i+.5*(j%2)+rg.uniform(-.16,.16))*b; y=(j+rg.uniform(-.16,.16))*b; R=b*rg.uniform(.17,.25); a0=rg.uniform(0,6.28); c=mau[rg.integers(len(mau)-1)]
+            for k in range(2): a=a0+k*2.6; X,Y=x+np.cos(a)*R*1.55,y+np.sin(a)*R*1.55; d.ellipse((X-R*.42,Y-R*.42,X+R*.42,Y+R*.42),fill=mau[-1])
+            for k in range(5): a=a0+k*1.2566; X,Y=x+np.cos(a)*R*.62,y+np.sin(a)*R*.62; d.ellipse((X-R*.48,Y-R*.48,X+R*.48,Y+R*.48),fill=c)
+            d.ellipse((x-R*.28,y-R*.28,x+R*.28,y+R*.28),fill='#ffe08a')
+    a=np.asarray(I.resize((n,n),Image.LANCZOS)).astype('f4')/255; return a[...,:3],a[...,3:]
 def may(m,kieu,XI,loai,them):
     s=Than(m,XI,loai); X=s.X; yc=X['co'][1]; ho=X['cho'][1]; L=[]; mk={'textureProperties':{},'vectorProperties':{'_Color':[1,1,1,1]}}
     def dua(ten,k,Ps,a,w=None):
@@ -98,12 +115,13 @@ def may(m,kieu,XI,loai,them):
         L.append(dict(ten=ten,k0=k,m=mk,P=P,N=np.concatenate(N),U=np.concatenate(U),W=W,F=np.concatenate(F),B=np.zeros_like(P),M=np.zeros_like(P),a0=a))
     mo=kieu=='mo'; sm=kieu in('mo','somi','polo'); pi=np.pi
     g=lambda th:yc+(.040 if sm else .026)-(.052 if mo else .040 if sm else .036)*ss(.45,1.,(np.cos(th)+1)/2)
+    if kieu=='baba': g=lambda th:yc+.020-.050*ss(.35,1.,(np.cos(th)+1)/2)
     if mo: ph=lambda t:.32-.10*ss(0,.45,t)+.42*ss(.60,1,t)
     elif sm: ph=lambda t:1e-6+.46*ss(.80,1,t)
     else: ph=lambda t:t*0+1e-6
     dai=them.get('dai',-.075); y0=ho+dai
     rong=lambda t,ti:(.010+.016*ss(1,.45,t)+.012*ss(.5,0,t))+(.010*np.exp(-(np.abs(ti)-.25)**2/.06)*(1-t) if mo else 0)
-    P,ra,U,th=thanAo(s,g,y0,ph,rong,45,22,sm,(.0,.0,1.,.64)); v=vai(kieu); a=np.dstack([v,v,v,np.ones_like(v)]); B=[(P,ra,U)]; tay=them.get('tay',.66)
+    P,ra,U,th=thanAo(s,g,y0,ph,rong,45,22,sm,(.0,.0,1.,.64),bool(them.get('hoa'))); v=vai(kieu); a=np.dstack([v,v,v,np.ones_like(v)]); B=[(P,ra,U)]; tay=them.get('tay',.66)
     for S in 'TP': B.append(tayAo(s,S,tay,.012,.024 if tay<.9 else .014,(0,.66,1,.86)))
     if sm: B.append(coAo(P,ra,mo,(0,.88,1,1)))
     else:  # bo cổ tròn

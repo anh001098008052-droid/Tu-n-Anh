@@ -23,4 +23,4 @@ const lechCam = () => { taaP.copy(cam.projectionMatrix); if (!rtH[0]) return; co
 /* trả về hình đã trộn để các bước sau dùng thay cho hình thô */
 function taaBuoc(iVP, pVP) { if (!rtH[0]) return rtC; const a = rtH[taaI & 1], b = rtH[(taaI & 1) ^ 1], u = taaM.uniforms; taaI++; u.c.value = rtC.texture; u.D.value = rtC.depthTexture; u.H.value = b.texture; u.iVP.value.copy(iVP); u.pVP.value.copy(pVP); if (taaCo.s !== CANH.s) { taaCo.s = CANH.s; u.k.value = 0; } hkQ.material = taaM; R.setRenderTarget(a); R.render(hkS, hkC); u.k.value = 1; return a; }
 /* nhòe chuyển động nhẹ trên đảo: chỉ thấy khi xoay máy nhanh, nhân vật giữ nguyên nét. Chia theo thời gian khung để máy chậm không bị nhòe quá; tắt khi người chơi chọn giảm chuyển động */
-const moDao = { t: 0 }, moBuoc = () => { const n = performance.now(), d = Math.min(100, Math.max(4, n - moDao.t)); moDao.t = n; return CD.muc > 0 && !GIAM.matches ? .42 * Math.min(1, 16.7 / d) : 0; };
+const moDao = { t: 0 }, moBuoc = () => { const kx = moDao.k || 1, n = performance.now(), d = Math.min(100, Math.max(4, n - moDao.t)); moDao.t = n; return CD.muc > 0 && !GIAM.matches ? .42 * kx * Math.min(1, 16.7 / d) : 0; };

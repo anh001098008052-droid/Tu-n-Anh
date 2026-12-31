@@ -28,10 +28,10 @@ vec3 daGo(vec3 n,vec3 v,vec2 u,vec3 t){vec3 a=dFdx(v),b=dFdy(v);vec2 c=dFdx(u),d
 void main() {bool laD=vMapUv.x>.5&&vMapUv.y<.6667;vec2 daU=vec2((vMapUv.x-.5)*2.,vMapUv.y*1.5);vec2 daE=daU-uDaE;bool laTr=laD&&abs(daE.x)<.078&&abs(daE.y)<.10;float daR=length(daE)/.0195;vec3 daB=vec3(.5,.5,0.);`)
     .replace('#include <map_fragment>', '#include <map_fragment>\n{vec4 a=texture2D(uDaA,daU),b=texture2D(uDaB,daU);if(laD){diffuseColor.rgb=a.rgb;daB=b.rgb;}}')
     .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nvec3 daN0=normal;')
-    .replace('nhamB=.62;apTroi(', `if(laD){ngVai=0.;vec2 q=daB.xy*2.-1.;normal=daN0;if(!laTr)normal=daGo(normalize(daN0),-vViewPosition,daU,vec3(q*1.0,sqrt(max(.05,1.-dot(q,q)))));ngDa=laTr?0.:smoothstep(.05,.11,dot(diffuseColor.rgb,vec3(.33)));if(laTr)diffuseColor.rgb*=mix(vec3(.46,.40,.38),vec3(.90,.87,.85),smoothstep(-2.0,.5,daE.y/.0195))*(daR<1.?1.5:1.);}
+    .replace('nhamB=vToc>.5?.86:.62;apTroi(', `if(laD){ngVai=0.;vec2 q=daB.xy*2.-1.;normal=daN0;if(!laTr)normal=daGo(normalize(daN0),-vViewPosition,daU,vec3(q*1.0,sqrt(max(.05,1.-dot(q,q)))));ngDa=laTr?0.:smoothstep(.05,.11,dot(diffuseColor.rgb,vec3(.33)));if(laTr)diffuseColor.rgb*=mix(vec3(.46,.40,.38),vec3(.90,.87,.85),smoothstep(-2.0,.5,daE.y/.0195))*(daR<1.?1.5:1.);}
 ${chinh ? `if(vMapUv.x<.5&&vMapUv.y<.6667){vec3 b=texture2D(uDaC,vMapUv*vec2(2.,1.5)).rgb;vec2 q=b.xy*2.-1.;normal=daGo(normal,-vViewPosition,vMapUv*vec2(2.,1.5),vec3(q*1.15,sqrt(max(.05,1.-dot(q,q)))));}` : ''}
 bool laMi=laD&&!laTr&&daU.x<.21&&daU.y>.615+.35*daU.x;if(laMi){diffuseColor.rgb*=.42;ngDa=0.;daB.z=0.;}
-nhamB=laMi?.95:laD?(laTr?.10:mix(.62,.40,smoothstep(.02,.35,daB.z))):.62;apTroi(`)
+nhamB=laMi?.95:laD?(laTr?.10:mix(.62,.40,smoothstep(.02,.35,daB.z))):vToc>.5?.86:.62;apTroi(`)
     .replace('#include <opaque_fragment>', `
 #if NUM_DIR_LIGHTS>0
 if(laD){vec3 V=normalize(vViewPosition),L=directionalLights[0].direction,h=normalize(L+V);float k=max(dot(normal,h),0.),f=.04+.6*pow(1.-max(dot(V,h),0.),5.);vec3 e=reflectedLight.directDiffuse/(diffuseColor.rgb+.03);if(laTr){outgoingLight+=e*pow(k,420.)*9.*f*3.;}else{outgoingLight+=e*(pow(k,14.)*1.1+pow(k,60.)*2.2)*f*(.10+daB.z*3.2);}}

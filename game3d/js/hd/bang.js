@@ -1,5 +1,5 @@
 /* HÀNH ĐỘNG, GIAO DIỆN: bảng điều khiển khi chơi, bản đồ và chỉ đường, đồng hồ xe, cửa hàng, cài đặt, lưu, giờ giấc trong ngày, màn mở đầu */
-const HDG = { gio: 7.2, ngay: 1, troiT: 5, dich: null, duong: [], tD: 0, ao: 0, aoCo: [0], xong: [], giao: 0, hs: {}, tg: 0 }, BDO = { k: 2, x0: 0, z0: 0, c: null }; /* BDO: ảnh bản đồ dựng sẵn, k điểm ảnh mỗi mét */
+const HDG = { gio: 7.2, ngay: 1, troiT: 5, dich: null, duong: [], tD: 0, ao: 0, aoCo: [0], khoac: 0, xong: [], giao: 0, hs: {}, tg: 0 }, BDO = { k: 2, x0: 0, z0: 0, c: null }; /* BDO: ảnh bản đồ dựng sẵn, k điểm ảnh mỗi mét */
 const MAUBD = { bien: '#3ea6cf', bienA: [62, 166, 207], cat: [243, 217, 154], dat: [140, 194, 106], duongN: '#fdf6e0', o: '#f3d08a', nha: '#e39a5c', duongL: '#c9b98f', vien: '#14233f', chi: '#dc3f2a' };
 const mauDat = h => { const a = ss(-.25, .35, h), b = ss(2.2, 4.2, h), c = clamp(h * .008, 0, 1), D = MAUBD; return D.dat.map((v, i) => lerp(lerp(D.bienA[i], D.cat[i], a), lerp(v, [74, 150, 92][i], c), b)); };
 /* ---- bản đồ dựng sẵn từ địa hình, đường, nhà ---- */

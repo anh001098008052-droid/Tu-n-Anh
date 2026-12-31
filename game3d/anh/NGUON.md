@@ -48,7 +48,7 @@ Rút gọn và nướng lại từ mô hình cây quét của Poly Haven, giấy
 
 ## Xe (`ho/pho/xe.glb`)
 
-"Asia 3D Assets" của PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, giấy phép CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Đã chỉnh sửa: lật gương xe bốn bánh cho đường đi bên phải, bỏ chữ gốc và vẽ lại sơn, biển số, giảm lưới thành bốn mức, thay chất liệu. Sedan, hatchback và SUV nặn lại từ xe bảy chỗ của kho này. Làm bằng `tools/xe/dong_xe.py`. Biển số trong game là số ngẫu nhiên.
+"Asia 3D Assets" của PandhuWibowo, https://github.com/PandhuWibowo/asia-3d-assets, giấy phép CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Đã chỉnh sửa: lật gương xe bốn bánh cho đường đi bên phải, bỏ chữ gốc và vẽ lại sơn, biển số, giảm lưới thành bốn mức, thay chất liệu. Sedan, hatchback và SUV nặn lại từ xe bảy chỗ của kho này. Làm bằng `tools/xe/dong_xe.py`. Khi chạy, `js/hd/xekieu.js` sửa tiếp bốn xe con: bỏ lưới tản nhiệt gốc, thay mặt trước, đèn, ốp, thanh nóc và lốp dự phòng tự dựng. Biển số trong game là số ngẫu nhiên.
 
 ## Người phố (`ho/pho/nguoi.glb`, `nguoi-nhe.glb`)
 

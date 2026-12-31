@@ -62,10 +62,30 @@ def tayAo(s,S,dai,e0,e1,UV):
         for j,q in enumerate(ph): C[i],Dd[j],R[i,j]=s.rt(x,q,S)
     R=vaNan(np.minimum(R,.075)); t=np.linspace(0,1,nh)[:,None]; R=np.maximum(R,np.median(R,1,keepdims=True)*.96); R=lap(R[:,:-1],True,2); R=np.c_[R,R[:,:1]]; R=R+(e0+(e1-e0)*t)*ss(-.12,.35,t)-.010*(1-ss(0,.3,t))+.004*t*np.sin(ph*3+1)
     P=C[:,None]+Dd[None]*R[...,None]; ra=np.broadcast_to(Dd[None],P.shape); u0,v0,u1,v1=UV; U=np.stack([np.broadcast_to(u0+(u1-u0)*ph/(2*np.pi),R.shape),v0+(v1-v0)*np.broadcast_to(t,R.shape)],-1); return P,ra,U
-def coAo(P,ra,mo,UV,cao=.020,xoe=.017):
-    """cổ bẻ: đi lên theo gáy rồi gập ra ngoài; phía trước xòe thành ve"""
-    v=P[-1]; d=ra[-1]; n=len(v); u=np.linspace(0,1,n); tr=np.minimum(u,1-u)*2; k=1-ss(0,.42,tr); up=np.array([0,1.,0]); c=cao*(1-.45*k)[:,None]; x=xoe*(1+.9*k)[:,None]; ha=(.040+.016*k)[:,None]
-    H=[v-d*.004,v+up*c*.75-d*.003,v+up*c+d*.006,v+up*c*.55+d*x*.55,v+up*(c-ha)+d*x*(.95 if mo else .9)]; Q=np.stack(H); u0,v0,u1,v1=UV; U=np.stack([np.broadcast_to(u0+(u1-u0)*u,Q.shape[:2]),v0+(v1-v0)*np.broadcast_to(np.linspace(0,1,5)[:,None],Q.shape[:2])],-1); return Q,np.broadcast_to(d[None],Q.shape)+up*.4,U
+def coAo(P,ra,mo,UV,cao=.020,xoe=.017,b=None):
+    """cổ bẻ: đi lên theo gáy rồi gập ra ngoài; phía trước xòe thành ve, đầu ve nhọn. b: mặt áo và người, cổ luôn nằm trên mặt này"""
+    v=P[-1]; d=ra[-1]; n=len(v); u=np.linspace(0,1,n); tr=np.minimum(u,1-u)*2; k=1-ss(0,.42,tr); up=np.array([0,1.,0]); c=cao*(1-.45*k)[:,None]; x=xoe*(1+.9*k)[:,None]; ha=(.038+.010*k+.017*np.exp(-((tr-.15)/.085)**2)-.012*(1-ss(0,.06,tr)))[:,None]
+    H=[v-d*.004,v+up*c*.75-d*.003,v+up*c+d*.006,v+up*c*.55+d*x*.55]+[v+up*(c*(.55*(1-t))+(c-ha)*t)+d*x*(.55+(.40 if mo else .35)*t) for t in(.36,.70,1.)]; Q=np.stack(H); m=len(Q); N=np.broadcast_to(d[None],Q.shape)+up*.4
+    if b is not None:
+        E=np.zeros(Q.shape[:2]+(3,))
+        for i in range(3,m):
+            t=(i-3)/(m-4); day=.0045+.0045*np.sin(np.pi*min(1,t*.8+.2))  # phồng nhẹ giữa bản cổ, mép áp sát vải
+            for j in range(n):
+                g,nn,_,r=b.find_nearest(Vector(Q[i,j]))
+                if g is None: continue
+                g,nn=np.array(g),np.array(nn); nn=nn if nn@(d[j]+up*.8)>0 else -nn; h=(Q[i,j]-g)@nn
+                if h<day or t>.6: E[i,j]=nn*(day-h) if h<day else (g+nn*day-Q[i,j])*(.8 if h<.03 else 0)
+        for _ in range(3): E[:,1:-1]=(E[:,:-2]+E[:,1:-1]*2+E[:,2:])/4
+        Q=Q+E
+        for i in range(3,m):  # sau khi là phẳng, bảo đảm không điểm nào còn chìm
+            for j in range(n):
+                g,nn,_,r=b.find_nearest(Vector(Q[i,j]))
+                if g is None: continue
+                g,nn=np.array(g),np.array(nn); nn=nn if nn@(d[j]+up*.8)>0 else -nn; h=(Q[i,j]-g)@nn
+                if h<.0038: Q[i,j]+=nn*(.0038-h)
+        # mép dưới gập dày: thêm một vòng quay vào trong cho cổ có bề dày
+        Q=np.concatenate([Q,Q[-1:]-(N[-1:]/np.linalg.norm(N[-1:],axis=-1,keepdims=True))*.0030]); N=np.concatenate([N,N[-1:]*.3-up*.8]); m+=1
+    u0,v0,u1,v1=UV; U=np.stack([np.broadcast_to(u0+(u1-u0)*u,Q.shape[:2]),v0+(v1-v0)*np.broadcast_to(np.linspace(0,1,m)[:,None],Q.shape[:2])],-1); return Q,N,U
 def nep(d,a,b,w,m,cong=0.):
     """một nếp vải: vệt nhọn hai đầu"""
     a,b=np.array(a,float),np.array(b,float); v=b-a; n=np.array([-v[1],v[0]])/max(1e-6,np.hypot(*v)); t=np.linspace(0,1,14); c=a+v*t[:,None]+n*(np.sin(np.pi*t)*cong)[:,None]; r=(np.sin(np.pi*t)**.8*w)[:,None]; d.polygon([tuple(p) for p in np.r_[c+n*r,(c-n*r)[::-1]]],fill=m)
@@ -123,13 +143,16 @@ def may(m,kieu,XI,loai,them):
     rong=lambda t,ti:(.010+.016*ss(1,.45,t)+.012*ss(.5,0,t))+(.010*np.exp(-(np.abs(ti)-.25)**2/.06)*(1-t) if mo else 0)
     P,ra,U,th=thanAo(s,g,y0,ph,rong,45,22,sm,(.0,.0,1.,.64),bool(them.get('hoa'))); v=vai(kieu); a=np.dstack([v,v,v,np.ones_like(v)]); B=[(P,ra,U)]; tay=them.get('tay',.66)
     for S in 'TP': B.append(tayAo(s,S,tay,.012,.024 if tay<.9 else .014,(0,.66,1,.86)))
-    if sm: B.append(coAo(P,ra,mo,(0,.88,1,1)))
+    if sm:
+        V,F,c=[],[],0
+        for P_,ra_,u_ in B: v_,f_,_,_=luoi(P_,u_,ra_); V.append(v_); F.append(f_+c); c+=len(v_)
+        F.append(s.F+c); V.append(s.P); B.append(coAo(P,ra,mo,(0,.88,1,1),b=BVHTree.FromPolygons(np.concatenate(V).tolist(),np.concatenate(F).tolist())))
     else:  # bo cổ tròn
         q=P[-1]; d=ra[-1]; up=np.array([0,1.,0]); Q=np.stack([q+d*.001,q+up*.009+d*.002,q+up*.012-d*.005]); u=np.linspace(0,1,Q.shape[1]); B.append((Q,np.broadcast_to(d,Q.shape),np.stack([np.broadcast_to(u,Q.shape[:2]),.88+.12*np.broadcast_to(np.linspace(0,1,3)[:,None],Q.shape[:2])],-1)))
     dua('MayTops_'+kieu,'ao',B,a)
     if mo:  # áo thun trong: chỉ mảng trước
         g2=lambda th:yc-.006-.018*ss(.5,1.,(np.cos(th)+1)/2); ph2=lambda t:t*0+(pi+.0)
-        s2=thanAo(s,g2,y0-.012,lambda t:t*0+1e-6,lambda t,ti:.004+.009*ss(1,.4,t),49,14,0,(0,0,1,1)); P2,r2,U2,_=s2; n=P2.shape[1]; ix=np.r_[np.arange(n-9,n-1),np.arange(0,9)]; P2,r2=P2[:,ix],r2[:,ix]; U2=np.stack(np.broadcast_arrays(np.linspace(0,1,len(ix))[None],np.linspace(1,0,len(P2))[:,None]),-1); I=Image.new('L',(256,256),240); d=ImageDraw.Draw(I)
+        s2=thanAo(s,g2,y0-.012,lambda t:t*0+1e-6,lambda t,ti:.004+.009*ss(1,.4,t),49,14,0,(0,0,1,1)); P2,r2,U2,_=s2; n=P2.shape[1]; ix=np.r_[np.arange(n-9,n-1),np.arange(0,9)]; P2,r2=P2[:,ix],r2[:,ix]; lui=np.r_[.011,.007,.003,np.zeros(len(ix)-6),.003,.007,.011]; P2=P2-r2*lui[None,:,None]; U2=np.stack(np.broadcast_arrays(np.linspace(0,1,len(ix))[None],np.linspace(1,0,len(P2))[:,None]),-1); I=Image.new('L',(256,256),240); d=ImageDraw.Draw(I)
         for a_,b_ in(((60,60),(96,150)),((196,60),(160,150)),((80,240),(100,170)),((180,240),(150,180)),((128,120),(120,210))): nep(d,a_,b_,4,212,6)
         d.line([(0,9),(256,9)],fill=205,width=3); v2=np.asarray(I.filter(ImageFilter.GaussianBlur(1))).astype('f4')/255; dua('MayTrong','trong',[(P2,r2,U2)],np.dstack([v2,v2,v2,np.ones_like(v2)]))
     if them.get('tui'):  # túi đeo chéo: quai căng qua vai trái (người mặc), túi nằm hông phải hơi về sau

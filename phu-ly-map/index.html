@@ -168,7 +168,7 @@ body{margin:0;background:var(--panel);color:var(--ink);font-family:var(--font);f
       <div id="route-out" class="list" style="gap:6px"></div>
     </div>
     <div class="stats hide-c" id="stats"></div>
-    <div class="foot hide-c">Dữ liệu © OpenStreetMap contributors (ODbL), tải tháng 12/2026. Ảnh vệ tinh: Esri, Maxar, Earthstar Geographics (có thể chụp từ 1–3 năm trước). Khối nhà màu tối ở kiểu Tối/Sáng là nhà minh họa do máy tạo dọc tuyến phố, không phải nhà thật (bấm nút hình toà nhà để tắt). Thời gian đi là ước tính; khi chạy thực tế, bấm “Dẫn đường bằng Google Maps”.</div>
+    <div class="foot hide-c">Đường, địa điểm: © OpenStreetMap contributors (ODbL), tải 12/2026. Nhà: Google Open Buildings v3 (CC BY 4.0), nhận diện từ ảnh vệ tinh; chiều cao nhà là ước tính theo diện tích và mật độ, không phải số đo. Ao hồ nét đứt viền xanh: tách tự động từ ảnh vệ tinh, có thể nhầm ruộng ngập nước. Ảnh vệ tinh: Esri, Maxar, Earthstar Geographics (có thể chụp từ 1–3 năm trước). Thời gian đi là ước tính; khi chạy thực tế, bấm “Dẫn đường bằng Google Maps”.</div>
   </aside>
   <main class="mapwrap" id="wrap" data-look="night">
     <div id="map"></div>
@@ -187,10 +187,10 @@ body{margin:0;background:var(--panel);color:var(--ink);font-family:var(--font);f
       <button id="dim" aria-label="Chuyển 2D / 3D">2D</button>
       <button id="zin" class="zoom" aria-label="Phóng to">+</button>
       <button id="zout" class="zoom" aria-label="Thu nhỏ">−</button>
-      <button id="gen" aria-label="Bật / tắt nhà minh họa" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-3v14zm6 0V5l6-3v19zm7 0V9l5 2v10z" fill="#e8ecf3"/></svg></button>
+      <button id="gen" aria-label="Bật / tắt nhà 3D" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-3v14zm6 0V5l6-3v19zm7 0V9l5 2v10z" fill="#e8ecf3"/></svg></button>
       <button id="home" aria-label="Về trung tâm Phủ Lý"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="#e8ecf3"/></svg></button>
     </div>
-    <div class="legend" id="legend"><span><i style="background:#7083b0"></i>Nhà thật (OSM)</span><span id="lg-gen"><i style="background:#3b465e;box-shadow:inset 0 0 0 1px #5d6a86"></i>Nhà minh họa, không phải vị trí thật</span></div>
+    <div class="legend" id="legend"><span><i style="background:#8297c6"></i>Nhà có trên OpenStreetMap</span><span><i style="background:#4a5a7c"></i>Nhà nhận diện từ ảnh vệ tinh (cao ước tính)</span><span><i style="background:#1a3657;box-shadow:inset 0 0 0 1px #4f8fd6"></i>Ao hồ tách từ ảnh vệ tinh</span><span id="lg-load">Đang tải nhà…</span></div>
     <div class="scale" id="scale"><span></span><div></div></div>
     <div class="attr" id="attr">© OpenStreetMap</div>
     <div class="toast" id="toast" hidden></div>
@@ -272,16 +272,9 @@ const houseNums = [];
 const bldFeats = (D.bld||[]).map(([h,est,hn,g]) => { const ll=decLL(g);
   if(hn){ let sx=0,sy=0; ll.forEach(p=>{sx+=p[0];sy+=p[1];}); houseNums.push({t:hn,lon:sx/ll.length,lat:sy/ll.length}); }
   return poly(ll, {h, g:0}); });
-// Illustrative blocks (g:1): not real buildings — generated along streets so the 3D view reads like a town.
-const G = D.gen||[];
-for(let i=0;i<G.length;i+=6){
-  const cx=G[i]/10, cy=G[i+1]/10, w=G[i+2]/20, d=G[i+3]/20, a=G[i+4]/100*Math.PI/180, h=G[i+5]/10;
-  const ux=Math.cos(a), uy=Math.sin(a), vx=-uy, vy=ux;
-  const ring=[[-w,-d],[w,-d],[w,d],[-w,d]].map(([s,t])=>{ const x=cx+ux*s+vx*t, y=cy+uy*s+vy*t; return [x/KX+LON0, -y/KY+LAT0]; });
-  bldFeats.push(poly(ring,{h, g:1}));
-}
 const bldGJ = fc(bldFeats);
-const nReal = (D.bld||[]).length, nGen = G.length/6;
+const nReal = (D.bld||[]).length; let nSat = 0;
+const satWaterGJ = fc((D.satwater||[]).map(g => poly(decLL(g), {})));
 
 /* ---------- looks (palettes) ---------- */
 const AREA_COL = {
@@ -294,13 +287,13 @@ const LOOK = {
     caseC:['#aab3c5','#aab3c5','#98a1b4','#7d879c','#6b7489','#4c5568','#454d5f','#3d4556'],
     roadC:['#4d5567','#4d5567','#465063','#414a5c','#3b4355','#323a4b','#2e3545','#2a3040'],
     foot:'#5b6680', centreY:'#f2c94c', centreW:'#d7dce6', admin:'#b9a2ff',
-    bReal:['#5a6d98','#6b80ae','#8297c6'], bGen:['#323b50','#3b465e','#47546f'],
+    bReal:['#5a6d98','#6b80ae','#8297c6'], bGen:['#3d4a66','#4a5a7c','#5c6f96'],
     label:'#dfe5ee', halo:'rgba(14,20,34,.92)', waterLabel:'#6f9bd1', place:'#c5b8ff', placeHalo:'rgba(14,20,34,.9)', poiText:'#f1f4f9'},
   day:{bg:'#eef0eb', water:'#a6cbe9', rail:'#8a8f98', railTie:'#eef0eb',
     caseC:['#d58a3c','#d58a3c','#d9a94f','#c9ccd3','#c3c7ce','#cdd1d7','#d2d5da','#c8b9a4'],
     roadC:['#f7b267','#f7b267','#fcd98a','#fff1c2','#ffffff','#ffffff','#ffffff','#efe6d6'],
     foot:'#b49f84', centreY:'#e0a12b', centreW:'#c9cdd3', admin:'#8e6cc4',
-    bReal:['#cfc6ba','#c7bdb0','#b9ae9f'], bGen:['#e2ddd4','#dcd6cc','#d3ccc1'],
+    bReal:['#cfc6ba','#c7bdb0','#b9ae9f'], bGen:['#ddd6cb','#d3cbbe','#c4baab'],
     label:'#2f3744', halo:'rgba(255,255,255,.95)', waterLabel:'#3d6f9a', place:'#6a4fa3', placeHalo:'rgba(255,255,255,.9)', poiText:'#1f2733'},
   sat:{bg:'#10161f', water:'rgba(0,0,0,0)', rail:'rgba(255,255,255,.55)', railTie:'rgba(0,0,0,0)',
     caseC:Array(8).fill('rgba(0,0,0,0)'),
@@ -309,8 +302,25 @@ const LOOK = {
     bReal:['#000','#000','#000'], bGen:['#000','#000','#000'],
     label:'#ffffff', halo:'rgba(0,0,0,.78)', waterLabel:'#cfe6ff', place:'#ffe9a8', placeHalo:'rgba(0,0,0,.8)', poiText:'#ffffff'},
 };
-let look = 'night';
+let look = 'night', bldOn = true;
 try { const s = localStorage.getItem('phuly-look'); if(LOOK[s]) look = s; } catch(e){}
+
+/* ---------- satellite tiles packed in a few files (see tools/satpack.py) ---------- */
+const packs = new Map();
+const EMPTY = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='), c=>c.charCodeAt(0)).buffer;
+function loadPack(key){
+  if(!packs.has(key)) packs.set(key, fetch(BASE+'sat/'+key+'.bin').then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(buf=>{
+    const L=new DataView(buf).getUint32(0,true); const idx=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,L))); return {buf, start:4+L, idx}; })
+    .catch(e=>{ packs.delete(key); throw e; }));
+  return packs.get(key);
+}
+maplibregl.addProtocol('pk', async (params) => {
+  const [z,x,y] = params.url.slice(5).split('/').map(Number);
+  const key = z<=15 ? 'z'+z : `z${z}_${x>>2}_${y>>2}`;
+  let p; try { p = await loadPack(key); } catch(e){ return {data:EMPTY.slice(0)}; }
+  const e = p.idx[x+'/'+y]; if(!e) return {data:EMPTY.slice(0)};
+  return {data: p.buf.slice(p.start+e[0], p.start+e[0]+e[1])};
+});
 
 /* ---------- map ---------- */
 const ZS = [[12,0.12],[15,0.9],[18,7.2]];
@@ -326,14 +336,19 @@ const map = new maplibregl.Map({
 let loaded=false;
 map.on('load', () => {
   const src = (id,data) => map.addSource(id,{type:'geojson',data});
-  map.addSource('sat-lo',{type:'raster',tiles:[BASE+'sat/{z}/{x}/{y}.jpg'],tileSize:512,minzoom:12,maxzoom:14,bounds:[105.86,20.49,105.97,20.60]});
-  map.addSource('sat-hi',{type:'raster',tiles:[BASE+'sat/{z}/{x}/{y}.jpg'],tileSize:512,minzoom:15,maxzoom:16,bounds:[105.884,20.514,105.946,20.576]});
+  map.addSource('sat-lo',{type:'raster',tiles:['pk://{z}/{x}/{y}'],tileSize:512,minzoom:12,maxzoom:15,bounds:[105.86,20.49,105.97,20.60]});
+  map.addSource('sat-hi',{type:'raster',tiles:['pk://{z}/{x}/{y}'],tileSize:512,minzoom:16,maxzoom:16,bounds:[105.884,20.514,105.946,20.576]});
+  map.addSource('sat-xhi',{type:'raster',tiles:['pk://{z}/{x}/{y}'],tileSize:512,minzoom:17,maxzoom:17,bounds:[105.8918,20.5223,105.9384,20.5685]});
+  src('satwater',satWaterGJ);
   src('area',areaGJ); src('river',riverGJ); src('rail',railGJ); src('roads',roadsGJ); src('admin',adminGJ);
   src('bld',bldGJ); src('route',fc([])); src('hl',fc([]));
   map.addLayer({id:'sat-lo',type:'raster',source:'sat-lo',layout:{visibility:'none'},paint:{'raster-fade-duration':150}});
   map.addLayer({id:'sat-hi',type:'raster',source:'sat-hi',layout:{visibility:'none'},paint:{'raster-fade-duration':150}});
+  map.addLayer({id:'sat-xhi',type:'raster',source:'sat-xhi',layout:{visibility:'none'},paint:{'raster-fade-duration':150}});
   map.addLayer({id:'area',type:'fill',source:'area',filter:['!=',['get','k'],10],paint:{'fill-color':'#000'}});
   map.addLayer({id:'water',type:'fill',source:'area',filter:['==',['get','k'],10],paint:{'fill-color':'#000'}});
+  map.addLayer({id:'satwater',type:'fill',source:'satwater',paint:{'fill-color':'#000','fill-opacity':.92}});
+  map.addLayer({id:'satwater-edge',type:'line',source:'satwater',minzoom:14,paint:{'line-color':'#4f8fd6','line-width':1,'line-dasharray':[2,2],'line-opacity':.7}});
   map.addLayer({id:'river',type:'line',source:'river',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-width':lwBy(k=>['match',['get','k'],2,55*k,1,10*k,Math.max(1,4*k)])}});
   map.addLayer({id:'admin',type:'line',source:'admin',filter:['>=',['get','lvl'],7],paint:{'line-color':'#000','line-width':['interpolate',['linear'],['zoom'],12,1,17,2.2],'line-dasharray':[4,2.5],'line-opacity':.85}});
   map.addLayer({id:'rail',type:'line',source:'rail',paint:{'line-color':'#000','line-width':['interpolate',['linear'],['zoom'],12,1,17,3]}});
@@ -353,12 +368,29 @@ map.on('load', () => {
   map.addLayer({id:'hl',type:'line',source:'hl',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2bc59a','line-opacity':.6,'line-width':['interpolate',['linear'],['zoom'],12,5,18,22]}});
   map.addLayer({id:'route-glow',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2bc59a','line-opacity':.3,'line-width':['interpolate',['linear'],['zoom'],12,10,18,34],'line-blur':4}});
   map.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#22d3a0','line-width':['interpolate',['linear'],['zoom'],12,4,18,14]}});
-  map.addLayer({id:'bld-line',type:'line',source:'bld',filter:['==',['get','g'],0],minzoom:14.5,layout:{visibility:'none'},paint:{'line-color':'rgba(255,214,120,.85)','line-width':['interpolate',['linear'],['zoom'],14.5,.5,18,1.6]}});
+  map.addLayer({id:'bld-line',type:'line',source:'bld',minzoom:15.5,layout:{visibility:'none'},paint:{'line-color':'rgba(255,214,120,.85)','line-width':['interpolate',['linear'],['zoom'],14.5,.5,18,1.6]}});
   map.addLayer({id:'bld',type:'fill-extrusion',source:'bld',minzoom:13.5,paint:{'fill-extrusion-color':'#000','fill-extrusion-height':['get','h'],'fill-extrusion-base':0,
     'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],13.5,0,14.5,.92]}});
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:.35,position:[1.2,210,40]});
   loaded=true; applyLook(look); $('loading').remove(); drawOverlay();
+  loadSatBuildings();
 });
+
+/* Buildings detected from satellite imagery (Google Open Buildings), loaded after the map shows.
+   bld.bin: int16 stream n, h_dm, dx0, dy0, (dx,dy)*(n-1) in 0.5 m units of the local projection. */
+async function loadSatBuildings(){
+  try{
+    const r=await fetch('bld.bin'); if(!r.ok) throw 0;
+    const a=new Int16Array(await r.arrayBuffer()); const feats=bldFeats.slice(); let px=0, py=0, i=0;
+    while(i<a.length){ const n=a[i], h=a[i+1]/10; let x=px+a[i+2], y=py+a[i+3]; px=x; py=y; i+=4;
+      const ring=[[x/2/KX+LON0, -y/2/KY+LAT0]];
+      for(let k=1;k<n;k++){ x+=a[i]; y+=a[i+1]; i+=2; ring.push([x/2/KX+LON0, -y/2/KY+LAT0]); }
+      ring.push(ring[0]); feats.push({type:'Feature',properties:{h,g:2},geometry:{type:'Polygon',coordinates:[ring]}}); nSat++; }
+    map.getSource('bld').setData(fc(feats));
+    $('lg-load').hidden=true;
+    $('stats').firstElementChild.nextElementSibling.nextElementSibling.innerHTML=`<b>${(nReal+nSat).toLocaleString('vi-VN')}</b>nhà`;
+  }catch(e){ $('lg-load').textContent='Không tải được nhà từ ảnh vệ tinh'; }
+}
 
 function applyLook(name){
   look=name; const L=LOOK[name], sat=name==='sat';
@@ -369,7 +401,7 @@ function applyLook(name){
   if(!loaded) return;
   const P=(id,prop,v)=>map.setPaintProperty(id,prop,v), V=(id,on)=>map.setLayoutProperty(id,'visibility',on?'visible':'none');
   P('bg','background-color',L.bg);
-  V('sat-lo',sat); V('sat-hi',sat);
+  V('sat-lo',sat); V('sat-hi',sat); V('sat-xhi',sat); V('satwater',!sat); P('satwater','fill-color',L.water); V('satwater-edge',!sat);
   V('area',!sat); if(!sat) P('area','fill-color',['match',['get','k'],...AREA_COL[name].flatMap((c,i)=>[i,c]),AREA_COL[name][0]]);
   V('water',!sat); P('water','fill-color',L.water);
   V('river',!sat); P('river','line-color',L.water);
@@ -381,8 +413,8 @@ function applyLook(name){
     V('cl-y'+b,!sat); V('cl-w'+b,!sat); V('ln-w'+b,!sat);
     P('cl-y'+b,'line-color',L.centreY); P('cl-w'+b,'line-color',L.centreW); P('ln-w'+b,'line-color',L.centreW);
   }
-  V('bld',!sat); V('bld-line',sat);
-  P('bld','fill-extrusion-color',['case',['==',['get','g'],1],
+  V('bld',!sat&&bldOn); V('bld-line',sat);
+  P('bld','fill-extrusion-color',['case',['==',['get','g'],2],
      ['interpolate',['linear'],['get','h'],6,L.bGen[0],14,L.bGen[1],30,L.bGen[2]],
      ['interpolate',['linear'],['get','h'],3,L.bReal[0],12,L.bReal[1],30,L.bReal[2]]]);
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:name==='day'?.5:.35,position:[1.2,210,40]});
@@ -521,7 +553,7 @@ document.fonts && document.fonts.ready.then(()=>map.triggerRepaint());
 $('compass').onclick=()=>map.easeTo({bearing:0});
 $('dim').onclick=()=>{ const flat=map.getPitch()>5; map.easeTo(flat?{pitch:0,bearing:0}:{pitch:58,bearing:-18}); $('dim').textContent=flat?'3D':'2D'; };
 $('zin').onclick=()=>map.zoomIn(); $('zout').onclick=()=>map.zoomOut();
-$('gen').onclick=()=>{ const on=$('gen').getAttribute('aria-pressed')!=='true'; $('gen').setAttribute('aria-pressed',on); map.setFilter('bld', on?null:['==',['get','g'],0]); $('lg-gen').hidden=!on; };
+$('gen').onclick=()=>{ bldOn=!bldOn; $('gen').setAttribute('aria-pressed',bldOn); map.setLayoutProperty('bld','visibility',bldOn&&look!=='sat'?'visible':'none'); };
 $('home').onclick=()=>map.flyTo({center:[105.9135,20.5445],zoom:14.6,pitch:55,bearing:-18});
 
 /* ---------- routing graph (cars and motorbikes: classes 0–7) ---------- */
@@ -560,7 +592,7 @@ const chipsEl=$('chips'); let onlyCat=null;
 chipsEl.innerHTML = CAT_KEYS.filter(k=>counts[k]).map(k=>`<button class="chip" data-k="${k}" aria-pressed="false">${svgIcon(k)}${esc(CATS[k].name)} <span class="n">${counts[k]}</span></button>`).join('');
 chipsEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; onlyCat=onlyCat===k?null:k; filter=new Set(onlyCat?[onlyCat]:CAT_KEYS);
   chipsEl.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===onlyCat?'true':'false')); shown=60; renderList(); map.triggerRepaint(); });
-$('stats').innerHTML = [[roads.filter(r=>r.c<=7).length,'tuyến đường'],[pois.length,'địa điểm'],[nReal,'nhà thật']].map(([v,l])=>`<div><b>${v.toLocaleString('vi-VN')}</b>${l}</div>`).join('');
+$('stats').innerHTML = [[roads.filter(r=>r.c<=7).length,'tuyến đường'],[pois.length,'địa điểm'],[nReal,'nhà']].map(([v,l])=>`<div><b>${v.toLocaleString('vi-VN')}</b>${l}</div>`).join('');
 const streetNames=[...new Set(roads.filter(r=>r.name).map(r=>r.name))];
 const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 const poiKey=pois.map(p=>norm(p.name+' '+p.addr)), streetKey=streetNames.map(norm), placeKey=places.map(p=>norm(p.name));

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bản đồ Phủ Lý</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="Ứng dụng bản đồ Phủ Lý: tìm địa điểm và toà nhà, chỉ đường từng chỗ rẽ có giọng đọc tiếng Việt và báo đèn giao thông, biển tốc độ, lộ trình nhiều điểm tự sắp xếp, lưu địa điểm riêng kèm ghi chú đồng bộ giữa điện thoại và máy tính, tải danh sách ra file Excel, đo khoảng cách và diện tích, cài thành ứng dụng trên máy tính. Nhà 3D tô màu mái thật lấy từ ảnh vệ tinh, ba kiểu xem tối, sáng và ảnh vệ tinh.">
+<meta name="claude:search" content="Ứng dụng bản đồ Phủ Lý vẽ chi tiết đến từng ngôi nhà, hàng cây và vạch qua đường: tên sông Đáy, sông Nhuệ, sông Châu Giang chạy theo dòng nước, đường vẽ đúng bề rộng khi phóng gần, cây xanh và màu mái lấy từ ảnh vệ tinh. Tìm địa điểm và toà nhà, chỉ đường từng chỗ rẽ có giọng đọc tiếng Việt, lộ trình nhiều điểm tự sắp xếp, lưu địa điểm riêng đồng bộ giữa điện thoại và máy tính, tải danh sách ra Excel, đo khoảng cách và diện tích. Ba kiểu xem tối, sáng và ảnh vệ tinh.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -279,7 +279,7 @@ details.more-steps summary{cursor:pointer;font-weight:600;font-size:13px;color:v
       <h3>Cài đặt</h3>
       <label class="sw" id="sw-voice-row" hidden><span>Đọc hướng dẫn bằng giọng nói<small>Khi chạy thử tuyến, đọc trước mỗi chỗ rẽ</small></span><input type="checkbox" id="sw-voice"></label>
       <label class="sw"><span>Nhà 3D<small>Kiểu Sáng tô màu mái thật lấy từ ảnh vệ tinh</small></span><input type="checkbox" id="sw-bld" checked></label>
-      <label class="sw"><span>Chi tiết đường phố<small>Đèn giao thông, vạch qua đường, mũi tên một chiều, tên toà nhà</small></span><input type="checkbox" id="sw-detail" checked></label>
+      <label class="sw"><span>Chi tiết đường phố<small>Cây xanh, vạch qua đường, đèn giao thông, mũi tên một chiều, tên toà nhà</small></span><input type="checkbox" id="sw-detail" checked></label>
       <div class="row"><button class="btn" id="install" hidden>Cài thành ứng dụng trên máy tính</button><button class="btn" id="tour">Xem hướng dẫn nhanh</button></div>
     </div>
     <details class="foot hide-c"><summary>Dữ liệu: <span id="stats"></span></summary><p>Đường, địa điểm: © OpenStreetMap contributors (ODbL), tải 12/2026. Nhà: Google Open Buildings v3 (CC BY 4.0), nhận diện từ ảnh vệ tinh; chiều cao nhà là ước tính theo diện tích và mật độ, không phải số đo. Ao hồ nét đứt viền xanh: tách tự động từ ảnh vệ tinh, có thể nhầm ruộng ngập nước. Ảnh vệ tinh: Esri, Maxar, Earthstar Geographics (có thể chụp từ 1–3 năm trước). Thời gian đi là ước tính; khi chạy thực tế có thể bấm “Google Maps ↗” để có GPS và tình trạng kẹt xe. Địa điểm của tôi và lộ trình chỉ lưu trên trình duyệt này.</p></details>
@@ -305,7 +305,7 @@ details.more-steps summary{cursor:pointer;font-weight:600;font-size:13px;color:v
       <button id="measure" aria-label="Đo khoảng cách, diện tích" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" fill="#e8ecf3" d="M2.5 16.8 16.8 2.5l4.7 4.7L7.2 21.5zm4.6-1.3 1.6 1.6 1-1-1.6-1.6zm2.6-2.6 2.2 2.2 1-1-2.2-2.2zm2.7-2.7 1.6 1.6 1-1-1.6-1.6zm2.6-2.6 2.2 2.2 1-1-2.2-2.2z"/></svg></button>
       <button id="home" aria-label="Về trung tâm Phủ Lý"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="#e8ecf3"/></svg></button>
     </div>
-    <div class="legend" id="legend"><span><i style="background:#8297c6"></i><span id="lg-osm">Nhà có trên OpenStreetMap</span></span><span><i style="background:#4a5a7c"></i><span id="lg-sat">Nhà nhận diện từ ảnh vệ tinh (cao ước tính)</span></span><span><i style="background:#1a3657;box-shadow:inset 0 0 0 1px #4f8fd6"></i>Ao hồ tách từ ảnh vệ tinh</span><span id="lg-load">Đang tải nhà…</span></div>
+    <div class="legend" id="legend"><span><i style="background:#8297c6"></i><span id="lg-osm">Nhà có trên OpenStreetMap</span></span><span><i style="background:#4a5a7c"></i><span id="lg-sat">Nhà nhận diện từ ảnh vệ tinh (cao ước tính)</span></span><span><i style="background:#1a3657;box-shadow:inset 0 0 0 1px #4f8fd6"></i>Ao hồ tách từ ảnh vệ tinh</span><span><i style="background:#3f8f5c;border-radius:50%"></i>Cây xanh tách từ ảnh vệ tinh</span><span id="lg-load">Đang tải nhà…</span></div>
     <div class="scale" id="scale"><span></span><div></div></div>
     <div class="attr" id="attr">© OpenStreetMap</div>
     <div class="mbox" id="mbox" hidden><div><b id="m-dist">Chạm lên bản đồ để đặt điểm đo</b><small id="m-area" hidden></small></div><button id="m-undo">Lùi 1 điểm</button><button id="m-clear">Xoá</button><button id="m-done" class="done">Xong</button></div>
@@ -404,7 +404,8 @@ bldFeats.forEach((f,i)=>f.properties.n=i);
 let bldAll = bldFeats;
 const bldGJ = fc(bldFeats);
 const nReal = (D.bld||[]).length; let nSat = 0;
-const satWaterGJ = fc((D.satwater||[]).map(g => poly(decLL(g), {})));
+const ringArea = ll => { let a=0; for(let i=0;i<ll.length;i++){ const [x1,y1]=toM(...ll[i]), [x2,y2]=toM(...ll[(i+1)%ll.length]); a+=x1*y2-x2*y1; } return Math.abs(a/2); };
+const satWaterGJ = fc((D.satwater||[]).map(g => { const ll=decLL(g); return poly(ll, {a:Math.round(ringArea(ll))}); }));
 
 /* ---------- looks (palettes) ---------- */
 const AREA_COL = {
@@ -416,19 +417,19 @@ const LOOK = {
   night:{bg:'#0e1422', water:'#1a3657', rail:'#59627a', railTie:'#0e1422',
     caseC:['#aab3c5','#aab3c5','#98a1b4','#7d879c','#6b7489','#4c5568','#454d5f','#3d4556'],
     roadC:['#4d5567','#4d5567','#465063','#414a5c','#3b4355','#323a4b','#2e3545','#2a3040'],
-    foot:'#5b6680', centreY:'#f2c94c', centreW:'#d7dce6', admin:'#b9a2ff',
+    foot:'#5b6680', centreY:'#f2c94c', centreW:'#d7dce6', admin:'#b9a2ff', zebra:'#cfd5df', tree:['#22473a','#1d3f33','#2a5242'], treeEdge:'#335f4c',
     bReal:['#5a6d98','#6b80ae','#8297c6'], bGen:['#3d4a66','#4a5a7c','#5c6f96'],
     label:'#dfe5ee', halo:'rgba(14,20,34,.92)', waterLabel:'#6f9bd1', place:'#c5b8ff', placeHalo:'rgba(14,20,34,.9)', poiText:'#f1f4f9', oneway:'#8fb4ff'},
   day:{bg:'#eef0eb', water:'#a6cbe9', rail:'#8a8f98', railTie:'#eef0eb',
     caseC:['#d58a3c','#d58a3c','#d9a94f','#c9ccd3','#c3c7ce','#cdd1d7','#d2d5da','#c8b9a4'],
     roadC:['#f7b267','#f7b267','#fcd98a','#fff1c2','#ffffff','#ffffff','#ffffff','#efe6d6'],
-    foot:'#b49f84', centreY:'#e0a12b', centreW:'#c9cdd3', admin:'#8e6cc4',
+    foot:'#b49f84', centreY:'#e0a12b', centreW:'#c9cdd3', admin:'#8e6cc4', zebra:'#b3bcc8', tree:['#9fcf92','#8fc485','#acd79f'], treeEdge:'#79ab6e',
     bReal:['#cfc6ba','#c7bdb0','#b9ae9f'], bGen:['#ddd6cb','#d3cbbe','#c4baab'],
     label:'#2f3744', halo:'rgba(255,255,255,.95)', waterLabel:'#3d6f9a', place:'#6a4fa3', placeHalo:'rgba(255,255,255,.9)', poiText:'#1f2733', oneway:'#3b64a8'},
   sat:{bg:'#10161f', water:'rgba(0,0,0,0)', rail:'rgba(255,255,255,.55)', railTie:'rgba(0,0,0,0)',
     caseC:Array(8).fill('rgba(0,0,0,0)'),
     roadC:['#ffc45c','#ffc45c','#ffe28c','#9fd0ff','#9fd0ff','#ffffff','#e9edf2','#d9cbb5'],
-    foot:'rgba(255,255,255,.55)', centreY:'rgba(255,214,90,.9)', centreW:'rgba(255,255,255,.7)', admin:'#e3d4ff',
+    foot:'rgba(255,255,255,.55)', centreY:'rgba(255,214,90,.9)', centreW:'rgba(255,255,255,.7)', admin:'#e3d4ff', zebra:'rgba(255,255,255,.9)',
     bReal:['#000','#000','#000'], bGen:['#000','#000','#000'],
     label:'#ffffff', halo:'rgba(0,0,0,.78)', waterLabel:'#cfe6ff', place:'#ffe9a8', placeHalo:'rgba(0,0,0,.8)', poiText:'#ffffff'},
 };
@@ -456,7 +457,12 @@ maplibregl.addProtocol('pk', async (params) => {
 });
 
 /* ---------- map ---------- */
-const ZS = [[12,0.12],[15,0.9],[18,7.2]];
+/* road width scale: generous at city zoom, close to real street width (×1.1) at street zoom,
+   so roads no longer run over the buildings beside them */
+const ZS = [[12,0.12],[15,0.9],[16.5,1.75],[18,2.9],[19.5,8.2]];
+const PXM = z => 3.575*Math.pow(2,z-18);                     // screen px per metre at this latitude
+const metres = m => ['interpolate',['exponential',2],['zoom'],14,m*PXM(14),20,m*PXM(20)];
+const TWm = [26,24,20,16,12,8,6,4.5].map(w=>w*2.9/3.575);   // drawn road width at street zoom, metres
 const lwBy = (f) => ['interpolate',['exponential',2],['zoom'], ...ZS.flatMap(([z,k])=>[z, f(k)])];
 const byClass = (vals) => ['match',['get','c'],0,vals[0],1,vals[1],2,vals[2],3,vals[3],4,vals[4],5,vals[5],6,vals[6],vals[7]];
 const W = [26,24,20,16,12,8,6,4.5];
@@ -480,7 +486,7 @@ map.on('load', () => {
   map.addLayer({id:'sat-xhi',type:'raster',source:'sat-xhi',layout:{visibility:'none'},paint:{'raster-fade-duration':150}});
   map.addLayer({id:'area',type:'fill',source:'area',filter:['!=',['get','k'],10],paint:{'fill-color':'#000'}});
   map.addLayer({id:'water',type:'fill',source:'area',filter:['==',['get','k'],10],paint:{'fill-color':'#000'}});
-  map.addLayer({id:'satwater',type:'fill',source:'satwater',paint:{'fill-color':'#000','fill-opacity':.92}});
+  map.addLayer({id:'satwater',type:'fill',source:'satwater',paint:{'fill-color':'#000','fill-opacity':['interpolate',['linear'],['zoom'],12.5,['case',['<',['get','a'],5000],0,.92],14,['case',['<',['get','a'],800],0,.92],15,.92]}});
   map.addLayer({id:'satwater-edge',type:'line',source:'satwater',minzoom:14,paint:{'line-color':'#4f8fd6','line-width':1,'line-dasharray':[2,2],'line-opacity':.7}});
   map.addLayer({id:'river',type:'line',source:'river',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#000','line-width':lwBy(k=>['match',['get','k'],2,55*k,1,10*k,Math.max(1,4*k)])}});
   map.addLayer({id:'admin',type:'line',source:'admin',filter:['>=',['get','lvl'],7],paint:{'line-color':'#000','line-width':['interpolate',['linear'],['zoom'],12,1,17,2.2],'line-dasharray':[4,2.5],'line-opacity':.85}});
@@ -496,8 +502,22 @@ map.on('load', () => {
     map.addLayer({id:'cl-w'+b,type:'line',source:'roads',filter:['all',['==',['get','b'],b],['>=',['get','c'],3],['<=',['get','c'],5]],minzoom:15.5,
       paint:{'line-color':'#000','line-opacity':.75,'line-width':['interpolate',['linear'],['zoom'],15.5,.5,18,1.6],'line-dasharray':[3,3]}});
     map.addLayer({id:'ln-w'+b,type:'line',source:'roads',filter:['all',['==',['get','b'],b],['<=',['get','c'],4],['any',['<=',['get','c'],2],['>=',['get','l'],4]]],minzoom:16,
-      paint:{'line-color':'#000','line-opacity':.55,'line-width':1,'line-dasharray':[4,4],'line-offset':['interpolate',['exponential',2],['zoom'],16,5,18,20]}});
+      paint:{'line-color':'#000','line-opacity':.55,'line-width':1,'line-dasharray':[4,4],'line-offset':lwBy(k=>byClass(W.map(w=>w*k*.25)))}});
+    map.addLayer({id:'ln-x'+b,type:'line',source:'roads',filter:['all',['==',['get','b'],b],['<=',['get','c'],4],['any',['<=',['get','c'],2],['>=',['get','l'],4]]],minzoom:16,
+      paint:{'line-color':'#000','line-opacity':.55,'line-width':1,'line-dasharray':[4,4],'line-offset':lwBy(k=>byClass(W.map(w=>-w*k*.25)))}});
   }
+  src('zebra',zebraGJ());
+  map.addLayer({id:'zebra',type:'line',source:'zebra',minzoom:16.3,paint:{'line-color':'#fff','line-width':metres(3),'line-dasharray':[.18,.18],
+    'line-opacity':['interpolate',['linear'],['zoom'],16.3,0,16.8,1]}});
+  src('trees',fc([]));
+  map.addLayer({id:'tree-sh',type:'circle',source:'trees',minzoom:15.5,paint:{'circle-pitch-alignment':'map','circle-pitch-scale':'map',
+    'circle-radius':['interpolate',['exponential',2],['zoom'],14,['*',['get','r'],PXM(14)],20,['*',['get','r'],PXM(20)]],
+    'circle-color':'#000','circle-opacity':['interpolate',['linear'],['zoom'],15.5,0,16.5,.16],
+    'circle-translate':['interpolate',['exponential',2],['zoom'],16,['literal',[.6,.8]],20,['literal',[9.6,12.8]]],'circle-translate-anchor':'map'}});
+  map.addLayer({id:'tree',type:'circle',source:'trees',minzoom:15,paint:{'circle-pitch-alignment':'map','circle-pitch-scale':'map',
+    'circle-radius':['interpolate',['exponential',2],['zoom'],14,['*',['get','r'],PXM(14)*1.3],16,['*',['get','r'],PXM(16)],20,['*',['get','r'],PXM(20)]],
+    'circle-color':'#000','circle-stroke-color':'#000','circle-stroke-width':['interpolate',['linear'],['zoom'],16.5,0,18,.8],
+    'circle-opacity':['interpolate',['linear'],['zoom'],15,0,16,.88]}});
   map.addLayer({id:'hl',type:'line',source:'hl',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2bc59a','line-opacity':.6,'line-width':['interpolate',['linear'],['zoom'],12,5,18,22]}});
   map.addLayer({id:'route-glow',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#2bc59a','line-opacity':.3,'line-width':['interpolate',['linear'],['zoom'],12,10,18,34],'line-blur':4}});
   map.addLayer({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#22d3a0','line-width':['interpolate',['linear'],['zoom'],12,4,18,14]}});
@@ -516,6 +536,46 @@ map.on('load', () => {
   loadSatBuildings();
 });
 
+/* Zebra crossings: at mapped pedestrian crossings, and across every arm of a junction with traffic lights. */
+function zebraGJ(){
+  const out=[], back=(x,y)=>[x/KX+LON0, -y/KY+LAT0], G=new Map(), CELL=40, key=(i,j)=>i+','+j;
+  roads.forEach(r=>{ if(r.c>6) return; r.mm=r.ll.map(p=>toM(p[0],p[1])); r.mm.forEach((q,j)=>{ const k=key(Math.floor(q[0]/CELL),Math.floor(q[1]/CELL)); if(!G.has(k)) G.set(k,[]); G.get(k).push([r,j]); }); });
+  const near=(x,y,rad)=>{ const res=[], ci=Math.floor(x/CELL), cj=Math.floor(y/CELL), n=Math.ceil(rad/CELL);
+    for(let i=-n;i<=n;i++) for(let j=-n;j<=n;j++){ const a=G.get(key(ci+i,cj+j)); if(a) for(const v of a){ const q=v[0].mm[v[1]]; if(Math.hypot(q[0]-x,q[1]-y)<rad) res.push(v); } } return res; };
+  const across=(cx,cy,ux,uy,w)=>{ const nx=-uy, ny=ux; out.push({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:[back(cx-nx*w/2,cy-ny*w/2),back(cx+nx*w/2,cy+ny*w/2)]}}); };
+  const walk=(r,j,d,dist)=>{ let acc=0; for(let k=j;k+d>=0&&k+d<r.mm.length;k+=d){ const a=r.mm[k], b=r.mm[k+d], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<.01) continue;
+      if(acc+L>=dist){ const t=(dist-acc)/L, ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L; return {x:a[0]+ux*L*t,y:a[1]+uy*L*t,ux,uy}; } acc+=L; } return null; };
+  const seg=(x,y)=>{ let best=null,bd=12; for(const [r,j] of near(x,y,80)) for(const k of [j-1,j+1]){ if(k<0||k>=r.mm.length) continue;
+      const a=r.mm[j], b=r.mm[k], dx=b[0]-a[0], dy=b[1]-a[1], L2=dx*dx+dy*dy; if(!L2) continue; const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L2));
+      const px=a[0]+dx*t, py=a[1]+dy*t, d=Math.hypot(px-x,py-y); if(d<bd){ bd=d; const L=Math.sqrt(L2); best={x:px,y:py,ux:dx/L,uy:dy/L,w:TWm[r.c]}; } } return best; };
+  crossLL.forEach(p=>{ const [x,y]=toM(p[0],p[1]); const s=seg(x,y); if(s) across(s.x,s.y,s.ux,s.uy,s.w); });
+  sigLL.forEach(p=>{ const [x,y]=toM(p[0],p[1]); const at=near(x,y,3), arms=[];
+    for(const [r,j] of at) for(const d of [-1,1]){ if(j+d<0||j+d>=r.mm.length) continue; arms.push({r,j,d}); }
+    if(arms.length>=3){ const off=Math.max(...arms.map(a=>TWm[a.r.c]))/2+2.5, seen=[];
+      for(const a of arms){ const q=walk(a.r,a.j,a.d,off); if(!q) continue; const ang=Math.atan2(q.uy,q.ux); if(seen.some(s=>Math.abs(((ang-s+9.42)%6.283)-3.14)>2.8)) continue; seen.push(ang); across(q.x,q.y,q.ux,q.uy,TWm[a.r.c]); } }
+    else { const s=seg(x,y); if(s) across(s.x,s.y,s.ux,s.uy,s.w); } });
+  return fc(out);
+}
+
+/* Trees found in the satellite imagery (tools/detail.py): int16 triples dx, dy (0.5 m), crown radius (dm). */
+async function loadTrees(){
+  try{ const r=await fetch('trees.bin'); if(!r.ok) return; const a=new Int16Array(await r.arrayBuffer()); const feats=[]; let x=0,y=0;
+    for(let i=0;i+2<a.length;i+=3){ x+=a[i]; y+=a[i+1]; feats.push({type:'Feature',properties:{r:a[i+2]/10,s:(i*7919>>>2)%3},geometry:{type:'Point',coordinates:[x/2/KX+LON0,-y/2/KY+LAT0]}}); }
+    map.getSource('trees').setData(fc(feats)); nTrees=feats.length; const st=$('st-t'); if(st) st.textContent=nTrees.toLocaleString('vi-VN');
+  }catch(e){}
+}
+let nTrees=0;
+
+/* building tints: a calm, muted roof colour at city zoom and a night colour that keeps a hint of the real roof */
+const rgbOf=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const hexOf=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
+const mixC=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function nightBase(pr){ const P=pr.g===2?LOOK.night.bGen:LOOK.night.bReal, st=pr.g===2?[6,14,30]:[3,12,30], h=pr.h;
+  const t=h<=st[0]?0:h>=st[2]?2:h<st[1]?(h-st[0])/(st[1]-st[0]):1+(h-st[1])/(st[2]-st[1]); const i=Math.min(1,Math.floor(t)); return mixC(rgbOf(P[i]),rgbOf(P[i+1]),t-i); }
+function tint(pr){ if(!pr.c||pr.cm) return; const c=rgbOf(pr.c); pr.cm=hexOf(mixC(c,[214,207,197],.55));
+  const lum=(.299*c[0]+.587*c[1]+.114*c[2])/255, f=Math.max(.78,Math.min(1.14,.86+.55*(lum-.42)));   // night: the roof's lightness, not its hue
+  pr.cn=hexOf(mixC(nightBase(pr).map(v=>v*f),c,.07)); }
+
 /* Buildings detected from satellite imagery (Google Open Buildings), loaded after the map shows.
    bld.bin: int16 stream n, h_dm, dx0, dy0, (dx,dy)*(n-1) in 0.5 m units of the local projection. */
 async function loadSatBuildings(){
@@ -528,10 +588,12 @@ async function loadSatBuildings(){
       for(let k=1;k<n;k++){ x+=a[i]; y+=a[i+1]; i+=2; ring.push([x/2/KX+LON0, -y/2/KY+LAT0]); }
       ring.push(ring[0]); const pr={h,g:2,n:feats.length}, c=cols&&hex565(cols[nSat]); if(c) pr.c=c;
       feats.push({type:'Feature',properties:pr,geometry:{type:'Polygon',coordinates:[ring]}}); nSat++; }
+    feats.forEach(f=>tint(f.properties));
     bldAll = feats; map.getSource('bld').setData(fc(feats));
+    map.once('idle',()=>setTimeout(loadTrees,200));   // trees after the buildings, so both don't load at once
     $('lg-load').hidden=true;
     $('st-b').textContent=(nReal+nSat).toLocaleString('vi-VN');
-  }catch(e){ $('lg-load').textContent='Không tải được nhà từ ảnh vệ tinh'; }
+  }catch(e){ $('lg-load').textContent='Không tải được nhà từ ảnh vệ tinh'; loadTrees(); }
 }
 
 function applyLook(name){
@@ -552,16 +614,19 @@ function applyLook(name){
     V('case'+b,!sat); P('case'+b,'line-color',byClass(L.caseC)); P('road'+b,'line-color',byClass(L.roadC));
     P('road'+b,'line-width', sat ? ['interpolate',['linear'],['zoom'],12,byClass([1.6,1.6,1.4,1.2,1,.5,.4,.4]),17,byClass([4,4,3.4,2.8,2.4,1.6,1.2,1])] : lwBy(k=>byClass(W.map(w=>w*k))));
     P('road'+b,'line-opacity', sat ? ['match',['get','c'],0,.9,1,.9,2,.9,3,.85,4,.8,.6] : 1);
-    V('cl-y'+b,!sat); V('cl-w'+b,!sat); V('ln-w'+b,!sat);
-    P('cl-y'+b,'line-color',L.centreY); P('cl-w'+b,'line-color',L.centreW); P('ln-w'+b,'line-color',L.centreW);
+    V('cl-y'+b,!sat); V('cl-w'+b,!sat); V('ln-w'+b,!sat); V('ln-x'+b,!sat);
+    P('cl-y'+b,'line-color',L.centreY); P('cl-w'+b,'line-color',L.centreW); P('ln-w'+b,'line-color',L.centreW); P('ln-x'+b,'line-color',L.centreW);
   }
   V('bld',sat?bldSat:bldOn); V('bld-line',sat&&!bldSat); syncBsel();
+  V('zebra',SET.detail); P('zebra','line-color',L.zebra||'#fff');
+  V('tree',!sat&&SET.detail); V('tree-sh',!sat&&SET.detail);
+  if(L.tree){ P('tree','circle-color',['match',['get','s'],0,L.tree[0],1,L.tree[1],L.tree[2]]); P('tree','circle-stroke-color',L.treeEdge); }
   const roofs = name!=='night';
   $('lg-osm').parentElement.hidden=roofs; $('lg-sat').textContent=roofs?'Nhà 3D tô màu mái thật lấy từ ảnh vệ tinh (cao ước tính)':'Nhà nhận diện từ ảnh vệ tinh (cao ước tính)';
   $('lg-sat').previousElementSibling.style.background=roofs?'linear-gradient(90deg,#b5533c 50%,#6f8a8c 50%)':'#4a5a7c';
-  P('bld','fill-extrusion-color',roofs?['case',['has','c'],['to-color',['get','c']],['==',['get','g'],2],['interpolate',['linear'],['get','h'],6,L.bGen[0],14,L.bGen[1],30,L.bGen[2]],['interpolate',['linear'],['get','h'],3,L.bReal[0],12,L.bReal[1],30,L.bReal[2]]]:['case',['==',['get','g'],2],
-     ['interpolate',['linear'],['get','h'],6,L.bGen[0],14,L.bGen[1],30,L.bGen[2]],
-     ['interpolate',['linear'],['get','h'],3,L.bReal[0],12,L.bReal[1],30,L.bReal[2]]]);
+  const pal=LOOK[name==='sat'?'day':name], byH=['case',['==',['get','g'],2],['interpolate',['linear'],['get','h'],6,pal.bGen[0],14,pal.bGen[1],30,pal.bGen[2]],['interpolate',['linear'],['get','h'],3,pal.bReal[0],12,pal.bReal[1],30,pal.bReal[2]]];
+  const roof=k=>['case',['has',k],['to-color',['get',k]],byH];
+  P('bld','fill-extrusion-color', name==='day' ? ['interpolate-lab',['linear'],['zoom'],15.2,roof('cm'),17.4,roof('c')] : name==='sat' ? roof('c') : roof('cn'));
   map.setLight({anchor:'viewport',color:'#ffffff',intensity:name==='day'?.5:.35,position:[1.2,210,40]});
   $('legend').hidden = sat; $('gen').setAttribute('aria-pressed', sat?bldSat:bldOn);
   map.triggerRepaint();
@@ -591,7 +656,7 @@ for(const r of roads){
 }
 labelCands.sort((a,b)=>a.c-b.c||b.len-a.len);
 const waterLabels=[];
-D.rivers.forEach(([k,n,g])=>{ if(n&&k>=1){ const ll=decLL(g); const m=Math.floor(ll.length/2); if(ll.length>2) waterLabels.push({name:n,a:ll[m-1],b:ll[m]}); }});
+const riverLines=D.rivers.filter(([k,n,g])=>n&&k>=1).map(([k,n,g])=>({name:n,k,ll:decLL(g)}));
 D.areas.forEach(([k,n,g])=>{ if(!n||k!==10) return; const ll=decLL(g); let sx=0,sy=0; ll.forEach(p=>{sx+=p[0];sy+=p[1];}); waterLabels.push({name:n,pt:[sx/ll.length,sy/ll.length]}); });
 const PLACE_Z=[11.5,12.8,13.8,15.2,16.4];
 const oneways=roads.filter(r=>r.oneway&&r.c<=6).map(r=>({r,bb:[Math.min(...r.ll.map(p=>p[0])),Math.min(...r.ll.map(p=>p[1])),Math.max(...r.ll.map(p=>p[0])),Math.max(...r.ll.map(p=>p[1]))]}));
@@ -602,6 +667,40 @@ let trip={stops:[],round:false,start:'08:00',dwell:30};
 let poiHits=[];
 function overlaps(b,boxes){ for(const o of boxes) if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]) return true; return false; }
 function txt(t,x,y,fill,halo,w){ ctx.strokeStyle=halo; ctx.lineWidth=w||3.5; ctx.strokeText(t,x,y); ctx.fillStyle=fill; ctx.fillText(t,x,y); }
+/* river names written along the water, repeated along long stretches */
+function riverText(L,boxes,horizon,z){
+  if(z<12.4) return;
+  const size=z>=17?16:z>=15?14.5:13; ctx.font=`italic 600 ${size}px ${FONT}`; if('letterSpacing' in ctx) ctx.letterSpacing='0px';
+  const gap=size*0.16, halo=look==='sat'?L.halo:L.water;
+  for(const rv of riverLines){
+    if(rv.k<2&&z<14.5) continue;
+    const runs=[]; let cur=[];
+    for(const p of rv.ll){ const q=map.project(p); if(q.x>-150&&q.x<OW+150&&q.y>horizon+10&&q.y<OH+150) cur.push(q); else { if(cur.length>1) runs.push(cur); cur=[]; } }
+    if(cur.length>1) runs.push(cur);
+    const chars=[...rv.name], cw=chars.map(c=>ctx.measureText(c).width+gap), tw=cw.reduce((a,b)=>a+b,0);
+    for(const run of runs){
+      const cum=[0]; for(let i=1;i<run.length;i++) cum.push(cum[i-1]+Math.hypot(run[i].x-run[i-1].x,run[i].y-run[i-1].y));
+      const total=cum[cum.length-1]; if(total<tw+60) continue;
+      const at=d=>{ let i=1; while(i<cum.length-1&&cum[i]<d) i++; const a=run[i-1], b=run[i], t=(d-cum[i-1])/Math.max(1e-6,cum[i]-cum[i-1]); return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,ang:Math.atan2(b.y-a.y,b.x-a.x)}; };
+      const anchors=[total/2]; for(let k=1;k<6;k++){ anchors.push(total/2+k*520, total/2-k*520); }
+      for(const c of anchors){
+        const d0=c-tw/2, d1=c+tw/2; if(d0<20||d1>total-20) continue;
+        const A=at(d0), Bp=at(d1); let turn=Math.abs(((Bp.ang-A.ang+3*Math.PI)%(2*Math.PI))-Math.PI); if(turn>0.7) continue;
+        const samp=[]; for(let d=d0;d<=d1;d+=8) samp.push(at(d));
+        if(samp.some(q=>q.x<4||q.x>OW-4||q.y<horizon+8||q.y>OH-4)) continue;
+        const xs=samp.map(q=>q.x), ys=samp.map(q=>q.y), bx=[Math.min(...xs)-size*.6,Math.min(...ys)-size*.6,Math.max(...xs)+size*.6,Math.max(...ys)+size*.6];
+        if(overlaps(bx,boxes)) continue; boxes.push(bx);
+        const rev=Bp.x<A.x;   // keep the text reading left to right
+        let d=rev?d1:d0;
+        for(let i=0;i<chars.length;i++){ const w=cw[i], mid=rev?d-w/2:d+w/2, q=at(mid);
+          ctx.save(); ctx.translate(q.x,q.y); ctx.rotate(rev?q.ang+Math.PI:q.ang); ctx.textAlign='center';
+          ctx.strokeStyle=halo; ctx.lineWidth=3; ctx.strokeText(chars[i],0,0); ctx.fillStyle=L.waterLabel; ctx.fillText(chars[i],0,0); ctx.restore();
+          d=rev?d-w:d+w; }
+      }
+    }
+  }
+  ctx.textAlign='center';
+}
 function drawOverlay(){
   if(!OW) sizeOv();
   const L=LOOK[look];
@@ -626,18 +725,20 @@ function drawOverlay(){
     if(p.x<0||p.y<horizon||p.x>OW||p.y>OH) continue; const tw=ctx.measureText(w.name).width; const bx=[p.x-tw/2-4,p.y-10,p.x+tw/2+4,p.y+10]; if(overlaps(bx,boxes)) continue;
     boxes.push(bx); used.add(w.name); ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(ang);
     if(look==='sat') txt(w.name,0,0,L.waterLabel,L.halo,3); else { ctx.fillStyle=L.waterLabel; ctx.fillText(w.name,0,0); } ctx.restore(); }
-  // road names along the road
-  let n=0;
+  riverText(L,boxes,horizon,z);
+  // road names along the road; long roads get their name again every ~380 px
+  let n=0; const placedAt=new Map(), zs=z>=18?1.22:z>=17?1.12:1;
   for(const L2 of labelCands){
-    if(z<MINZ[L2.c]||used.has(L2.name)||n>80) continue;
+    if(z<MINZ[L2.c]||n>90) continue;
     const a=map.project(L2.a), b=map.project(L2.b); const mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
     if(mx<-40||my<horizon||mx>OW+40||my>OH+20) continue;
-    const size=L2.c<=2?12.5:L2.c<=4?11.5:10.5; ctx.font='italic 500 '+size+'px '+FONT;
+    const prev=placedAt.get(L2.name); if(prev&&prev.some(q=>Math.hypot(q[0]-mx,q[1]-my)<380)) continue;
+    const size=(L2.c<=2?12.5:L2.c<=4?11.5:10.5)*zs; ctx.font='italic 500 '+size+'px '+FONT;
     const tw=ctx.measureText(L2.name).width; const segLen=Math.hypot(b.x-a.x,b.y-a.y); if(segLen<tw+10) continue;
     let ang=Math.atan2(b.y-a.y,b.x-a.x); if(ang>Math.PI/2)ang-=Math.PI; if(ang<-Math.PI/2)ang+=Math.PI;
     const hw=Math.abs(Math.cos(ang))*tw/2+Math.abs(Math.sin(ang))*7, hh=Math.abs(Math.sin(ang))*tw/2+Math.abs(Math.cos(ang))*7;
     const bx=[mx-hw-2,my-hh-2,mx+hw+2,my+hh+2]; if(overlaps(bx,boxes)) continue;
-    boxes.push(bx); used.add(L2.name); n++;
+    boxes.push(bx); placedAt.set(L2.name,(prev||[]).concat([[mx,my]])); n++;
     ctx.save(); ctx.translate(mx,my); ctx.rotate(ang); txt(L2.name,0,0,L.label,L.halo); ctx.restore();
   }
   // house numbers at street level
@@ -674,7 +775,7 @@ function drawOverlay(){
     if(big && overlaps(ib,boxes)) continue;
     boxes.push(ib); poiHits.push({p,x:s.x,y:s.y,r:Math.max(r,12)});
     marker(s.x,s.y,p.cat,r,big);
-    if(z>=15.3){ ctx.font='600 11.5px '+FONT; const tw=ctx.measureText(p.name).width; const lb=[s.x-tw/2-2,s.y+r+2,s.x+tw/2+2,s.y+r+17];
+    if(z>=15.3){ ctx.font=`600 ${z>=17?12.5:11.5}px ${FONT}`; const tw=ctx.measureText(p.name).width; const lb=[s.x-tw/2-2,s.y+r+2,s.x+tw/2+2,s.y+r+17];
       if(!overlaps(lb,boxes)){ boxes.push(lb); ctx.textAlign='center'; txt(p.name,s.x,s.y+r+10,L.poiText,L.halo); } }
   }
   if(selected){ const s=map.project([selected.lon,selected.lat]); pin(s.x,s.y,CATS[selected.cat].color,selected.cat); poiHits.push({p:selected,x:s.x,y:s.y-22,r:16});
@@ -890,7 +991,7 @@ function renderChips(){
     chipsEl.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===onlyCat?'true':'false')); shown=60; renderList(); map.triggerRepaint(); });
 }
 renderChips();
-$('stats').innerHTML = `${roads.filter(r=>r.c<=7).length.toLocaleString('vi-VN')} tuyến đường · ${pois.length} địa điểm · <span id="st-b">${nReal.toLocaleString('vi-VN')}</span> nhà · nguồn và lưu ý`;
+$('stats').innerHTML = `${roads.filter(r=>r.c<=7).length.toLocaleString('vi-VN')} tuyến đường · ${pois.length} địa điểm · <span id="st-b">${nReal.toLocaleString('vi-VN')}</span> nhà · <span id="st-t">…</span> cây · nguồn và lưu ý`;
 const streetNames=[...new Set(roads.filter(r=>r.name).map(r=>r.name))];
 const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 let poiKey=pois.map(p=>norm(p.name+' '+p.addr)); const streetKey=streetNames.map(norm), placeKey=places.map(p=>norm(p.name));
@@ -1259,7 +1360,7 @@ function renderMe(){
 $('sw-voice').checked=SET.voice; $('sw-bld').checked=SET.bld; $('sw-detail').checked=SET.detail;
 $('sw-voice').addEventListener('change',e=>{ SET.voice=e.target.checked; saveSet(); voiceBtn(); if(SET.voice) say('Đã bật đọc hướng dẫn'); });
 $('sw-bld').addEventListener('change',e=>{ bldOn=SET.bld=e.target.checked; saveSet(); applyLook(look); });
-$('sw-detail').addEventListener('change',e=>{ SET.detail=e.target.checked; saveSet(); map.triggerRepaint(); });
+$('sw-detail').addEventListener('change',e=>{ SET.detail=e.target.checked; saveSet(); applyLook(look); });
 
 const cu=n=>{ try{ return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null); }catch(e){ return Promise.resolve(null); } };
 

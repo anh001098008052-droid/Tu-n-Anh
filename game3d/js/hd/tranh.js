@@ -1,6 +1,6 @@
 /* KIỂU HÌNH "TRANH VẼ": ánh sáng chia mảng, bóng râm ngả lam, bề mặt tô bằng nét cọ, màu trong trẻo. Nạp ngay sau nen2.js, trước mọi vật liệu.
    Bật bằng CD.tranh = 1. Tắt đi thì game trở lại hình tả thực như cũ, không đoạn nào dưới đây chạy. */
-window.TRANH = CD.tranh === 1 ? 1 : 0; window.PHIM = CD.tranh === 0 || TRANH ? 0 : 1; /* mặc định là kiểu Điện ảnh, xem phim.js */ document.documentElement.classList.toggle('tranh', !!TRANH);
+window.TRANH = CD.tranh === 1 ? 1 : 0; window.PHIM = CD.tranh === 0 || TRANH ? 0 : 1; /* mặc định là kiểu Điện ảnh, xem phim.js */ document.documentElement.classList.toggle('tranh', !!TRANH); document.documentElement.classList.toggle('da', !!PHIM);
 const TRV = { hat: 5150, r(a = 1, b) { TRV.hat = (TRV.hat * 48271) % 2147483647; const u = TRV.hat / 2147483647; return b === undefined ? u * a : a + u * (b - a); } };
 if (window.TRANH) {
   /* ---- ánh sáng ---- ranh giới sáng tối gọn như tô màu, trong mảng sáng vẫn hơi chuyển để khối không bẹt */

@@ -14,6 +14,9 @@ L=directionalLightShadows[1];if(k>0.){vec3 r=vDirectionalShadowCoord[1].xyz;b=mi
   T.ShaderChunk.lights_fragment_begin = c.slice(0, i) + '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 0\ndirectLight.color*=receiveShadow?bongHai():1.;\n#elif defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS == 1 && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )' + c.slice(i + a.length, j) + '#if !( NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 1 )\n' + re + '\n#endif' + c.slice(j + re.length); }
 /* gọi trước mỗi lần vẽ đảo: p là chỗ đang đứng */
 const xaCo = () => CD.muc > 0 && !BY.on;
+/* bóng gần: mức Mượt và Đẹp (điện thoại) vẽ lại cách một khung; nhảy cảnh hay đổi hướng nắng nhanh thì vẽ ngay */
+const BGAN = { t: 0, p: new V3(1e9, 0, 0), n: new V3() };
+function bongGanBuoc(p) { const s = den.shadow; if (CD.muc > 1 || BY.on) { s.autoUpdate = true; return; } s.autoUpdate = false; if (++BGAN.t < 2 && s.map && BGAN.p.distanceToSquared(p) < 9 && BGAN.n.dot(NANG) > .99999) return; BGAN.t = 0; BGAN.p.copy(p); BGAN.n.copy(NANG); s.needsUpdate = true; }
 function bongXaBuoc(p) { const s = denXa.shadow, co = CD.muc > 0; if (denXa.castShadow !== co) { denXa.castShadow = co; XAB.p.x = 1e9; } if (!co) return; const k = M().sieu ? 4096 : CD.muc > 1 ? 2048 : 1280; if (s.mapSize.x !== k) { s.mapSize.set(k, k); s.map?.dispose(); s.map = null; XAB.p.x = 1e9; }
   /* bộ đổ bóng coi đèn số 0 là nắng thật nên đèn này phải đứng sau */ { const C = scene.children; if (C.indexOf(denXa) < C.indexOf(den)) { scene.remove(denXa); scene.add(denXa); } }
   if (++XAB.t < 6 && s.map || XAB.p.distanceToSquared(p) < 40 * 40 && XAB.n.dot(NANG) > .99997 && XAB.t < 1500) return; XAB.t = 0; XAB.p.copy(p); XAB.n.copy(NANG); const c = s.camera, b = XAB.b; c.left = c.bottom = -b; c.right = c.top = b; c.near = 1; c.far = 1500; c.updateProjectionMatrix();

@@ -1,0 +1,16 @@
+{
+  "name": "that-tinh-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Máy chủ Thất Tinh Truyền Kỳ: tài khoản, ví, trang bị, cửa hàng Sandbox, quản trị",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=2 test/",
+    "tao-chu": "node scripts/tao-chu.js",
+    "sao-luu": "node scripts/sao-luu.js",
+    "khoi-phuc": "node scripts/khoi-phuc.js",
+    "kiem-nhat-ky": "node scripts/kiem-nhat-ky.js"
+  }
+}

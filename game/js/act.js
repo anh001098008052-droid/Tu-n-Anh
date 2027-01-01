@@ -7,7 +7,7 @@ const BARK = {
   xich: { danh: ['Tới đây!', 'Cho nếm mùi đại đao!', 'Một đứa thì ít quá!'], ha: ['Yếu xìu!', 'Đứa nào nữa?', 'Chưa kịp nóng người!'], yeu: ['Có chút xíu máu mà!', 'Đau thì mới tỉnh!', 'Giờ mới bực đây!'], boss: ['HA HA! Ai mạnh nhất nào?', 'Đánh xong đói quá!'], len: ['Nóng! Nóng cả người!', 'Mạnh nữa! Mạnh nữa!'], ranh: ['Chán. Có ai đánh nhau không?', 'Bụng kêu rồi đây.', 'Vác đao hoài mỏi vai ghê.'], do: ['Của ta!', 'Đồ ngon!'], than: ['Dám đánh ta à!'] },
 };
 let bkT = 0, bkL = '', bkE = null; const bkB = document.createElement('div'); bkB.id = 'bark'; bkB.setAttribute('aria-hidden', 'true'); document.body.append(bkB);
-function bark(k, gap = 11, p = 1) { if (!OPT.nc || mode !== 'play' || UI.modal || !P1 || P1.dead || G.time < bkT || Math.random() > p) return 0; const L = BARK[P.race][k].filter(s => s !== bkL); bkL = L[Math.random() * L.length | 0]; bkT = G.time + gap; bkE = G.time + 1.6 + bkL.length * .045; bkB.textContent = bkL; bkB.className = 'on ' + P.race; return 1; }
+function bark(k, gap = 11, p = 1) { if (!OPT.nc || mode !== 'play' || UI.modal || !P1 || P1.dead || G.time < bkT || Math.random() > p) return 0; const L = BARK[P.race][k].filter(s => s !== bkL); bkL = L.length ? L[Math.random() * L.length | 0] : bkL; bkT = G.time + gap; bkE = G.time + 1.6 + bkL.length * .045; bkB.textContent = bkL; bkB.className = 'on ' + P.race; return 1; }
 const _bv = new V3(); function barkPos() { if (!bkE) return; if (G.time > bkE || UI.modal || mode !== 'play' || !P1) { bkE = null; bkB.className = ''; return; } _bv.set(P1.x * S + P1.dir * .5, P1.y * S + 2.25, 0).project(cam); const w = bkB.offsetWidth / 2 + 8; bkB.style.transform = `translate(${clamp((_bv.x + 1) / 2 * innerWidth, w, innerWidth - w).toFixed(1)}px,${Math.max(70, (1 - _bv.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`; }
 
 /* ---------- Đòn tụ lực ---------- giữ xuống + đánh trên mặt đất, thả ra để tung */
@@ -41,13 +41,13 @@ const pickupA = pickup; pickup = function (o) { pickupA(o); if (o.k === 'gear' &
 const dodgeA = dodge; dodge = function () { const c = P1, t = c.dodgeCd || 0; dodgeA(); if ((c.dodgeCd || 0) > t) cry('jump', P.race, .3); };
 let onA = true, vyA = 0, lowT = 0; const updateA = update; update = function (dt) {
   updateA(dt); if (UI.pause || !P1?.m || !P) return; chgStep(dt); const c = P1, m = c.m;
-  if (m.rig && !m.onStep) m.onStep = r => { if (c.on && !UI.modal) stepS(r); }; if (c.on && !onA && vyA < -190) { sfx('land'); if (vyA < -420) E.dust(c.x, c.y, 6, 2); } if (!c.on && onA && c.vy > 200) cry('jump', P.race, .3); onA = c.on; vyA = c.vy;
+  if (m.rig && !m.onStep) m.onStep = r => { if (c.on && !UI.modal) { stepS(r); /* bụi bật ra phía sau mỗi bước chạy */ if (r > .5) for (let i = 0; i < 3; i++) part(c.x - c.dir * rnd(4, 20), c.y + 4, { z: rnd(-.1, .5), vx: -c.dir * rnd(.6, 2.2), vy: rnd(.4, 1.5), life: rnd(.3, .55), size: rnd(.2, .42), c: '#fff1d6', k: .7, solid: .35, drag: 3 }); } }; if (c.on && !onA && vyA < -190) { sfx('land'); if (vyA < -420) E.dust(c.x, c.y, 6, 2); } if (!c.on && onA && c.vy > 200) cry('jump', P.race, .3); onA = c.on; vyA = c.vy;
   c.moodT = (c.moodT || 0) - dt; const fight = G.time - (c.fightT ?? -99) < 3.5; m.mood = c.moodT > 0 ? 3 : c.hp < ST.hp * .28 ? 4 : fight ? 0 : W.map.village && Math.floor(G.time / 5) % 3 === 0 ? 3 : 0;
   /* đứng lâu thì tự bày trò, lâu nữa thì ngồi */
   const still = c.on && Math.abs(c.vx) < 5 && c.atk >= 1 && !c.cast && !UI.modal && !c.dead && !fight && !P.auto && !(P.mount && !c.on); c.stT = still ? (c.stT || 0) + dt : 0; if (still && !m.emo) { if (c.stT > 34) emote('ngoi'); else if (c.stT > 9 && !(c.stN > c.stT)) { c.stN = c.stT + rnd(8, 12); emote({ lam: ['mua', 'vay'], luc: ['mua', 'cuoi'], xich: ['khoe', 'cuoi'] }[P.race][Math.random() * 2 | 0], 1); bark('ranh', 16, .7); } } if (!still) c.stN = 0;
   barkPos();
 };
-const gainExpA = gainExp; gainExp = function (n) { const r = realm(P.sm); gainExpA(n); if (realm(P.sm) > r) after(.6, () => { bkT = 0; bark('len', 14); cry('vui', P.race, 1); emote('thang'); }); };
+const gainExpA = gainExp; gainExp = function (n) { const r = realm(P.sm), got = gainExpA(n); if (realm(P.sm) > r) after(.6, () => { bkT = 0; bark('len', 14); cry('vui', P.race, 1); emote('thang'); }); return got; };
 
 /* ---------- Vòng biểu cảm ---------- phím Z, hoặc chạm vào nhân vật */
 function emote(k, soft) { const c = P1; if (!c?.m?.rig || c.dead || c.cast || !c.on || Math.abs(c.vx) > 30) return false; c.m.emo = { k, t: 0 }; if (!soft || k !== 'mua') { if (k === 'cuoi') cry('cuoi', P.race, 1); else if (k === 'vay' || k === 'nhay' || k === 'thang' && !soft) cry('vui', P.race, 1); else if (k === 'khoe') cry('big', P.race, 1); } if (k === 'mua') sfx('swing'); return true; }

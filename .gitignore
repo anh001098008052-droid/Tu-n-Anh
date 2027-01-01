@@ -16,3 +16,8 @@ tools/test/*.png
 tools/test/*.jpg
 tools/test/*.json
 tools/test/vf2/
+server/data/
+server/backup/
+*.db
+*.db-wal
+*.db-shm

@@ -12,6 +12,7 @@ game/            mã nguồn game
   css/style.css  giao diện
   vendor/        three.js đã đóng gói
   README.md      bảng "muốn sửa gì thì vào tệp nào"
+server/          máy chủ, trang quản trị, cửa hàng Sandbox (xem server/README.md)
 tools/
   hero/          tranh gốc và script cắt nhân vật chính
   art/           script dựng cảnh, quái, biểu tượng
@@ -28,7 +29,8 @@ ASSET_LICENSES.md, THIRD_PARTY_NOTICES.md, ASSET_INVENTORY.csv, COMMERCIAL_READI
 - Shader GLSL viết riêng: bầu trời, viền sáng, lưỡi kiếm, làm nét ảnh.
 - Âm thanh và giọng nói tổng hợp bằng WebAudio, không dùng tệp ghi âm.
 - Font Baloo 2 và Bungee (SIL OFL 1.1) tải từ Google Fonts; mất mạng thì dùng font hệ thống.
-- Lưu tiến trình bằng LocalStorage của trình duyệt. **Chưa có máy chủ, tài khoản hay cơ sở dữ liệu.**
+- Lưu tiến trình bằng LocalStorage của trình duyệt. Game chưa nối vào máy chủ.
+- Máy chủ ở `server/`: Node.js 22, SQLite, không dùng thư viện ngoài. Mới là bản nền móng.
 
 ## 3. Đường dẫn mã nguồn
 
@@ -89,7 +91,7 @@ Nhân vật chính là tranh cắt thành 21 bộ phận, phủ lên lưới m�
 ## 7. Lỗi và giới hạn còn tồn tại
 
 - **Bản quyền:** 108 ảnh cắt từ hai ảnh mẫu chưa có bằng chứng quyền sử dụng. Chưa được phát hành thương mại. Xem `COMMERCIAL_READINESS.md`.
-- **Bảo mật:** dữ liệu nằm trong trình duyệt nên người chơi sửa được. Không được bán vật phẩm thật cho tới khi có máy chủ xác thực.
+- **Bảo mật:** game vẫn lưu trong trình duyệt nên người chơi sửa được. Không được bán vật phẩm thật cho tới khi game nối vào máy chủ.
 - **FPS chưa đo trên máy thật.** Môi trường phát triển không có GPU nên không công bố con số nào.
 - Hai tộc Mộc và Hỏa vẫn dùng tranh dáng chibi cũ, lệch phong cách với nhân vật chính mới. Một số trùm dạng người cũng vậy.
 - Nhân vật chính là tranh nhiều lớp nhìn chéo 3/4: xoay người bằng cách lật hình, không có góc nhìn sau lưng. Cánh và mũ còn nét cũ.

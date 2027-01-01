@@ -38,3 +38,8 @@ OFL cho phép dùng thương mại và nhúng vào ứng dụng, không được
 ## Công cụ dùng lúc phát triển, không phát hành kèm game
 
 esbuild (MIT), Playwright (Apache-2.0), Real-ESRGAN (BSD-3-Clause), LaMa (Apache-2.0), IS-Net (Apache-2.0), ONNX Runtime (MIT), OpenCV (Apache-2.0), NumPy và SciPy (BSD-3-Clause), Pillow (MIT-CMU).
+
+## Chuyển động nhân vật 3D (`game3d/js/dong.js`)
+
+- **CMU Graphics Lab Motion Capture Database**, https://mocap.cs.cmu.edu, tạo với tài trợ của NSF EIA-0196217: chuyển động quay từ người thật cho đi, chạy, nước rút, đi lùi, đứng, thủ thế, nhảy, trên không, tiếp đất, đá. Được dùng trong sản phẩm thương mại và phi thương mại; không được bán riêng dữ liệu chuyển động, kể cả khi đã chuyển định dạng. Lấy qua hai gói npm: `ara3d` 0.34.0 (mã MIT) và `jp.keijiro.cmu-mocap` 1.0.1. Chuyển sang khung xương của game bằng `tools/mocap/`; nước rút và dáng trên không là bước chạy gốc được khuếch biên độ và chỉnh khớp, nhịp thở khi đứng là do mã thêm vào.
+- **KayKit Adventurers 1.0** của Kay Lousberg, CC0 1.0: các đòn kiếm, né, trúng đòn, ngã, ngồi.

@@ -188,7 +188,7 @@ function makeDragon() {
       bg.attributes.position.needsUpdate = bg.attributes.normal.needsUpdate = mg.attributes.position.needsUpdate = true;
       head.position.copy(h).add(hp.set(0, .15, .5)); head.rotation.set(.12 + Math.sin(t) * .05, Math.sin(t * .5) * .25, Math.sin(t * .7) * .05);
       for (const w of wh) { w.pts.forEach((p, i) => { const v = i / 11; p.set(h.x + w.s * (.5 + v * 2.6), h.y + .1 - v * v * 1.6 + Math.sin(t * 2.4 - v * 5) * .4 * v, h.z + 2.3 - v * 1.2); }); w.l.geometry.dispose(); w.l.geometry = new T3.TubeGeometry(new T3.CatmullRomCurve3(w.pts), 22, .05, 5); }
-    }, dispose() { bg.dispose(); bm.dispose(); mg.dispose(); mane.material.dispose(); root.parent?.remove(root); },
+    }, dispose() { bg.dispose(); bm.dispose(); mg.dispose(); mane.material.dispose(); root.traverse(m => m.geometry?.dispose()); /* cả râu, mắt, vuốt */ root.parent?.remove(root); },
   };
 }
 
@@ -219,12 +219,18 @@ const STAR_C = ['#ff5a5a', '#ff9a3c', '#ffd23f', '#5fd86a', '#4fc8f0', '#5a78f0'
 const starPts = n => n === 1 ? [[0, 0]] : n === 2 ? [[-.1, .08], [.1, -.08]] : Array.from({ length: n }, (_, i) => n > 5 && !i ? [0, 0] : [Math.cos(i * TAU / (n > 5 ? n - 1 : n) + 1.57) * .19, Math.sin(i * TAU / (n > 5 ? n - 1 : n) + 1.57) * .19]);
 
 /* ---------- Chụp mô hình thành ảnh ---------- */
-let RI; const icCache = {};
+let RI, RC; const icCache = {};
+/* Hào quang cộng sáng để lại màu mà không có độ đục; trình duyệt chia màu cho độ đục nên mép hình thành quầng bẩn răng cưa.
+   Đọc thẳng điểm ảnh, nâng độ đục cho đủ rồi mới chia: quầng sáng tan mịn, viền sạch. RC giữ tấm vừa chụp */
+function anhSach(w, h) {
+  const gl = RI.getContext(), d = new Uint8Array(w * h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); if (!RC) RC = document.createElement('canvas'); RC.width = w; RC.height = h; const x = RC.getContext('2d', { willReadFrequently: true }), im = x.createImageData(w, h), o = im.data;
+  for (let r = 0; r < h; r++) { let i = (h - 1 - r) * w * 4, j = r * w * 4; for (const e = i + w * 4; i < e; i += 4, j += 4) { const R = d[i], G2 = d[i + 1], B = d[i + 2], a = Math.max(d[i + 3], R, G2, B); if (!a) continue; const k = 255 / a; o[j] = R * k; o[j + 1] = G2 * k; o[j + 2] = B * k; o[j + 3] = a; } } x.putImageData(im, 0, 0); return RC;
+}
 function snap(obj, key, w = 128, h = w, camZ = 3, fov = 26, y = 0) {
   if (key && icCache[key]) return icCache[key];
   if (!RI) { RI = new T3.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); RI.toneMapping = T3.NeutralToneMapping; RI.toneMappingExposure = 1.0; }
   RI.setSize(w, h, false); const sc = new T3.Scene(), c = new T3.PerspectiveCamera(fov, w / h, .1, 50), l = new T3.DirectionalLight('#fff', 2.1); l.position.set(-2, 3, 4); sc.add(l, new T3.HemisphereLight('#dfe8ff', '#7a5a90', 1.35), obj); c.position.set(0, y + .12, camZ); c.lookAt(0, y, 0);
-  const lw = lineMat.uniforms.w.value; lineMat.uniforms.w.value = .02; RI.render(sc, c); lineMat.uniforms.w.value = lw; const u = RI.domElement.toDataURL(); if (key) icCache[key] = u; return u;
+  const lw = lineMat.uniforms.w.value; lineMat.uniforms.w.value = .02; RI.render(sc, c); lineMat.uniforms.w.value = lw; const u = anhSach(w, h).toDataURL(); if (key) icCache[key] = u; return u;
 }
 const icMat = toonMat('#ffffff');
 function icon(id, tier = 0, rar = 0) { const k = `${id}|${tier}|${rar}`; if (icCache[k]) return icCache[k]; const m = skinMesh(itemGeo(id, tier, rar), icMat); if (MOUNTS[id]) m.rotation.set(.6, -.75, .12); else m.rotation.set(.15, -.45, 0); return snap(m, k, 112); }
